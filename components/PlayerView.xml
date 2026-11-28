@@ -101,6 +101,34 @@
     <Label id="controlSource" translation="[944,958]" text="Fonte" width="160" height="56" horizAlign="center" vertAlign="center" visible="false" />
     <Label id="controls" translation="[1256,972]" width="600" height="30" horizAlign="right" />
 
+    <!-- Lista de qualidade/fonte: OK em Fonte abre as opcoes acima do botao. -->
+    <Group id="sourcePanel" visible="false">
+      <RoundRect id="sourcePanelBg" translation="[944,640]" width="400" height="290" color="0x0D1422F5" radius="24" borderColor="0x00D7FF59" />
+      <Label id="sourcePanelTitle" translation="[976,662]" width="340" height="24" text="QUALIDADE" color="0x00D7FFFF" />
+      <RoundRect id="sourceRowFocus" translation="[960,0]" width="368" height="64" color="0xF4F8FFFF" radius="16" />
+      <Label id="sourceRow0" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
+      <RoundRect id="sourceTagBg0" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <Label id="sourceTag0" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
+      <Label id="sourceRow1" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
+      <RoundRect id="sourceTagBg1" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <Label id="sourceTag1" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
+      <Label id="sourceRow2" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
+      <RoundRect id="sourceTagBg2" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <Label id="sourceTag2" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
+      <Label id="sourceRow3" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
+      <RoundRect id="sourceTagBg3" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <Label id="sourceTag3" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
+      <Label id="sourceRow4" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
+      <RoundRect id="sourceTagBg4" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <Label id="sourceTag4" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
+      <Label id="sourceRow5" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
+      <RoundRect id="sourceTagBg5" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <Label id="sourceTag5" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
+      <Label id="sourceRow6" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
+      <RoundRect id="sourceTagBg6" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <Label id="sourceTag6" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
+    </Group>
+
     <!-- Erro de reproducao (travamento sem volta ou programa indisponivel para rever) -->
     <Group id="errorPanel" visible="false">
       <Rectangle width="1920" height="1080" color="0x02070DCC" />
