@@ -78,6 +78,25 @@ sub init()
         label.font = appFont(22, "semibold")
         label.color = "0xF4F8FFFF"
     end for
+    m.sourcePanel = m.top.findNode("sourcePanel")
+    m.sourcePanelBg = m.top.findNode("sourcePanelBg")
+    m.sourcePanelTitle = m.top.findNode("sourcePanelTitle")
+    m.sourcePanelTitle.font = appFont(18, "bold")
+    m.sourceRowFocus = m.top.findNode("sourceRowFocus")
+    m.sourceRows = []
+    m.sourceTagBgs = []
+    m.sourceTags = []
+    for i = 0 to 6
+        row = m.top.findNode("sourceRow" + i.toStr())
+        row.font = appFont(26, "semibold")
+        m.sourceRows.push(row)
+        m.sourceTagBgs.push(m.top.findNode("sourceTagBg" + i.toStr()))
+        tag = m.top.findNode("sourceTag" + i.toStr())
+        tag.font = appFont(16, "bold")
+        m.sourceTags.push(tag)
+    end for
+    m.sourcePanelOpen = false
+    m.sourceFocus = 0
     m.pillBackgrounds = []
     for index = 0 to 5
         m.pillBackgrounds.push(m.top.findNode("pillBg" + index.ToStr()))
@@ -129,6 +148,7 @@ end sub
 
 sub onStreamChanged()
     if m.top.streamUrl = "" then return
+    closeSourcePanel()
     cancelNextEpisode(false)
     m.skipIntroAvailable = m.top.skipIntroEnd > 0
     m.subtitlesDisabled = false
@@ -456,6 +476,27 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         end if
         return true
     end if
+    ' Lista de qualidade aberta: Cima/Baixo escolhe, OK troca, Voltar fecha.
+    if m.sourcePanelOpen = true then
+        if key = "up" then
+            moveSourceFocus(-1)
+            return true
+        end if
+        if key = "down" then
+            moveSourceFocus(1)
+            return true
+        end if
+        if key = "OK" then
+            pickSource()
+            return true
+        end if
+        if key = "back" or key = "left" or key = "right" or key = "options" then
+            closeSourcePanel()
+            showOsd()
+            return true
+        end if
+        closeSourcePanel()
+    end if
     if key = "play" then
         togglePlayPause()
         return true
@@ -654,10 +695,11 @@ sub showOsd()
 end sub
 
 sub onOsdTimerFired()
-    if m.video.state = "playing" then hideOsd()
+    if m.video.state = "playing" and m.sourcePanelOpen <> true then hideOsd()
 end sub
 
 sub hideOsd()
+    closeSourcePanel()
     m.osdTimer.control = "stop"
     commitTimelineSeek()
     setTimelineFocus(false)
@@ -726,7 +768,8 @@ sub runSelectedControl()
     else if m.selectedControl = 4 then
         cycleSubtitleTrack()
     else if m.selectedControl = 5 then
-        cycleSource()
+        openSourcePanel()
+        return
     end if
     showOsd()
 end sub
@@ -1131,11 +1174,102 @@ sub renderSourceControl()
     m.controlLabels[5].text = labels[index] + " " + safeTrim(str(index + 1)) + "/" + safeTrim(str(sources.count()))
 end sub
 
-sub cycleSource()
+sub openSourcePanel()
     sources = currentSources()
     if sources = invalid then return
-    index = currentSourceIndex(sources) + 1
-    if index >= sources.count() then index = 0
+    m.sourcePanelOpen = true
+    m.sourceFocus = currentSourceIndex(sources)
+    renderSourcePanel()
+    m.sourcePanel.visible = true
+    showOsd()
+    m.osdTimer.control = "stop"
+    m.controls.text = "↑/↓ escolher   •   OK trocar   •   Voltar fechar"
+end sub
+
+sub closeSourcePanel()
+    if m.sourcePanelOpen <> true then return
+    m.sourcePanelOpen = false
+    m.sourcePanel.visible = false
+    refreshControlsHint()
+end sub
+
+sub moveSourceFocus(delta as Integer)
+    sources = currentSources()
+    if sources = invalid then
+        closeSourcePanel()
+        return
+    end if
+    m.sourceFocus = m.sourceFocus + delta
+    if m.sourceFocus < 0 then m.sourceFocus = 0
+    if m.sourceFocus > sources.count() - 1 then m.sourceFocus = sources.count() - 1
+    renderSourcePanel()
+end sub
+
+' Ate 7 linhas visiveis; a janela acompanha o foco em listas maiores.
+sub renderSourcePanel()
+    sources = currentSources()
+    if sources = invalid then return
+    labels = channelSourceLabels(sources)
+    current = currentSourceIndex(sources)
+    total = sources.count()
+    visibleCount = total
+    if visibleCount > 7 then visibleCount = 7
+    firstIndex = m.sourceFocus - 3
+    if firstIndex > total - visibleCount then firstIndex = total - visibleCount
+    if firstIndex < 0 then firstIndex = 0
+    panelHeight = 75 + visibleCount * 72
+    panelY = 930 - panelHeight
+    m.sourcePanelBg.height = panelHeight
+    m.sourcePanelBg.translation = [944, panelY]
+    m.sourcePanelTitle.translation = [976, panelY + 22]
+    for j = 0 to 6
+        row = m.sourceRows[j]
+        tagBg = m.sourceTagBgs[j]
+        tag = m.sourceTags[j]
+        if j < visibleCount then
+            i = firstIndex + j
+            rowY = panelY + 63 + j * 72
+            row.translation = [980, rowY]
+            row.text = labels[i]
+            row.visible = true
+            focused = (i = m.sourceFocus)
+            if focused then
+                row.color = "0x070B14FF"
+                m.sourceRowFocus.translation = [960, rowY]
+            else
+                row.color = "0xC9D3E3FF"
+            end if
+            isCurrent = (i = current)
+            tagBg.visible = isCurrent
+            tag.visible = isCurrent
+            if isCurrent then
+                tagBg.translation = [1224, rowY + 16]
+                tag.translation = [1224, rowY + 16]
+                if focused then
+                    tagBg.color = "0x070B14FF"
+                    tag.color = "0xF4F8FFFF"
+                else
+                    tagBg.color = "0x00D7FF29"
+                    tag.color = "0x00D7FFFF"
+                end if
+            end if
+        else
+            row.visible = false
+            tagBg.visible = false
+            tag.visible = false
+        end if
+    end for
+end sub
+
+sub pickSource()
+    sources = currentSources()
+    index = m.sourceFocus
+    closeSourcePanel()
+    if sources = invalid then return
+    if index = currentSourceIndex(sources) then
+        showOsd()
+        return
+    end if
     m.top.channelRequested = { item: sources[index], index: m.top.liveIndex }
 end sub
 

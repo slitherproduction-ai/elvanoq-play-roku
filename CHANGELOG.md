@@ -1,5 +1,10 @@
 # Changelog — ELVANOQ Play Roku
 
+## 1.1.19 (build 19)
+
+- **Lista de qualidades no player ao vivo** (design aprovado no canvas; igual a LG/Samsung/MSX/Whale): OK no botão Fonte deixa de alternar em ciclo e abre um painel acima dele com as qualidades do canal (FHD, HD, SD…), a atual marcada. Cima/Baixo escolhe, OK troca, Voltar fecha; até 7 linhas, a janela acompanha o foco. Depois da troca o foco continua em Fonte.
+- Simulador de pré-envio acompanhando a versão (estava em 1.1.17).
+
 ## 1.1.18 (build 18)
 
 - **DNS seguro** (igual a Android 2.17.83, LG 1.2.5, Samsung 1.2.6, MSX 1.2.12, Whale 1.0.6 e Vega 1.2.4; especificação `claude/dns-alternativo.md` do Projeto). Novo `source/ElvDns.brs`: quando um pedido Xtream falha com `-6` (o DNS da internet não achou o servidor), o `CatalogService` pergunta o IP ao Google (`https://8.8.8.8/resolve`), à Cloudflare (`https://1.1.1.1/dns-query`) e ao Portal (função `dns-resolve`), descarta `0.0.0.0`/`127.x`, guarda o IP no registro (`ElvDns`) por 6 h e repete pelo IP com o cabeçalho `Host` original. Enquanto valer, catálogo M3U/Xtream, busca, séries, filmes, guia (`SeriesService`, `VodInfoService`, `EpgService`) e o vídeo (`PlayerView`, `HttpHeaders`) vão pelo IP. Se nem pelo IP responder, a marcação é desfeita. Só `http://`. A conexão continua saindo da Roku (pedido do dono do servidor). Desligar: registro `ElvDns`, chave `mode` = `off`.
