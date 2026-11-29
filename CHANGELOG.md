@@ -5,6 +5,7 @@
 - **Redesign autoral** (igual a Android, LG, Samsung, MSX, Whale e Vega): paleta autoral (#080B11, azul #7FB2FF), rótulos em frase (sem caixa alta), foco sutil (fundo translúcido + borda clara, sem pílula branca) e anel fino nos pôsteres. Ativação: mesma tela, só cores.
 - **Player ao vivo**: sem −10s, Pausar e +10s; no lugar, a dica "▲▼ Trocar de canal" (as teclas continuam iguais). Áudio, Legendas e Fonte mantidos; rever programa mantém todos os controles.
 - **Ajustes › DNS seguro**: OK liga ou desliga (registro `ElvDns`/`mode`, o mesmo do `ElvDns.brs`).
+- **Bem-vindo de volta**: anel fino com um só cometa (sem halo, órbita e satélite; imagens regeradas), símbolo parado, título menor (64), saudação apagada, chip só com contorno, dicas a cada 3 s e saída em íris (esmaece ampliando).
 
 ## 1.1.19 (build 19)
 
