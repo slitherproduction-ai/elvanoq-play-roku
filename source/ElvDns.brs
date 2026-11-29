@@ -136,8 +136,12 @@ function ElvDns_Learn(url as String) as String
     parts = ElvDns_ParseUrl(url)
     if not ElvDns_Eligible(parts) then return ""
     name = CreateObject("roUrlTransfer").Escape(parts.host)
-    ip = ElvDns_FromDoh(ElvDns_GetJson("https://8.8.8.8/resolve?type=A&name=" + name, ""))
-    if ip = "" then ip = ElvDns_FromDoh(ElvDns_GetJson("https://1.1.1.1/dns-query?type=A&name=" + name, "application/dns-json"))
+    ' Modo (igual as TVs web): auto = Google -> Cloudflare -> Portal;
+    ' google ou cloudflare = so ele e depois o Portal.
+    mode = ElvDns_Section().Read("mode")
+    ip = ""
+    if mode <> "cloudflare" then ip = ElvDns_FromDoh(ElvDns_GetJson("https://8.8.8.8/resolve?type=A&name=" + name, ""))
+    if ip = "" and mode <> "google" then ip = ElvDns_FromDoh(ElvDns_GetJson("https://1.1.1.1/dns-query?type=A&name=" + name, "application/dns-json"))
     if ip = "" then
         body = ElvDns_GetJson("https://xrrgjssvdqvtrqhxpask.supabase.co/functions/v1/dns-resolve?name=" + name, "")
         if type(body) = "roAssociativeArray" and type(body.ips) = "roArray" and body.ips.count() > 0 and ElvDns_UsableIp(body.ips[0]) then ip = body.ips[0]

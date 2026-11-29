@@ -301,7 +301,7 @@ sub renderContent()
         addOptionRow(381, "DNS seguro", "Se a internet não encontrar o servidor, a TV descobre o endereço pelo Google, pela Cloudflare ou pelo Portal.", dnsModeLabel(dnsModePreference()), -1, inContent and m.contentIndex = 2)
         ' Botoes de modo (a Roku tem Automatico e Desligado).
         x = 0
-        for each mode in ["auto", "off"]
+        for each mode in ["auto", "google", "cloudflare", "off"]
             label = dnsModeLabel(mode)
             width = 40 + textWidth(label, 20, "semibold")
             chip = addBox(x, 494, width, 49, "0x00000000", 12)
@@ -485,9 +485,13 @@ sub activateRow(key as String)
     else if key = "visible" then
         openPage("visible")
     else if key = "dns" then
-        ' DNS seguro: liga (Automático) ou desliga (registro ElvDns/mode, lido pelo ElvDns.brs).
-        nextValue = "off"
-        if dnsModePreference() = "off" then nextValue = "auto"
+        ' DNS seguro: OK passa por Automatico, Google, Cloudflare e Desligado (registro ElvDns/mode).
+        modes = ["auto", "google", "cloudflare", "off"]
+        current = dnsModePreference()
+        nextValue = "auto"
+        for index = 0 to modes.count() - 1
+            if modes[index] = current then nextValue = modes[(index + 1) mod modes.count()]
+        end for
         section = ElvDns_Section()
         section.Write("mode", nextValue)
         section.Flush()
@@ -551,12 +555,16 @@ sub onSettingsLanguage()
 end sub
 
 ' DNS seguro (redesign autoral): modo guardado em ElvDns/mode, igual ao ElvDns.brs.
+' Automatico, Google, Cloudflare ou Desligado (como nas TVs web).
 function dnsModePreference() as String
-    if ElvDns_Section().Read("mode") = "off" then return "off"
+    value = ElvDns_Section().Read("mode")
+    if value = "off" or value = "google" or value = "cloudflare" then return value
     return "auto"
 end function
 
 function dnsModeLabel(mode as String) as String
     if mode = "off" then return "Desligado"
+    if mode = "google" then return "Google"
+    if mode = "cloudflare" then return "Cloudflare"
     return "Automático"
 end function
