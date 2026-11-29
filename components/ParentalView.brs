@@ -9,15 +9,15 @@ sub init()
     m.mode = "categories"
     m.selectedCategory = 0
     m.top.findNode("pageTitle").font = appFont(40, "bold")
-    m.top.findNode("pageTitle").color = "0xF4F8FFFF"
+    m.top.findNode("pageTitle").color = "0xEEF2F8FF"
     m.top.findNode("pageSubtitle").font = appFont(20, "regular")
-    m.top.findNode("pageSubtitle").color = "0x8894A8FF"
+    m.top.findNode("pageSubtitle").color = "0x8C97A8FF"
     m.top.findNode("title").font = appFont(26, "semibold")
-    m.top.findNode("title").color = "0xF4F8FFFF"
+    m.top.findNode("title").color = "0xEEF2F8FF"
     m.top.findNode("description").font = appFont(20, "regular")
-    m.top.findNode("description").color = "0xB6C2D6FF"
+    m.top.findNode("description").color = "0xB8C1CEFF"
     m.dots.font = appFont(40, "bold")
-    m.dots.color = "0x00D7FFFF"
+    m.dots.color = "0x7FB2FFFF"
     ' Teclado de PIN navegavel (o controle da Roku nao tem teclas numericas).
     m.keyValues = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"]
     m.keyIndex = 0
@@ -32,15 +32,15 @@ sub init()
         else
             label.font = appFont(32, "semibold")
         end if
-        label.color = "0xF4F8FFFF"
+        label.color = "0xEEF2F8FF"
         m.keyBackgrounds.push(m.top.findNode("keyBg" + suffix))
     end for
     updateKeyFocus()
     m.status.font = appFont(20, "regular")
-    m.status.color = "0x8894A8FF"
+    m.status.color = "0x8C97A8FF"
     m.lockedCategories = m.top.findNode("lockedCategories")
     m.lockedCategories.font = appFont(24, "regular")
-    m.lockedCategories.color = "0xB8C4D6FF"
+    m.lockedCategories.color = "0xB8C1CEFF"
     m.visibleLockRows = 12
     m.lockRows = []
     m.lockBadges = []
@@ -58,14 +58,14 @@ sub init()
     end for
     m.lockFocus = m.top.findNode("lockFocus")
     m.listGroupLabel = m.top.findNode("listGroupLabel")
-    m.listGroupLabel.font = appFont(18, "bold")
-    m.listGroupLabel.color = "0x8894A8FF"
+    m.listGroupLabel.font = appFont(20, "medium")
+    m.listGroupLabel.color = "0x8C97A8FF"
     m.protectedCount = m.top.findNode("protectedCount")
     m.protectedCount.font = appFont(18, "bold")
-    m.protectedCount.color = "0x00D7FFFF"
+    m.protectedCount.color = "0x7FB2FFFF"
     m.scopeStatus = m.top.findNode("scopeStatus")
     m.scopeStatus.font = appFont(20, "regular")
-    m.scopeStatus.color = "0x8894A8FF"
+    m.scopeStatus.color = "0x8C97A8FF"
     m.scopeStatus.text = "Bloqueios são separados por lista ativa."
     migrateLegacyPin()
     refreshPinPrompt()
@@ -333,9 +333,9 @@ sub renderLocks()
     unlocked = parentalSessionUnlocked()
     entries = lockEntries()
     if m.mode = "items" then
-        m.listGroupLabel.text = "CANAIS E TÍTULOS"
+        m.listGroupLabel.text = "Canais e títulos"
     else
-        m.listGroupLabel.text = "CATEGORIAS DA LISTA"
+        m.listGroupLabel.text = "Categorias da lista"
     end if
     m.protectedCount.text = protectedCategoryCount().ToStr() + " categorias protegidas"
     if not unlocked then
@@ -362,7 +362,7 @@ sub renderLocks()
             entry = entries[index]
             badge = lockBadgeFor(entry, categoryLocks, itemLocks)
             label.text = entry.label
-            if index = m.selectedCategory then label.color = "0xFFFFFFFF" else label.color = "0xC9D3E3FF"
+            if index = m.selectedCategory then label.color = "0xFFFFFFFF" else label.color = "0xB8C1CEFF"
             setLockBadge(row, badge)
             if index = m.selectedCategory then
                 m.lockBadges[row].color = "0xFFFFFF33"
@@ -421,7 +421,7 @@ sub setLockBadge(row as Integer, badge as Dynamic)
         label.text = ""
         return
     end if
-    tones = { blocked: ["0xFF5C7240", "0xFF9AA8FF"], auto: ["0xFFB54740", "0xFFD08AFF"], free: ["0x2EE59D33", "0x7DF2C2FF"], on: ["0x00D7FF33", "0x7FE9FFFF"], off: ["0x8894A833", "0xC9D3E3FF"] }
+    tones = { blocked: ["0xFF5A5F40", "0xFF9AA8FF"], auto: ["0xFFB54740", "0xFFD08AFF"], free: ["0x5EE0A833", "0x7DF2C2FF"], on: ["0x7FB2FF33", "0x7FE9FFFF"], off: ["0x8C97A833", "0xB8C1CEFF"] }
     colors = tones[badge.tone]
     background.color = colors[0]
     background.visible = true
@@ -546,9 +546,9 @@ end function
 sub updateKeyFocus()
     for index = 0 to m.keyBackgrounds.count() - 1
         if index = m.keyIndex then
-            m.keyBackgrounds[index].color = "0x147DFFFF"
+            m.keyBackgrounds[index].color = "0x2F7BFFFF"
         else
-            m.keyBackgrounds[index].color = "0x111B2DFF"
+            m.keyBackgrounds[index].color = "0x141A26FF"
         end if
     end for
     m.keyFocus.translation = [98 + (m.keyIndex mod 3) * 176, 424 + int(m.keyIndex / 3) * 100]

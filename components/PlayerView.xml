@@ -53,17 +53,17 @@
     <Group id="openingCover" visible="false">
       <Poster id="openingArt" width="1920" height="1080" loadDisplayMode="scaleToZoom" />
       <Rectangle width="1920" height="1080" color="0x040912A0" />
-      <Label id="openingEyebrow" translation="[96,900]" text="ABRINDO" width="1200" height="28" />
+      <Label id="openingEyebrow" translation="[96,900]" text="Abrindo" width="1200" height="28" />
       <Label id="openingTitle" translation="[96,934]" width="1600" height="60" />
-      <Rectangle translation="[0,1074]" width="1920" height="6" color="0xF4F8FF1F" />
-      <Rectangle id="openingBar" translation="[-360,1074]" width="360" height="6" color="0x00D7FFFF" />
+      <Rectangle translation="[0,1074]" width="1920" height="6" color="0xEEF2F81F" />
+      <Rectangle id="openingBar" translation="[-360,1074]" width="360" height="6" color="0x7FB2FFFF" />
     </Group>
     <Animation id="openingAnimation" duration="1.1" repeat="true" easeFunction="inOutQuad">
       <Vector2DFieldInterpolator key="[0.0, 1.0]" keyValue="[[-360.0, 1074.0], [1920.0, 1074.0]]" fieldToInterp="openingBar.translation" />
     </Animation>
 
     <!-- OSD: so degradês no topo e embaixo; o vídeo continua visível -->
-    <Rectangle id="osdBackground" width="1920" height="1080" color="0x070B1433" />
+    <Rectangle id="osdBackground" width="1920" height="1080" color="0x080B1133" />
     <Poster id="topShade" uri="pkg:/images/hero_shade_top.png" width="1920" height="240" />
     <Poster id="bottomShade" uri="pkg:/images/hero_shade_bottom.png" translation="[0,440]" width="1920" height="640" />
 
@@ -71,71 +71,74 @@
     <Label id="hint" translation="[64,52]" text="OK: controles   •   Voltar: sair" width="1400" height="34" />
     <Label id="contentBadge" translation="[1456,52]" text="ELVANOQ PLAY" width="400" height="34" horizAlign="right" />
 
-    <RoundRect id="nextEpisodePanel" translation="[660,420]" width="600" height="176" color="0x0D1422F2" visible="false"  radius="20" borderColor="0xBEDCFF22" />
-    <Label id="nextEpisodeTitle" translation="[696,448]" text="PRÓXIMO EPISÓDIO" width="540" height="30" visible="false" />
+    <RoundRect id="nextEpisodePanel" translation="[660,420]" width="600" height="176" color="0x10151FF2" visible="false"  radius="20" borderColor="0xEEF2F822" />
+    <Label id="nextEpisodeTitle" translation="[696,448]" text="Próximo episódio" width="540" height="30" visible="false" />
     <Label id="nextEpisodeHint" translation="[696,492]" width="540" height="80" wrap="true" visible="false" />
 
-    <Label id="nowPlayingLabel" translation="[64,752]" text="REPRODUZINDO" width="800" height="26" />
+    <Label id="nowPlayingLabel" translation="[64,752]" text="Reproduzindo" width="800" height="26" />
     <Label id="title" translation="[64,784]" width="1500" height="56" />
     <Label id="liveGuideLabel" translation="[64,846]" width="1500" height="32" visible="false" />
 
-    <Rectangle id="timelineTrack" translation="[64,898]" width="1792" height="6" color="0xF4F8FF40" />
-    <Rectangle id="timelineProgress" translation="[64,898]" width="0" height="6" color="0x00D7FFFF" />
-    <RoundRect id="timelineKnob" translation="[52,889]" width="24" height="24" color="0xF4F8FFFF" radius="12" visible="false" />
+    <Rectangle id="timelineTrack" translation="[64,898]" width="1792" height="6" color="0xEEF2F840" />
+    <Rectangle id="timelineProgress" translation="[64,898]" width="0" height="6" color="0x7FB2FFFF" />
+    <RoundRect id="timelineKnob" translation="[52,889]" width="24" height="24" color="0xEEF2F8FF" radius="12" visible="false" />
     <Label id="timeLabel" translation="[64,914]" width="700" height="30" />
     <Label id="trackStatus" translation="[856,914]" width="1000" height="30" horizAlign="right" />
 
     <!-- Pilulas translucidas: o foco (pilula clara) anda sobre elas. -->
-    <RoundRect id="pillBg0" translation="[64,958]" width="160" height="56" color="0xF4F8FF1F" radius="28" />
-    <RoundRect id="pillBg1" translation="[240,958]" width="160" height="56" color="0xF4F8FF1F" radius="28" />
-    <RoundRect id="pillBg2" translation="[416,958]" width="160" height="56" color="0xF4F8FF1F" radius="28" />
-    <RoundRect id="pillBg3" translation="[592,958]" width="160" height="56" color="0xF4F8FF1F" radius="28" />
-    <RoundRect id="pillBg4" translation="[768,958]" width="160" height="56" color="0xF4F8FF1F" radius="28" />
-    <RoundRect id="pillBg5" translation="[944,958]" width="160" height="56" color="0xF4F8FF1F" radius="28" visible="false" />
-    <RoundRect id="controlFocus" translation="[240,958]" width="160" height="56" color="0xF4F8FFFF"  radius="28" />
+    <RoundRect id="pillBg0" translation="[64,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
+    <RoundRect id="pillBg1" translation="[240,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
+    <RoundRect id="pillBg2" translation="[416,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
+    <RoundRect id="pillBg3" translation="[592,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
+    <RoundRect id="pillBg4" translation="[768,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
+    <RoundRect id="pillBg5" translation="[944,958]" width="160" height="56" color="0xEEF2F81F" radius="28" visible="false" />
+    <RoundRect id="controlFocus" translation="[240,958]" width="160" height="56" color="0xEEF2F81A" borderColor="0xEEF2F88C"  radius="28" />
     <Label id="controlBack" translation="[64,958]" text="-10s" width="160" height="56" horizAlign="center" vertAlign="center" />
     <Label id="controlPlay" translation="[240,958]" text="Pausar" width="160" height="56" horizAlign="center" vertAlign="center" />
     <Label id="controlForward" translation="[416,958]" text="+10s" width="160" height="56" horizAlign="center" vertAlign="center" />
     <Label id="controlAudio" translation="[592,958]" text="Áudio" width="160" height="56" horizAlign="center" vertAlign="center" />
     <Label id="controlSubtitles" translation="[768,958]" text="Legendas" width="160" height="56" horizAlign="center" vertAlign="center" />
     <Label id="controlSource" translation="[944,958]" text="Fonte" width="160" height="56" horizAlign="center" vertAlign="center" visible="false" />
+    <!-- Ao vivo: dica de troca de canal no lugar de -10s, Pausar e +10s. -->
+    <RoundRect id="zapKeys" translation="[64,958]" width="40" height="56" color="0x00000000" borderColor="0xEEF2F838" radius="10" visible="false" />
+    <Label id="zapHint" translation="[64,958]" width="260" height="56" vertAlign="center" text="▲▼    Trocar de canal" visible="false" />
     <Label id="controls" translation="[1256,972]" width="600" height="30" horizAlign="right" />
 
     <!-- Lista de qualidade/fonte: OK em Fonte abre as opcoes acima do botao. -->
     <Group id="sourcePanel" visible="false">
-      <RoundRect id="sourcePanelBg" translation="[944,640]" width="400" height="290" color="0x0D1422F5" radius="24" borderColor="0x00D7FF59" />
-      <Label id="sourcePanelTitle" translation="[976,662]" width="340" height="24" text="QUALIDADE" color="0x00D7FFFF" />
-      <RoundRect id="sourceRowFocus" translation="[960,0]" width="368" height="64" color="0xF4F8FFFF" radius="16" />
+      <RoundRect id="sourcePanelBg" translation="[944,640]" width="400" height="290" color="0x10151FF5" radius="24" borderColor="0x7FB2FF59" />
+      <Label id="sourcePanelTitle" translation="[976,662]" width="340" height="24" text="Qualidade" color="0x7FB2FFFF" />
+      <RoundRect id="sourceRowFocus" translation="[960,0]" width="368" height="64" color="0xEEF2F81A" borderColor="0xEEF2F88C" radius="16" />
       <Label id="sourceRow0" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
-      <RoundRect id="sourceTagBg0" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <RoundRect id="sourceTagBg0" translation="[1224,0]" width="84" height="32" color="0x7FB2FF29" radius="16" visible="false" />
       <Label id="sourceTag0" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
       <Label id="sourceRow1" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
-      <RoundRect id="sourceTagBg1" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <RoundRect id="sourceTagBg1" translation="[1224,0]" width="84" height="32" color="0x7FB2FF29" radius="16" visible="false" />
       <Label id="sourceTag1" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
       <Label id="sourceRow2" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
-      <RoundRect id="sourceTagBg2" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <RoundRect id="sourceTagBg2" translation="[1224,0]" width="84" height="32" color="0x7FB2FF29" radius="16" visible="false" />
       <Label id="sourceTag2" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
       <Label id="sourceRow3" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
-      <RoundRect id="sourceTagBg3" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <RoundRect id="sourceTagBg3" translation="[1224,0]" width="84" height="32" color="0x7FB2FF29" radius="16" visible="false" />
       <Label id="sourceTag3" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
       <Label id="sourceRow4" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
-      <RoundRect id="sourceTagBg4" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <RoundRect id="sourceTagBg4" translation="[1224,0]" width="84" height="32" color="0x7FB2FF29" radius="16" visible="false" />
       <Label id="sourceTag4" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
       <Label id="sourceRow5" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
-      <RoundRect id="sourceTagBg5" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <RoundRect id="sourceTagBg5" translation="[1224,0]" width="84" height="32" color="0x7FB2FF29" radius="16" visible="false" />
       <Label id="sourceTag5" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
       <Label id="sourceRow6" translation="[980,0]" width="236" height="64" vertAlign="center" visible="false" />
-      <RoundRect id="sourceTagBg6" translation="[1224,0]" width="84" height="32" color="0x00D7FF29" radius="16" visible="false" />
+      <RoundRect id="sourceTagBg6" translation="[1224,0]" width="84" height="32" color="0x7FB2FF29" radius="16" visible="false" />
       <Label id="sourceTag6" translation="[1224,0]" width="84" height="32" text="Atual" horizAlign="center" vertAlign="center" visible="false" />
     </Group>
 
     <!-- Erro de reproducao (travamento sem volta ou programa indisponivel para rever) -->
     <Group id="errorPanel" visible="false">
-      <Rectangle width="1920" height="1080" color="0x02070DCC" />
-      <RoundRect translation="[540,340]" width="840" height="400" color="0x0B121EFF" radius="28" borderColor="0xBEDCFF33" />
+      <Rectangle width="1920" height="1080" color="0x05070BCC" />
+      <RoundRect translation="[540,340]" width="840" height="400" color="0x0B121EFF" radius="28" borderColor="0xEEF2F833" />
       <Label id="errorTitle" translation="[540,392]" width="840" height="54" horizAlign="center" />
       <Label id="errorMessage" translation="[620,460]" width="680" height="96" horizAlign="center" wrap="true" maxLines="3" />
-      <RoundRect id="errorButton" translation="[800,600]" width="320" height="72" color="0xF4F8FFFF" radius="28" />
+      <RoundRect id="errorButton" translation="[800,600]" width="320" height="72" color="0xEEF2F8FF" radius="28" />
       <Label id="errorButtonLabel" translation="[800,600]" width="320" height="72" horizAlign="center" vertAlign="center" />
       <Label id="errorFooter" translation="[540,690]" width="840" height="28" horizAlign="center" text="Voltar   •   Sair do vídeo" />
     </Group>

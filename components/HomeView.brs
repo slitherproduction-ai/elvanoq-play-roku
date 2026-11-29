@@ -17,7 +17,7 @@ sub init()
     m.navGroup = m.top.findNode("navGroup")
     m.navClock = m.top.findNode("navClock")
     m.navClock.font = appFont(22, "regular")
-    m.navClock.color = "0x9AA6BDFF"
+    m.navClock.color = "0x8C97A8FF"
     m.clockTimer = m.top.findNode("clockTimer")
     m.clockTimer.observeField("fire", "updateClock")
     m.heroFocusTimer = m.top.findNode("heroFocusTimer")
@@ -38,30 +38,30 @@ sub init()
     m.continueItems = []
     m.catalogItems = []
     m.resumeTitle.font = appFont(26, "semibold")
-    m.resumeTitle.color = "0xF4F8FFFF"
+    m.resumeTitle.color = "0xEEF2F8FF"
     m.resumeHint.font = appFont(20, "regular")
-    m.resumeHint.color = "0x8894A8FF"
+    m.resumeHint.color = "0x8C97A8FF"
     m.emptyState = m.top.findNode("emptyState")
     m.dots = [m.top.findNode("dot0"), m.top.findNode("dot1"), m.top.findNode("dot2")]
 
-    m.eyebrow.font = appFont(18, "bold")
-    m.eyebrow.color = "0x00D7FFFF"
+    m.eyebrow.font = appFont(20, "medium")
+    m.eyebrow.color = "0x8C97A8FF"
     m.heroTitle.font = appFont(56, "bold")
-    m.heroTitle.color = "0xF4F8FFFF"
+    m.heroTitle.color = "0xEEF2F8FF"
     m.heroMeta.font = appFont(20, "regular")
-    m.heroMeta.color = "0xB6C2D6FF"
+    m.heroMeta.color = "0xB8C1CEFF"
     m.heroDescription.font = appFont(24, "regular")
-    m.heroDescription.color = "0xD6DEEBFF"
+    m.heroDescription.color = "0xD3D9E2FF"
     m.watchLabel.font = appFont(26, "semibold")
-    m.watchLabel.color = "0x070B14FF"
+    m.watchLabel.color = "0x080B11FF"
     m.detailsLabel.font = appFont(26, "semibold")
-    m.detailsLabel.color = "0xF4F8FFFF"
+    m.detailsLabel.color = "0xEEF2F8FF"
     m.continueTitle.font = appFont(26, "semibold")
-    m.continueTitle.color = "0xF4F8FFFF"
+    m.continueTitle.color = "0xEEF2F8FF"
     m.continueHint.font = appFont(20, "regular")
-    m.continueHint.color = "0x8894A8FF"
+    m.continueHint.color = "0x8C97A8FF"
     m.emptyState.font = appFont(24, "regular")
-    m.emptyState.color = "0x8894A8FF"
+    m.emptyState.color = "0x8C97A8FF"
 
     ' Menu: indice da secao no AppShell (0 = Inicio, 1 = TV ao Vivo ... 6 = Ajustes).
     ' A Busca continua dentro de Filmes e Series.
@@ -123,7 +123,7 @@ sub buildTiles()
         label = group.createChild("Label")
         label.text = definition.title
         label.font = appFont(22, "regular")
-        label.color = "0xC9D2E3FF"
+        label.color = "0xB8C1CEFF"
         label.width = definition.width - 64
         if label.width < 1 then
             label.width = 1
@@ -165,8 +165,8 @@ sub onHeroFocusTimer()
     item = m.heroFocusItem
     if item = invalid or not m.isActive then return
     if m.hero <> invalid and m.hero.id = item.id then return
-    eyebrow = "FILME"
-    if item.type = "series" then eyebrow = "SÉRIE"
+    eyebrow = "Filme"
+    if item.type = "series" then eyebrow = "Série"
     m.heroPinned = true
     m.heroTimer.control = "stop"
     renderHero({ item: item, eyebrow: eyebrow })
@@ -224,11 +224,11 @@ function uniqueHeroCandidates(continueItems as Object, favoriteItems as Object, 
     source = titles
     if source.count() = 0 then source = catalogItems
     candidates = []
-    appendSingleHeroCandidate(candidates, featuredItem(source), "DESTAQUE DA SEMANA")
-    appendSingleHeroCandidate(candidates, newestItem(source), "RECÉM-ADICIONADO")
-    appendSingleHeroCandidate(candidates, highestRatedItem(source), "MAIS BEM AVALIADO")
-    appendHeroCandidate(candidates, continueItems, "CONTINUE ASSISTINDO")
-    appendHeroCandidate(candidates, source, "DESTAQUE ELVANOQ")
+    appendSingleHeroCandidate(candidates, featuredItem(source), "Destaque da semana")
+    appendSingleHeroCandidate(candidates, newestItem(source), "Recém-adicionado")
+    appendSingleHeroCandidate(candidates, highestRatedItem(source), "Mais bem avaliado")
+    appendHeroCandidate(candidates, continueItems, "Continue assistindo")
+    appendHeroCandidate(candidates, source, "Destaque ELVANOQ")
     while candidates.count() > 3
         candidates.pop()
     end while
@@ -526,9 +526,9 @@ sub renderDots()
         dot = m.dots[index]
         dot.visible = count > 1 and index < count and not m.heroPinned
         if index = m.heroIndex then
-            dot.color = "0x00D7FFFF"
+            dot.color = "0x7FB2FFFF"
         else
-            dot.color = "0x8894A880"
+            dot.color = "0x8C97A880"
         end if
     end for
 end sub
@@ -749,17 +749,18 @@ sub updateFocusArea()
         focused = visible and m.focusArea = 1 and index = m.tileIndex
         active = m.tileDefs[index].section = 0
         if focused then
-            m.tileBackgrounds[index].color = "0xF4F8FFFF"
-            m.tileIcons[index].blendColor = "0x070B14FF"
-            m.tileLabels[index].color = "0x070B14FF"
+            ' Redesign autoral: foco sutil (fundo translúcido), texto claro.
+            m.tileBackgrounds[index].color = "0xEEF2F826"
+            m.tileIcons[index].blendColor = "0xEEF2F8FF"
+            m.tileLabels[index].color = "0xEEF2F8FF"
         else if active then
-            m.tileBackgrounds[index].color = "0x1A2438FF"
-            m.tileIcons[index].blendColor = "0x00D7FFFF"
-            m.tileLabels[index].color = "0xF4F8FFFF"
+            m.tileBackgrounds[index].color = "0x1A1F29FF"
+            m.tileIcons[index].blendColor = "0x7FB2FFFF"
+            m.tileLabels[index].color = "0xEEF2F8FF"
         else
             m.tileBackgrounds[index].color = "0x00000000"
-            m.tileIcons[index].blendColor = "0xC9D2E3FF"
-            m.tileLabels[index].color = "0xC9D2E3FF"
+            m.tileIcons[index].blendColor = "0xB8C1CEFF"
+            m.tileLabels[index].color = "0xB8C1CEFF"
         end if
     end for
     ' Fileiras independentes
@@ -795,12 +796,12 @@ sub renderRails()
             track.translation = [64 + (index - m.resumeOffset) * 220, 690 + 282]
             track.width = 196
             track.height = 6
-            track.color = "0x8894A880"
+            track.color = "0x8C97A880"
             fill = m.resumeBars.createChild("Rectangle")
             fill.translation = track.translation
             fill.width = 196 * item.homeProgress
             fill.height = 6
-            fill.color = "0x00D7FFFF"
+            fill.color = "0x7FB2FFFF"
         end if
     end for
 end sub

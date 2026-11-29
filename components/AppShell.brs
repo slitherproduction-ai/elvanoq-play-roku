@@ -58,20 +58,20 @@ sub init()
     m.clockTime = m.top.findNode("clockTime")
     m.clockDate = m.top.findNode("clockDate")
     m.clockTime.font = appFont(36, "semibold")
-    m.clockTime.color = "0xF4F8FFFF"
+    m.clockTime.color = "0xEEF2F8FF"
     m.clockDate.font = appFont(20, "regular")
-    m.clockDate.color = "0xD6DEEBFF"
+    m.clockDate.color = "0xD3D9E2FF"
     clockTimer = m.top.findNode("clockTimer")
     clockTimer.observeField("fire", "updateClock")
     clockTimer.control = "start"
     updateClock()
     m.sectionEyebrow.font = appFont(24, "regular")
-    m.sectionEyebrow.color = "0x00D7FFFF"
+    m.sectionEyebrow.color = "0x7FB2FFFF"
     m.sectionTitle.font = appFont(40, "bold")
     m.sectionDescription.font = appFont(24, "regular")
-    m.sectionDescription.color = "0xD6DEEBFF"
+    m.sectionDescription.color = "0xD3D9E2FF"
     m.sectionHint.font = appFont(20, "regular")
-    m.sectionHint.color = "0x8894A8FF"
+    m.sectionHint.color = "0x8C97A8FF"
     m.selectedIndex = 0
     showSection()
     showContentFocus()

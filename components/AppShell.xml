@@ -23,7 +23,7 @@
   <script type="text/brightscript" uri="pkg:/source/Catchup.brs" />
   <script type="text/brightscript" uri="pkg:/source/ListPrefs.brs" />
   <children>
-    <Rectangle id="contentBackground" translation="[0,0]" width="1920" height="1080" color="0x070B14FF" />
+    <Rectangle id="contentBackground" translation="[0,0]" width="1920" height="1080" color="0x080B11FF" />
     <Label id="sectionEyebrow" translation="[64,180]" text="ELVANOQ PLAY" width="900" height="36" />
     <Label id="sectionTitle" translation="[64,235]" text="Início" width="900" height="74" />
     <Label id="sectionDescription" translation="[64,332]" width="980" height="86" wrap="true" />

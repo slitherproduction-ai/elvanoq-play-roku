@@ -34,29 +34,29 @@ sub build()
     shift = 0
     if not hasChecks then shift = 140
     top = 170 + Int(shift / 2)
-    card = pdRect(m.content, 400, top, 1120, 742 - shift, 32, "0x0E1524FF")
-    card.borderColor = "0x8894A838"
-    pdRect(m.content, 464, top + 64, 96, 96, 28, "0xF5B83D24")
+    card = pdRect(m.content, 400, top, 1120, 742 - shift, 32, "0x10151FFF")
+    card.borderColor = "0x8C97A838"
+    pdRect(m.content, 464, top + 64, 96, 96, 28, "0xE8B44C24")
     icon = m.content.createChild("Poster")
     icon.uri = "pkg:/images/icon_warning.png"
     icon.translation = [488, top + 88]
     icon.width = 48
     icon.height = 48
-    icon.blendColor = "0xF5B83DFF"
-    pdLabel(m.content, "A LISTA NÃO ABRIU", 592, top + 64, 864, 24, 18, "semibold", "0xF5B83DFF")
-    pdLabel(m.content, problem.title, 592, top + 96, 864, 58, 46, "bold", "0xF4F8FFFF")
-    msg = pdLabel(m.content, problem.message, 592, top + 162, 864, 74, 24, "regular", "0xC9D2E0FF")
+    icon.blendColor = "0xE8B44CFF"
+    pdLabel(m.content, "A LISTA NÃO ABRIU", 592, top + 64, 864, 24, 18, "semibold", "0xE8B44CFF")
+    pdLabel(m.content, problem.title, 592, top + 96, 864, 58, 46, "bold", "0xEEF2F8FF")
+    msg = pdLabel(m.content, problem.message, 592, top + 162, 864, 74, 24, "regular", "0xB8C1CEFF")
     msg.wrap = true
     msg.maxLines = 2
     y = top + 270
     if hasChecks then
         x = 464
         for each check in problem.checks
-            pdRect(m.content, x, y, 320, 104, 20, "0x141F33FF")
-            color = "0xA9B4C7FF"
+            pdRect(m.content, x, y, 320, 104, 20, "0x161C27FF")
+            color = "0xB8C1CEFF"
             iconUri = ""
             if check.state = "ok" then
-                color = "0x16C784FF"
+                color = "0x5EE0A8FF"
                 iconUri = "pkg:/images/icon_check.png"
             else if check.state = "fail" then
                 color = "0xFF8A8AFF"
@@ -73,15 +73,15 @@ sub build()
                 pdRect(m.content, x + 27, y + 35, 14, 3, 3, color)
             end if
             pdLabel(m.content, check.label, x + 54, y + 22, 250, 28, 19, "semibold", color)
-            pdLabel(m.content, check.detail, x + 24, y + 58, 280, 28, 20, "regular", "0xA9B4C7FF")
+            pdLabel(m.content, check.detail, x + 24, y + 58, 280, 28, 20, "regular", "0xB8C1CEFF")
             x = x + 336
         end for
         y = y + 140
     end if
-    advice = pdRect(m.content, 464, y, 992, 148, 20, "0x147DFF1A")
-    advice.borderColor = "0x147DFF4D"
-    pdLabel(m.content, "O que fazer", 494, y + 26, 932, 28, 21, "bold", "0xF4F8FFFF")
-    adviceText = pdLabel(m.content, problem.advice, 494, y + 60, 932, 66, 21, "regular", "0xC9D2E0FF")
+    advice = pdRect(m.content, 464, y, 992, 148, 20, "0x2F7BFF1A")
+    advice.borderColor = "0x2F7BFF4D"
+    pdLabel(m.content, "O que fazer", 494, y + 26, 932, 28, 21, "bold", "0xEEF2F8FF")
+    adviceText = pdLabel(m.content, problem.advice, 494, y + 60, 932, 66, 21, "regular", "0xB8C1CEFF")
     adviceText.wrap = true
     adviceText.maxLines = 2
     y = y + 188
@@ -89,18 +89,18 @@ sub build()
     m.actions = [{ id: "retry", label: "Tentar de novo", primary: true, x: 464, w: 566 }, { id: "close", label: "Fechar", primary: false, x: 1046, w: 410 }]
     m.buttons = []
     for each action in m.actions
-        halo = pdRect(m.content, action.x - 8, y - 8, action.w + 16, 96, 28, "0xF4F8FF1A")
-        fillColor = "0x141F33FF"
-        textColor = "0xF4F8FFFF"
+        halo = pdRect(m.content, action.x - 8, y - 8, action.w + 16, 96, 28, "0xEEF2F81A")
+        fillColor = "0x161C27FF"
+        textColor = "0xEEF2F8FF"
         weight = "semibold"
         if action.primary then
-            fillColor = "0xF4F8FFFF"
-            textColor = "0x070B14FF"
+            fillColor = "0xEEF2F8FF"
+            textColor = "0x080B11FF"
             weight = "bold"
         end if
         fill = pdRect(m.content, action.x, y, action.w, 80, 20, fillColor)
-        if not action.primary then fill.borderColor = "0x8894A859"
-        ring = pdRect(m.content, action.x, y, action.w, 80, 20, "0xF4F8FFFF")
+        if not action.primary then fill.borderColor = "0x8C97A859"
+        ring = pdRect(m.content, action.x, y, action.w, 80, 20, "0xEEF2F8FF")
         ring.stroke = 3
         text = pdLabel(m.content, action.label, action.x, y + 24, action.w, 32, 24, weight, textColor)
         text.horizAlign = "center"
@@ -117,7 +117,7 @@ sub render()
         b.halo.visible = focused and b.primary
         b.ring.visible = focused and not b.primary
         if not b.primary then
-            if focused then b.fill.color = "0x1A2438FF" else b.fill.color = "0x141F33FF"
+            if focused then b.fill.color = "0x1A1F29FF" else b.fill.color = "0x161C27FF"
         end if
     end for
 end sub

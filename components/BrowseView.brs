@@ -24,28 +24,28 @@ sub init()
     m.selectedMeta = m.top.findNode("selectedMeta")
     ' Faixa do titulo em foco acima da grade (como no Android, LG e MSX).
     m.selectedTitle.font = appFont(36, "bold")
-    m.selectedTitle.color = "0xF4F8FFFF"
+    m.selectedTitle.color = "0xEEF2F8FF"
     m.selectedMeta.font = appFont(20, "regular")
-    m.selectedMeta.color = "0xC9D2E3FF"
+    m.selectedMeta.color = "0xB8C1CEFF"
     m.selectedGridIndex = 0
     m.grid.observeField("itemSelected", "onItemSelected")
-    m.eyebrow.font = appFont(18, "bold")
-    m.eyebrow.color = "0x00D7FFFF"
+    m.eyebrow.font = appFont(20, "medium")
+    m.eyebrow.color = "0x8C97A8FF"
     m.title.font = appFont(40, "bold")
-    m.title.color = "0xF4F8FFFF"
+    m.title.color = "0xEEF2F8FF"
     m.description.font = appFont(20, "regular")
-    m.description.color = "0x8894A8FF"
+    m.description.color = "0x8C97A8FF"
     m.filterLabel.font = appFont(20, "regular")
-    m.filterLabel.color = "0x8894A8FF"
+    m.filterLabel.color = "0x8C97A8FF"
     m.countLabel.font = appFont(20, "regular")
-    m.countLabel.color = "0x8894A8FF"
+    m.countLabel.color = "0x8C97A8FF"
     m.emptyState.font = appFont(24, "regular")
-    m.emptyState.color = "0x8894A8FF"
-    m.top.findNode("categoriesTitle").font = appFont(18, "bold")
-    m.top.findNode("categoriesTitle").color = "0x8894A8FF"
+    m.emptyState.color = "0x8C97A8FF"
+    m.top.findNode("categoriesTitle").font = appFont(20, "medium")
+    m.top.findNode("categoriesTitle").color = "0x8C97A8FF"
     m.categoryScroll = m.top.findNode("categoryScroll")
     m.categoryScroll.font = appFont(18, "regular")
-    m.categoryScroll.color = "0x8894A8FF"
+    m.categoryScroll.color = "0x8C97A8FF"
     m.categoryFocus = m.top.findNode("categoryFocus")
     m.categoryMarker = m.top.findNode("categoryMarker")
     m.categoryLabels = []
@@ -224,7 +224,7 @@ sub showSearchState()
     renderCategories()
     if m.searchQuery = invalid or m.searchQuery = "" then
         m.selectedItems = []
-        m.eyebrow.text = "BUSCA"
+        m.eyebrow.text = "Busca"
         m.grid.content = CreateObject("roSGNode", "ContentNode")
         m.top.findNode("gridFocus").visible = false
         m.emptyState.visible = true
@@ -244,8 +244,8 @@ sub showSearchResults()
     m.selectedItems = m.searchResults
     m.page = 0
     m.selectedGridIndex = 0
-    label = "RESULTADOS PARA " + chr(34) + ucase(m.searchQuery) + chr(34)
-    if m.searchPerson <> invalid and m.searchPerson <> "" then label = label + "   •   COM " + ucase(m.searchPerson)
+    label = "Resultados para " + chr(34) + m.searchQuery + chr(34)
+    if m.searchPerson <> invalid and m.searchPerson <> "" then label = label + "   •   com " + (m.searchPerson)
     m.eyebrow.text = label
     if m.searchLoading = true then
         m.grid.content = CreateObject("roSGNode", "ContentNode")
@@ -302,7 +302,7 @@ sub applyCategory()
         m.selectedItems = []
         m.page = 0
         m.selectedGridIndex = 0
-        m.eyebrow.text = ucase(category.name)
+        m.eyebrow.text = category.name
         m.grid.content = CreateObject("roSGNode", "ContentNode")
         m.top.findNode("gridFocus").visible = false
         m.emptyState.visible = true
@@ -331,7 +331,7 @@ sub applyCategory()
     end if
     m.page = 0
     m.selectedGridIndex = 0
-    m.eyebrow.text = ucase(category.name)
+    m.eyebrow.text = category.name
     renderCategories()
     if m.selectedItems.count() = 0 then
         m.grid.content = CreateObject("roSGNode", "ContentNode")
@@ -370,19 +370,19 @@ sub renderCategories()
             ' Foco = pilula clara com texto escuro; selecionada = fundo
             ' elevado com marcador ciano.
             if isCurrent and focusOnList then
-                label.color = "0x070B14FF"
-                count.color = "0x070B14FF"
+                label.color = "0xEEF2F8FF"
+                count.color = "0x8C97A8FF"
                 label.font = m.fontStrong
             else if isCurrent then
-                label.color = "0xF4F8FFFF"
-                count.color = "0x9AA6BDFF"
+                label.color = "0xEEF2F8FF"
+                count.color = "0x8C97A8FF"
                 label.font = m.fontStrong
             else
-                label.color = "0xC9D3E3FF"
-                count.color = "0x8894A8FF"
+                label.color = "0xB8C1CEFF"
+                count.color = "0x8C97A8FF"
                 label.font = m.fontRegular
             end if
-            if category.special = true and not isCurrent then label.color = "0x00D7FFFF"
+            if category.special = true and not isCurrent then label.color = "0x7FB2FFFF"
         else
             label.text = ""
             count.text = ""

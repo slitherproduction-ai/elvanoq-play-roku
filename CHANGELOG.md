@@ -1,5 +1,11 @@
 # Changelog — ELVANOQ Play Roku
 
+## 1.1.20 (build 20)
+
+- **Redesign autoral** (igual a Android, LG, Samsung, MSX, Whale e Vega): paleta autoral (#080B11, azul #7FB2FF), rótulos em frase (sem caixa alta), foco sutil (fundo translúcido + borda clara, sem pílula branca) e anel fino nos pôsteres. Ativação: mesma tela, só cores.
+- **Player ao vivo**: sem −10s, Pausar e +10s; no lugar, a dica "▲▼ Trocar de canal" (as teclas continuam iguais). Áudio, Legendas e Fonte mantidos; rever programa mantém todos os controles.
+- **Ajustes › DNS seguro**: OK liga ou desliga (registro `ElvDns`/`mode`, o mesmo do `ElvDns.brs`).
+
 ## 1.1.19 (build 19)
 
 - **Lista de qualidades no player ao vivo** (design aprovado no canvas; igual a LG/Samsung/MSX/Whale): OK no botão Fonte deixa de alternar em ciclo e abre um painel acima dele com as qualidades do canal (FHD, HD, SD…), a atual marcada. Cima/Baixo escolhe, OK troca, Voltar fecha; até 7 linhas, a janela acompanha o foco. Depois da troca o foco continua em Fonte.
