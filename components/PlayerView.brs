@@ -48,24 +48,47 @@ sub init()
     m.trackPanelTitle = m.top.findNode("trackPanelTitle")
     m.trackPanelValue = m.top.findNode("trackPanelValue")
     m.controlLabels = [m.top.findNode("controlBack"), m.top.findNode("controlPlay"), m.top.findNode("controlForward"), m.top.findNode("controlAudio"), m.top.findNode("controlSubtitles"), m.top.findNode("controlSource")]
-    m.title.font = appFont(44, "bold")
+    m.title.font = appFont(46, "bold")
     m.title.color = "0xEEF2F8FF"
-    m.hint.font = appFont(22, "medium")
-    m.hint.color = "0xEEF2F8FF"
+    m.hint.font = appFont(22, "regular")
+    m.hint.color = "0xAEB7C4FF"
+    ' Canvas: trackStatus vira o tempo da direita ("Termina às ..." / fim do programa).
     m.trackStatus.font = appFont(20, "regular")
-    m.trackStatus.color = "0xB8C1CEFF"
-    m.liveGuideLabel.font = appFont(22, "medium")
-    m.liveGuideLabel.color = "0x7FB2FFFF"
-    m.timeLabel.font = appFont(20, "medium")
-    m.timeLabel.color = "0xD3D9E2FF"
+    m.trackStatus.color = "0x8C97A8FF"
+    m.liveGuideLabel.font = appFont(25, "semibold")
+    m.liveGuideLabel.color = "0xEEF2F8FF"
+    m.liveNextLabel = m.top.findNode("liveNextLabel")
+    m.liveNextLabel.font = appFont(20, "regular")
+    m.liveNextLabel.color = "0x8C97A8FF"
+    m.timeLabel.font = appFont(20, "semibold")
+    m.timeLabel.color = "0xEEF2F8FF"
+    m.timeCenter = m.top.findNode("timeCenter")
+    m.fontTimeFilm = appFont(20, "semibold")
+    m.fontTimeLive = appFont(20, "regular")
+    m.timeCenter.font = appFont(20, "regular")
+    m.timeCenter.color = "0x8C97A8FF"
+    m.liveDot = m.top.findNode("liveDot")
+    m.liveWord = m.top.findNode("liveWord")
+    m.liveWord.font = appFont(22, "semibold")
+    m.liveWord.color = "0xEEF2F8FF"
+    m.measure = m.top.findNode("measure")
+    m.roundFocus = m.top.findNode("roundFocus")
+    m.controlIcons = []
+    for index = 0 to 5
+        m.controlIcons.push(m.top.findNode("controlIcon" + index.ToStr()))
+    end for
+    m.zapArrows = m.top.findNode("zapArrows")
+    m.zapArrows.font = appFont(14, "regular")
+    m.zapArrows.color = "0xEEF2F8FF"
+    ' A dica de teclas antiga nao existe no canvas (o rotulo segue como estado do OSD).
     m.controls.font = appFont(20, "regular")
-    m.controls.color = "0x8C97A8FF"
+    m.controls.color = "0x00000000"
     m.controls.text = "←/→ selecionar   •   OK confirmar"
     m.backLabel.font = appFont(40, "bold")
     m.contentBadge.font = appFont(18, "bold")
     m.contentBadge.color = "0x7FB2FFFF"
-    m.nowPlayingLabel.font = appFont(20, "medium")
-    m.nowPlayingLabel.color = "0x8C97A8FF"
+    m.nowPlayingLabel.font = appFont(22, "regular")
+    m.nowPlayingLabel.color = "0xB8C1CEFF"
     m.trackPanelTitle.font = appFont(20, "regular")
     m.trackPanelTitle.color = "0x7FB2FFFF"
     m.trackPanelValue.font = appFont(20, "regular")
@@ -75,14 +98,14 @@ sub init()
     m.nextEpisodeHint.font = appFont(20, "regular")
     m.nextEpisodeHint.color = "0xD7E3F0FF"
     for each label in m.controlLabels
-        label.font = appFont(22, "semibold")
+        label.font = appFont(22, "medium")
         label.color = "0xEEF2F8FF"
     end for
     m.sourcePanel = m.top.findNode("sourcePanel")
     m.zapHint = m.top.findNode("zapHint")
     m.zapKeys = m.top.findNode("zapKeys")
     m.zapHint.font = appFont(22, "regular")
-    m.zapHint.color = "0x8C97A8FF"
+    m.zapHint.color = "0xB8C1CEFF"
     m.sourcePanelBg = m.top.findNode("sourcePanelBg")
     m.sourcePanelTitle = m.top.findNode("sourcePanelTitle")
     m.sourcePanelTitle.font = appFont(20, "medium")
@@ -108,8 +131,8 @@ sub init()
     ' Topo a direita: relogio e, em filmes e episodios, "termina as".
     m.contentBadge.font = appFont(22, "semibold")
     m.contentBadge.color = "0xEEF2F8FF"
-    m.contentBadge.width = 600
-    m.contentBadge.translation = [1256, 52]
+    m.contentBadge.width = 500
+    m.contentBadge.translation = [1339, 43]
     m.openingCover = m.top.findNode("openingCover")
     m.openingArt = m.top.findNode("openingArt")
     m.openingAnimation = m.top.findNode("openingAnimation")
@@ -246,27 +269,35 @@ sub onStreamChanged()
     m.stallTimer.control = "start"
     armOpenTimeout()
     if isLivePlayback() then
-        m.hint.text = "↑/↓: trocar canal  •  *: favorito  •  Voltar: sair"
+        m.hint.text = "Voltar · Lista de canais"
         renderLiveGuide()
     else
+        m.hint.text = "Voltar"
         m.liveGuideLabel.visible = false
+        m.liveNextLabel.visible = false
     end if
 end sub
 
 sub renderLiveGuide()
-    if not isLivePlayback() or m.top.liveGuide = invalid then
+    if not isLivePlayback() or m.top.liveGuide = invalid or m.top.liveGuide.now = invalid then
         m.liveGuideLabel.visible = false
+        m.liveNextLabel.visible = false
         return
     end if
-    nowText = programmeText(m.top.liveGuide.now)
+    nowTitle = ""
+    if type(m.top.liveGuide.now) = "roAssociativeArray" and m.top.liveGuide.now.title <> invalid then nowTitle = m.top.liveGuide.now.title
     nextText = programmeText(m.top.liveGuide.next)
-    if nowText = "" and nextText = "" then
+    if nowTitle = "" and nextText = "" then
         m.liveGuideLabel.visible = false
+        m.liveNextLabel.visible = false
         return
     end if
-    m.liveGuideLabel.text = "Agora: " + nowText
-    if nextText <> "" then m.liveGuideLabel.text = m.liveGuideLabel.text + "      A seguir: " + nextText
-    m.liveGuideLabel.visible = true
+    ' Canvas: programa atual a esquerda e "A seguir · 19:30 Titulo" a direita.
+    m.liveGuideLabel.text = nowTitle
+    m.liveGuideLabel.visible = m.osdBackground.visible
+    m.liveNextLabel.text = ""
+    if nextText <> "" then m.liveNextLabel.text = "A seguir · " + nextText
+    m.liveNextLabel.visible = m.osdBackground.visible and nextText <> ""
 end sub
 
 function programmeText(programme as Dynamic) as String
@@ -275,7 +306,7 @@ function programmeText(programme as Dynamic) as String
     if programme.title <> invalid then title = programme.title
     if title = "" then return ""
     if programme.start <> invalid and len(programme.start) >= 12 then
-        return mid(programme.start, 9, 2) + ":" + mid(programme.start, 11, 2) + "  " + title
+        return mid(programme.start, 9, 2) + ":" + mid(programme.start, 11, 2) + " " + title
     end if
     return title
 end function
@@ -303,18 +334,17 @@ end sub
 sub updateClockBadge()
     now = CreateObject("roDateTime")
     now.ToLocalTime()
-    text = clockText(now)
-    if not isLivePlayback() and m.video.duration <> invalid and m.video.duration > 0 and m.video.position <> invalid then
-        remaining = int(m.video.duration - m.video.position)
-        if remaining > 0 then
-            ends = CreateObject("roDateTime")
-            ends.FromSeconds(ends.AsSeconds() + remaining)
-            ends.ToLocalTime()
-            text = text + "   •   termina às " + clockText(ends)
-        end if
-    end if
-    m.contentBadge.text = text
+    ' Canvas: so o relogio no canto; o "Termina as" fica embaixo, a direita.
+    m.contentBadge.text = clockText(now)
 end sub
+
+function clockAt(seconds as Dynamic) as String
+    if seconds = invalid or seconds <= 0 then return ""
+    moment = CreateObject("roDateTime")
+    moment.FromSeconds(seconds)
+    moment.ToLocalTime()
+    return clockText(moment)
+end function
 
 function clockText(moment as Object) as String
     return twoDigits(moment.GetHours()) + ":" + twoDigits(moment.GetMinutes())
@@ -388,6 +418,7 @@ sub onVideoState()
             showOsd()
         end if
         m.controlLabels[1].text = "Pausar"
+        updatePlayIcon()
         if m.shouldRestorePosition then
             m.video.seek = m.top.resumePosition
             m.shouldRestorePosition = false
@@ -421,6 +452,7 @@ sub onVideoState()
         if not m.openingCover.visible then showOsd()
     end if
     if m.video.state = "paused" then m.controlLabels[1].text = "Retomar"
+    updatePlayIcon()
     if m.video.state = "error" then
         ' Ao vivo sem sucesso depois das 3 reconexoes: tela de erro com "Tentar".
         if isLivePlayback() then
@@ -553,13 +585,13 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         return true
     end if
     if key = "left" then
-        if m.selectedControl > firstControl() then m.selectedControl = m.selectedControl - 1
+        m.selectedControl = neighbourControl(-1)
         updateControlFocus()
         showOsd()
         return true
     end if
     if key = "right" then
-        if m.selectedControl < lastControl() then m.selectedControl = m.selectedControl + 1
+        m.selectedControl = neighbourControl(1)
         updateControlFocus()
         showOsd()
         return true
@@ -659,15 +691,18 @@ sub showOsd()
     m.trackStatus.visible = true
     if isLivePlayback() then renderLiveGuide()
     ' A barra de tempo so faz sentido em filmes e episodios, nao em canal ao vivo.
-    showTimeline = not isLivePlayback()
+    ' Canvas: ao vivo a barra mostra o programa atual (inicio, restante e fim).
+    showTimeline = true
     m.top.findNode("timelineTrack").visible = showTimeline
     m.timelineProgress.visible = showTimeline
     m.timeLabel.visible = showTimeline
-    if not showTimeline then m.seekFocus = false
-    if showTimeline then updateTimeline()
+    m.timeCenter.visible = showTimeline
+    if isLivePlayback() then m.seekFocus = false
+    m.controls.visible = true
+    updateTimeline()
     m.video.notificationInterval = 1
     m.controlFocus.visible = not m.seekFocus
-    m.timelineKnob.visible = m.seekFocus
+    m.timelineKnob.visible = hasTimeline()
     refreshControlsHint()
     m.controls.visible = true
     m.topShade.visible = true
@@ -675,8 +710,7 @@ sub showOsd()
     m.backLabel.visible = true
     updateClockBadge()
     m.contentBadge.visible = true
-    m.nowPlayingLabel.text = playbackBadge()
-    m.nowPlayingLabel.visible = true
+    renderNowPlaying()
     m.trackPanel.visible = false
     m.trackPanelTitle.visible = false
     m.trackPanelValue.visible = false
@@ -696,6 +730,7 @@ sub showOsd()
     m.controlLabels[5].visible = many
     m.pillBackgrounds[5].visible = many
     applyLiveLayout()
+    updateControlFocus()
     if m.video.state = "playing" then m.osdTimer.control = "start"
 end sub
 
@@ -710,27 +745,175 @@ function firstControl() as Integer
     return 0
 end function
 
+' Canvas: esquerda play, -10 e +10 redondos (75 px); direita Audio, Legendas
+' e Fonte alinhados a margem (1839).
 function controlX(index as Integer) as Integer
-    if liveNoSeek() then return 340 + (index - 3) * 176
-    return 64 + index * 176
+    if index = 1 then return 81
+    if index = 0 then return 168
+    if index = 2 then return 255
+    right = 1839
+    order = [3, 4]
+    if hasSources() then order.push(5)
+    for position = order.count() - 1 to 0 step -1
+        key = order[position]
+        right = right - pillWidth(key)
+        if key = index then return right
+        right = right - 12
+    end for
+    return right
+end function
+
+function pillWidth(index as Integer) as Integer
+    if index = 3 then return 160
+    if index = 4 then return 196
+    if index = 5 then return 210
+    return 75
+end function
+
+function controlY(index as Integer) as Integer
+    if liveNoSeek() then return 958
+    if index < 3 then return 947
+    return 953
+end function
+
+' Ordem na tela (esquerda para a direita).
+function controlOrder() as Object
+    order = [1, 0, 2, 3, 4]
+    if liveNoSeek() then order = [3, 4]
+    if hasSources() then order.push(5)
+    return order
+end function
+
+function neighbourControl(direction as Integer) as Integer
+    order = controlOrder()
+    position = -1
+    for index = 0 to order.count() - 1
+        if order[index] = m.selectedControl then position = index
+    end for
+    if position < 0 then return order[0]
+    position = position + direction
+    if position < 0 then position = 0
+    if position > order.count() - 1 then position = order.count() - 1
+    return order[position]
 end function
 
 sub applyLiveLayout()
     live = liveNoSeek()
-    m.zapHint.visible = live and m.controls.visible
-    m.zapKeys.visible = false
+    shown = m.controls.visible
+    m.zapHint.visible = live and shown
+    m.zapKeys.visible = live and shown
+    m.zapArrows.visible = live and shown
     for index = 0 to 5
+        label = m.controlLabels[index]
+        pill = m.pillBackgrounds[index]
+        icon = m.controlIcons[index]
         if index < 3 and live then
-            m.controlLabels[index].visible = false
-            m.pillBackgrounds[index].visible = false
+            label.visible = false
+            pill.visible = false
+            icon.visible = false
         else
-            m.controlLabels[index].translation = [controlX(index), 958]
-            m.pillBackgrounds[index].translation = [controlX(index), 958]
+            x = controlX(index)
+            y = controlY(index)
+            if index < 3 then
+                ' Redondo: so o icone (texto so quando o video falhou).
+                pill.translation = [x, y]
+                label.translation = [x, y]
+                label.width = 75
+                label.height = 75
+                icon.translation = [x + 21, y + 21]
+                failed = m.video.state = "error"
+                icon.visible = shown and not failed
+                label.color = "0xEEF2F8FF"
+                if failed then label.opacity = 1 else label.opacity = 0
+            else
+                w = pillWidth(index)
+                pill.translation = [x, y]
+                pill.width = w
+                pill.height = 64
+                icon.translation = [x + 20, y + 19]
+                icon.visible = shown and label.visible
+                label.translation = [x + 58, y]
+                label.width = w - 70
+                label.height = 64
+            end if
         end if
     end for
-    if live then m.sourcePanel.translation = [-252, 0] else m.sourcePanel.translation = [0, 0]
+    updatePlayIcon()
+    if hasSources() then m.sourcePanel.translation = [controlX(5) + 210 - 400 - 944, 0] else m.sourcePanel.translation = [0, 0]
     if m.selectedControl < firstControl() then m.selectedControl = firstControl()
+    ' Posicoes do texto do canvas (ao vivo um pouco mais acima).
+    if live then
+        m.nowPlayingLabel.translation = [m.nowPlayingLabel.translation[0], 721]
+        m.liveDot.translation = [81, 730]
+        m.liveWord.translation = [100, 721]
+        m.title.translation = [81, 761]
+        m.timelineTrack.translation = [81, 882]
+        m.timelineProgress.translation = [81, 882]
+        m.timeLabel.translation = [81, 900]
+        m.timeCenter.translation = [660, 900]
+        m.trackStatus.translation = [1239, 900]
+        m.timeLabel.font = m.fontTimeLive
+        m.timeLabel.color = "0x8C97A8FF"
+    else
+        m.nowPlayingLabel.translation = [81, 749]
+        m.title.translation = [81, 786]
+        m.timelineTrack.translation = [81, 874]
+        m.timelineProgress.translation = [81, 874]
+        m.timeLabel.translation = [81, 895]
+        m.timeCenter.translation = [660, 895]
+        m.trackStatus.translation = [1239, 895]
+        m.timeLabel.font = m.fontTimeFilm
+        m.timeLabel.color = "0xEEF2F8FF"
+    end if
 end sub
+
+' Play/pausa como icone; erro mostra "Tentar".
+sub updatePlayIcon()
+    if m.controlIcons = invalid then return
+    if m.controlLabels[1].text = "Retomar" then
+        m.controlIcons[1].uri = "pkg:/images/canvas/icon_play.png"
+    else
+        m.controlIcons[1].uri = "pkg:/images/canvas/icon_pause.png"
+    end if
+    if m.video.state = "error" then m.controlLabels[1].text = "Tentar"
+end sub
+
+' "● Ao vivo  101 · Categoria" ou "Filme · Categoria".
+sub renderNowPlaying()
+    category = ""
+    if m.top.contentCategory <> invalid then category = safeTrim(m.top.contentCategory)
+    if isLivePlayback() then
+        m.liveDot.visible = true
+        m.liveWord.visible = true
+        m.measure.font = m.liveWord.font
+        m.measure.text = m.liveWord.text
+        x = 100 + Int(m.measure.boundingRect().width) + 14
+        parts = []
+        if m.top.liveQueue <> invalid and m.top.liveQueue.count() > 0 and m.top.liveIndex >= 0 then parts.push((m.top.liveIndex + 1).ToStr())
+        if category <> "" then parts.push(category)
+        m.nowPlayingLabel.text = joinParts(parts)
+        m.nowPlayingLabel.translation = [x, 721]
+    else
+        m.liveDot.visible = false
+        m.liveWord.visible = false
+        kind = "Filme"
+        if m.top.nextEpisode <> invalid or instr(1, safeTrim(m.top.contentId), ":episode:") > 0 then kind = "Episódio"
+        parts = [kind]
+        if category <> "" then parts.push(category)
+        m.nowPlayingLabel.text = joinParts(parts)
+        m.nowPlayingLabel.translation = [81, 749]
+    end if
+    m.nowPlayingLabel.visible = true
+end sub
+
+function joinParts(parts as Object) as String
+    text = ""
+    for each part in parts
+        if text <> "" then text = text + " · "
+        text = text + part
+    end for
+    return text
+end function
 
 sub onOsdTimerFired()
     if m.video.state = "playing" and m.sourcePanelOpen <> true then hideOsd()
@@ -773,14 +956,34 @@ sub hideOsd()
     if m.zapHint <> invalid then
         m.zapHint.visible = false
         m.zapKeys.visible = false
+        m.zapArrows.visible = false
     end if
+    m.liveNextLabel.visible = false
+    m.timeCenter.visible = false
+    m.liveDot.visible = false
+    m.liveWord.visible = false
+    m.roundFocus.visible = false
+    for each icon in m.controlIcons
+        icon.visible = false
+    end for
 end sub
 
 sub updateControlFocus()
     ' Pilula branca no controle selecionado, com texto escuro.
     if m.selectedControl > lastControl() then m.selectedControl = lastControl()
     if m.selectedControl < firstControl() then m.selectedControl = firstControl()
-    m.controlFocus.translation = [controlX(m.selectedControl), 958]
+    index = m.selectedControl
+    if index < 3 then
+        m.roundFocus.translation = [controlX(index), controlY(index)]
+        m.roundFocus.visible = m.controls.visible and not m.seekFocus
+        m.controlFocus.visible = false
+    else
+        m.roundFocus.visible = false
+        m.controlFocus.translation = [controlX(index), controlY(index)]
+        m.controlFocus.width = pillWidth(index)
+        m.controlFocus.height = 64
+        m.controlFocus.visible = m.controls.visible and not m.seekFocus
+    end if
     for index = 0 to m.controlLabels.count() - 1
         if index = m.selectedControl then
             m.controlLabels[index].color = "0xEEF2F8FF"
@@ -880,7 +1083,6 @@ sub refreshTrackStatus()
     else if m.video.subtitleTrack <> invalid and m.video.subtitleTrack <> "" then
         subtitlesText = "Legendas: " + m.video.subtitleTrack
     end if
-    m.trackStatus.text = audioText + "  •  " + subtitlesText
     updateTrackPanel(audioText, subtitlesText)
 end sub
 
@@ -898,9 +1100,15 @@ sub updateTrackPanel(audioText as String, subtitlesText as String)
 end sub
 
 sub updateTimeline()
+    if isLivePlayback() and m.catchupIndex < 0 then
+        updateLiveTimes()
+        return
+    end if
     if m.video.position = invalid or m.video.duration = invalid or m.video.duration <= 0 then
         m.timelineProgress.width = 0
         m.timeLabel.text = "Transmissão ao vivo"
+        m.timeCenter.text = ""
+        m.trackStatus.text = ""
         return
     end if
     position = m.video.position
@@ -909,10 +1117,39 @@ sub updateTimeline()
     percentage = position / m.video.duration
     if percentage < 0 then percentage = 0
     if percentage > 1 then percentage = 1
-    m.timelineProgress.width = int(1792 * percentage)
-    m.timelineKnob.translation = [52 + int(1792 * percentage), 889]
-    m.timeLabel.text = formatTime(position) + " / " + formatTime(m.video.duration)
+    m.timelineProgress.width = int(1758 * percentage)
+    m.timelineKnob.translation = [70 + int(1758 * percentage), m.timelineTrack.translation[1] - 8]
+    m.timeLabel.text = formatTime(position)
+    m.timeCenter.text = ""
+    remaining = int(m.video.duration - position)
+    if remaining < 0 then remaining = 0
+    ends = CreateObject("roDateTime")
+    m.trackStatus.text = "Termina às " + clockAt(ends.AsSeconds() + remaining) + " · −" + formatTime(remaining)
     if m.contentBadge.visible then updateClockBadge()
+end sub
+
+' Ao vivo: inicio e fim do programa, "N min restantes" e a barra do programa.
+sub updateLiveTimes()
+    guide = m.top.liveGuide
+    programme = invalid
+    if guide <> invalid and type(guide.now) = "roAssociativeArray" then programme = guide.now
+    if programme = invalid or programme.startSec = invalid or programme.stopSec = invalid or programme.stopSec <= programme.startSec then
+        m.timelineProgress.width = 0
+        m.timeLabel.text = ""
+        m.timeCenter.text = "Transmissão ao vivo"
+        m.trackStatus.text = ""
+        return
+    end if
+    now = CreateObject("roDateTime").AsSeconds()
+    total = programme.stopSec - programme.startSec
+    elapsed = now - programme.startSec
+    if elapsed < 0 then elapsed = 0
+    if elapsed > total then elapsed = total
+    m.timelineProgress.width = int(1758 * elapsed / total)
+    m.timeLabel.text = clockAt(programme.startSec)
+    m.trackStatus.text = clockAt(programme.stopSec)
+    minutes = int((total - elapsed + 59) / 60)
+    m.timeCenter.text = minutes.ToStr() + " min restantes"
 end sub
 
 ' ---- Barra de tempo com foco (Android 2.17.48) -------------------------------
@@ -969,15 +1206,15 @@ end sub
 
 sub setTimelineFocus(focused as Boolean)
     m.seekFocus = focused
-    m.controlFocus.visible = m.controls.visible and not focused
+    m.controlFocus.visible = false
+    m.roundFocus.visible = false
+    if m.controls.visible and not focused then updateControlFocus()
     m.timelineKnob.visible = m.controls.visible and focused
-    if focused then
-        m.timelineTrack.height = 10
-        m.timelineProgress.height = 10
-    else
-        m.timelineTrack.height = 6
-        m.timelineProgress.height = 6
-    end if
+    m.timelineTrack.height = 6
+    m.timelineProgress.height = 6
+    ' Canvas: a bolinha da barra fica sempre visivel nos filmes.
+    m.timelineKnob.visible = m.controls.visible and hasTimeline()
+    if focused then m.timelineTrack.color = "0xEEF2F838" else m.timelineTrack.color = "0xEEF2F829"
     refreshControlsHint()
 end sub
 

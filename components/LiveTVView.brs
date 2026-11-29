@@ -35,7 +35,7 @@ sub init()
     m.channelLabels = []
     m.channelLogos = []
     m.favHearts = []
-    m.rows = 13
+    m.rows = 12
     ' Busca nas duas colunas (como no Android): o campo fica acima da primeira linha.
     m.categoryQuery = ""
     m.channelQuery = ""
@@ -47,10 +47,19 @@ sub init()
     m.channelSearchBox = m.top.findNode("channelSearchBox")
     m.categorySearchText = m.top.findNode("categorySearchText")
     m.channelSearchText = m.top.findNode("channelSearchText")
-    m.categorySearchText.font = appFont(22, "regular")
-    m.channelSearchText.font = appFont(22, "regular")
+    m.categorySearchText.font = appFont(24, "regular")
+    m.channelSearchText.font = appFont(24, "regular")
     m.channelCount = m.top.findNode("channelCount")
-    m.channelCount.font = appFont(18, "regular")
+    m.channelCount.font = appFont(20, "regular")
+    m.categoryTotals = invalid
+    m.categoryTotalsSize = -1
+    m.categoryRing = m.top.findNode("categoryRing")
+    m.categoryMarker = m.top.findNode("categoryMarker")
+    m.channelRing = m.top.findNode("channelRing")
+    m.categoryCounts = []
+    m.channelTiles = []
+    m.channelInitials = []
+    m.channelNumbers = []
     m.channelCount.color = "0x8C97A8FF"
     for index = 1 to m.rows
         suffix = safeTrim(str(index))
@@ -59,25 +68,43 @@ sub init()
         m.channelLabels.push(m.top.findNode("channel" + suffix))
         m.channelLogos.push(m.top.findNode("channelLogo" + suffix))
         m.favHearts.push(m.top.findNode("favHeart" + suffix))
+        m.categoryCounts.push(m.top.findNode("categoryCount" + suffix))
+        m.channelTiles.push(m.top.findNode("channelTile" + suffix))
+        m.channelInitials.push(m.top.findNode("channelInitials" + suffix))
+        m.channelNumbers.push(m.top.findNode("channelNumber" + suffix))
     end for
-    for each label in m.categoryLabels
-        label.font = appFont(22, "regular")
+    for each label in m.categoryCounts
+        label.font = appFont(20, "medium")
+        label.color = "0x6B7585FF"
+    end for
+    for each label in m.channelInitials
+        label.font = appFont(14, "bold")
+        label.color = "0x0B1220FF"
+    end for
+    for each label in m.channelNumbers
+        label.font = appFont(20, "regular")
         label.color = "0x8C97A8FF"
     end for
+    m.categoryFontOn = appFont(24, "semibold")
+    m.categoryFontOff = appFont(24, "regular")
+    for each label in m.categoryLabels
+        label.font = m.categoryFontOff
+        label.color = "0xB8C1CEFF"
+    end for
     for each label in m.channelLabels
-        label.font = appFont(22, "medium")
+        label.font = appFont(24, "semibold")
         label.color = "0xEEF2F8FF"
     end for
     ' "N fontes": qualidades do mesmo canal numa linha (ChannelGroups).
     m.sourceLabels = []
     for each label in m.channelLabels
         count = CreateObject("roSGNode", "Label")
-        count.translation = [1060, label.translation[1]]
-        count.width = 140
-        count.height = 40
+        count.translation = [835, label.translation[1] + 4]
+        count.width = 126
+        count.height = 26
         count.horizAlign = "right"
         count.vertAlign = "center"
-        count.font = appFont(18, "medium")
+        count.font = appFont(20, "regular")
         count.color = "0x8C97A8FF"
         count.visible = false
         m.top.appendChild(count)
@@ -93,13 +120,51 @@ sub init()
         m.top.findNode(heading).color = "0x8C97A8FF"
     end for
     m.previewTitle.color = "0xEEF2F8FF"
-    m.previewHint.color = "0x8C97A8FF"
-    m.epgNow.color = "0xEEF2F8FF"
+    m.previewHint.color = "0x7C8797FF"
+    m.epgNow.color = "0xB8C1CEFF"
     m.epgNext.color = "0x8C97A8FF"
-    m.previewTitle.font = appFont(26, "semibold")
+    m.previewTitle.font = appFont(32, "bold")
     m.previewHint.font = appFont(20, "regular")
-    m.epgNow.font = appFont(24, "medium")
+    m.epgNow.font = appFont(22, "regular")
     m.epgNext.font = appFont(20, "regular")
+    m.previewMeta = m.top.findNode("previewMeta")
+    m.previewMeta.font = appFont(20, "regular")
+    m.previewMeta.color = "0x8C97A8FF"
+    m.measure = m.top.findNode("measure")
+    m.liveBadge = m.top.findNode("liveBadge")
+    badgeText = m.top.findNode("liveBadgeText")
+    badgeText.font = appFont(19, "bold")
+    badgeText.color = "0xEEF2F8FF"
+    m.epgStart = m.top.findNode("epgStart")
+    m.epgEnd = m.top.findNode("epgEnd")
+    for each label in [m.epgStart, m.epgEnd]
+        label.font = appFont(20, "regular")
+        label.color = "0x8C97A8FF"
+    end for
+    m.guideNow = m.top.findNode("guideNow")
+    m.guideNowBar = m.top.findNode("guideNowBar")
+    m.guideNowTag = m.top.findNode("guideNowTag")
+    m.guideNowTag.font = appFont(18, "bold")
+    m.guideNowTag.color = "0xFF5A5FFF"
+    m.guideTimes = []
+    m.guideNames = []
+    m.guideLines = [invalid]
+    for g = 0 to 3
+        m.guideTimes.push(m.top.findNode("guideTime" + g.ToStr()))
+        m.guideNames.push(m.top.findNode("guideName" + g.ToStr()))
+        if g > 0 then m.guideLines.push(m.top.findNode("guideLine" + g.ToStr()))
+        weight = "regular"
+        if g = 0 then weight = "semibold"
+        m.guideTimes[g].font = appFont(22, weight)
+        m.guideNames[g].font = appFont(22, weight)
+    end for
+    m.clock = m.top.findNode("clock")
+    m.clock.font = appFont(24, "semibold")
+    m.clock.color = "0xEEF2F8FF"
+    m.clockTimer = m.top.findNode("clockTimer")
+    m.clockTimer.observeField("fire", "updateLiveClock")
+    m.clockTimer.control = "start"
+    updateLiveClock()
     m.emptyState.font = appFont(20, "regular")
     m.lazy = false
     m.isLoading = false
@@ -245,16 +310,22 @@ sub renderGuide()
         categoryIndex = m.categoryOffset + index
         if categoryIndex < m.categories.count() then
             m.categoryLabels[index].text = m.categories[categoryIndex]
+            m.categoryCounts[index].text = categoryCountText(categoryIndex)
             if categoryIndex = m.selectedCategoryIndex then
                 m.categoryLabels[index].color = "0xEEF2F8FF"
+                m.categoryLabels[index].font = m.categoryFontOn
             else
-                m.categoryLabels[index].color = "0x8C97A8FF"
+                m.categoryLabels[index].color = "0xB8C1CEFF"
+                m.categoryLabels[index].font = m.categoryFontOff
             end if
         else if m.categoryQuery <> "" and categoryIndex = m.categories.count() and categoryIndex <= specialCategoryCount() then
             m.categoryLabels[index].text = "Nenhuma categoria encontrada"
             m.categoryLabels[index].color = "0x7C8797FF"
+            m.categoryLabels[index].font = m.categoryFontOff
+            m.categoryCounts[index].text = ""
         else
             m.categoryLabels[index].text = ""
+            m.categoryCounts[index].text = ""
         end if
     end for
     if m.visibleChannels.count() = 0 then
@@ -285,10 +356,18 @@ sub renderGuide()
         for each count in m.sourceLabels
             count.visible = false
         end for
+        for index = 0 to m.rows - 1
+            m.channelNumbers[index].text = ""
+            m.channelTiles[index].visible = false
+            m.channelInitials[index].visible = false
+        end for
         updateFocus()
         m.previewTitle.text = ""
+        m.previewMeta.text = ""
+        m.liveBadge.visible = false
         m.epgNow.text = ""
         m.epgNext.text = ""
+        clearGuideRows()
         m.archiveBadge.visible = false
         m.archiveHint.visible = false
         return
@@ -300,23 +379,39 @@ sub renderGuide()
             channel = m.visibleChannels[itemIndex]
             ' Favorito: coracao na frente do nome (imagem; a fonte nao tem o simbolo).
             many = channel.sources <> invalid
+            name = channel.title
             if many then
-                m.channelLabels[index].text = channel.group_title
-                m.channelLabels[index].width = 410
+                name = channel.group_title
+                m.channelLabels[index].width = 250
                 m.sourceLabels[index].text = safeTrim(str(channel.sources.count())) + " fontes"
             else
-                m.channelLabels[index].text = channel.title
-                m.channelLabels[index].width = 560
+                m.channelLabels[index].width = 380
             end if
+            m.channelLabels[index].text = name
             m.sourceLabels[index].visible = many
             m.channelLabels[index].color = "0xEEF2F8FF"
-            m.favHearts[index].visible = isRowFavorite(channel)
+            m.channelNumbers[index].text = (itemIndex + 1).ToStr()
+            ' Canvas: coracao cheio nos favoritos e so o contorno nos demais.
+            m.favHearts[index].visible = true
+            if isRowFavorite(channel) then
+                m.favHearts[index].uri = "pkg:/images/canvas/icon_heart_white.png"
+                m.favHearts[index].blendColor = "0xFF5A5FFF"
+            else
+                m.favHearts[index].uri = "pkg:/images/canvas/icon_heart_outline.png"
+                m.favHearts[index].blendColor = "0x8C97A8FF"
+            end if
             if channel.logo <> invalid and channel.logo <> "" then
                 m.channelLogos[index].uri = channel.logo
                 m.channelLogos[index].visible = true
+                m.channelTiles[index].visible = false
+                m.channelInitials[index].visible = false
             else
                 m.channelLogos[index].uri = ""
                 m.channelLogos[index].visible = false
+                ' Sem logo: quadrado claro com as iniciais.
+                m.channelTiles[index].visible = true
+                m.channelInitials[index].text = channelInitialsText(name)
+                m.channelInitials[index].visible = true
             end if
         else
             m.channelLabels[index].text = ""
@@ -324,6 +419,9 @@ sub renderGuide()
             m.channelLogos[index].visible = false
             m.favHearts[index].visible = false
             m.sourceLabels[index].visible = false
+            m.channelNumbers[index].text = ""
+            m.channelTiles[index].visible = false
+            m.channelInitials[index].visible = false
         end if
     end for
     updateSelection()
@@ -410,16 +508,23 @@ end sub
 sub updateFocus()
     renderSearchBoxes()
     m.categoryFocus.visible = m.focusColumn = "categories" and not m.searchFocus and m.categories.count() > 0
-    m.channelFocus.visible = m.focusColumn = "channels" and not m.searchFocus and m.visibleChannels.count() > 0
+    m.categoryRing.visible = m.categoryFocus.visible
+    ' Canal selecionado sempre com fundo; o contorno so quando a coluna tem o foco.
+    m.channelFocus.visible = m.visibleChannels.count() > 0
+    m.channelRing.visible = m.focusColumn = "channels" and not m.searchFocus and m.visibleChannels.count() > 0
     visibleCategoryIndex = m.selectedCategoryIndex - m.categoryOffset
+    m.categoryMarker.visible = visibleCategoryIndex >= 0 and visibleCategoryIndex < m.rows and m.selectedCategoryIndex < m.categories.count() and not m.categoryFocus.visible
     if visibleCategoryIndex < 0 then visibleCategoryIndex = 0
     if visibleCategoryIndex > m.rows - 1 then visibleCategoryIndex = m.rows - 1
-    m.categoryFocus.translation = [76, 300 + (visibleCategoryIndex * 52)]
+    m.categoryFocus.translation = [64, 177 + (visibleCategoryIndex * 60)]
+    m.categoryRing.translation = m.categoryFocus.translation
+    m.categoryMarker.translation = [64, 194 + (visibleCategoryIndex * 60)]
     if m.visibleChannels.count() > 0 then
         visibleIndex = m.selectedIndex - m.channelOffset
         if visibleIndex < 0 then visibleIndex = 0
         if visibleIndex > m.rows - 1 then visibleIndex = m.rows - 1
-        m.channelFocus.translation = [546, 300 + (visibleIndex * 52)]
+        m.channelFocus.translation = [435, 177 + (visibleIndex * 69)]
+        m.channelRing.translation = m.channelFocus.translation
     end if
 end sub
 
@@ -432,9 +537,11 @@ sub updateSelection()
     else
         m.previewTitle.text = selected.title
     end if
+    m.liveBadge.visible = true
+    placePreviewMeta(selected)
     favoriteHint = ""
-    if isRowFavorite(selected) then favoriteHint = "  •  Favorito"
-    m.previewHint.text = "→ prévia  •  OK tela cheia  •  * favorito" + favoriteHint
+    if isRowFavorite(selected) then favoriteHint = " · Favorito"
+    m.previewHint.text = "→ prévia · OK tela cheia · * favorito" + favoriteHint
     hasArchive = channelHasArchive(selected)
     m.archiveBadge.visible = hasArchive
     m.archiveHint.visible = hasArchive
@@ -442,6 +549,7 @@ sub updateSelection()
     if epgId <> "" and m.epg[epgId] <> invalid and m.epg[epgId].count() > 0 then
         m.epgNow.text = "Agora: " + programmeLabel(m.epg[epgId][0])
         updateEpgProgress(m.epg[epgId][0])
+        renderGuideRows(m.epg[epgId])
         if m.epg[epgId].count() > 1 then
             m.epgNext.text = "A seguir: " + programmeLabel(m.epg[epgId][1])
         else
@@ -451,10 +559,12 @@ sub updateSelection()
         m.epgNow.text = "Sem programação informada para este canal."
         m.top.findNode("epgProgress").width = 0
         m.epgNext.text = "A seguir: —"
+        clearGuideRows()
     else
         m.epgNow.text = "Carregando guia…"
         m.top.findNode("epgProgress").width = 0
         m.epgNext.text = "A seguir: —"
+        clearGuideRows()
         m.epgTimer.control = "stop"
         m.epgTimer.control = "start"
     end if
@@ -758,12 +868,10 @@ end sub
 sub renderSearchBoxes()
     if m.categorySearchBox = invalid then return
     styleSearchBox(m.categorySearchBox, m.categorySearchText, m.categoryQuery, "Pesquisar categoria", m.searchFocus and m.focusColumn = "categories")
-    styleSearchBox(m.channelSearchBox, m.channelSearchText, m.channelQuery, "Pesquisar canais", m.searchFocus and m.focusColumn = "channels")
+    styleSearchBox(m.channelSearchBox, m.channelSearchText, m.channelQuery, "Buscar canal ou número", m.searchFocus and m.focusColumn = "channels")
     total = m.visibleChannels.count()
     if m.channelQuery <> "" then
         m.channelCount.text = total.ToStr() + " de " + m.categoryChannels.count().ToStr()
-    else if total > 0 then
-        m.channelCount.text = total.ToStr() + " canais"
     else
         m.channelCount.text = ""
     end if
@@ -782,8 +890,8 @@ sub styleSearchBox(field as Object, label as Object, query as String, placeholde
         field.borderColor = "0xEEF2F88C"
         if query = "" then label.color = "0xB8C1CEFF"
     else
-        field.color = "0x080B11FF"
-        field.borderColor = "0xEEF2F829"
+        field.color = "0x10151FFF"
+        field.borderColor = "0xEEF2F81A"
     end if
 end sub
 
@@ -798,7 +906,139 @@ sub updateEpgProgress(programme as Dynamic)
     elapsed = serverNowSeconds() - programme.startSec
     if elapsed < 0 then elapsed = 0
     if elapsed > total then elapsed = total
-    bar.width = int(556 * elapsed / total)
+    bar.width = int(603 * elapsed / total)
+end sub
+
+' ---------- Canvas: relogio, total da categoria, iniciais, meta e guia ----------
+
+sub updateLiveClock()
+    m.clock.text = clockText(CreateObject("roDateTime").AsSeconds())
+end sub
+
+function clockText(seconds as Dynamic) as String
+    if seconds = invalid or seconds <= 0 then return ""
+    moment = CreateObject("roDateTime")
+    moment.FromSeconds(seconds)
+    moment.ToLocalTime()
+    hours = moment.GetHours()
+    minutes = moment.GetMinutes()
+    text = hours.ToStr() + ":"
+    if hours < 10 then text = "0" + text
+    if minutes < 10 then text = text + "0"
+    return text + minutes.ToStr()
+end function
+
+' Total ao lado da categoria; nas listas Xtream (canais por categoria) so Favoritos.
+function categoryCountText(categoryIndex as Integer) as String
+    name = m.categories[categoryIndex]
+    if name = "Favoritos" then
+        total = 0
+        if m.localState <> invalid and m.localState.favorites <> invalid then
+            for each saved in m.localState.favorites
+                if saved.type = "live" then total = total + 1
+            end for
+        end if
+        if total = 0 then return ""
+        return total.ToStr()
+    end if
+    if m.lazy then return ""
+    if name = "Todas" then
+        if m.allChannels.count() = 0 then return ""
+        return m.allChannels.count().ToStr()
+    end if
+    if type(m.categoryTotals) <> "roAssociativeArray" or m.categoryTotalsSize <> m.allChannels.count() then
+        totals = {}
+        for each channel in m.allChannels
+            key = safeTrim(channel.category)
+            if totals.DoesExist(key) then
+                totals[key] = totals[key] + 1
+            else
+                totals[key] = 1
+            end if
+        end for
+        m.categoryTotals = totals
+        m.categoryTotalsSize = m.allChannels.count()
+    end if
+    value = m.categoryTotals[name]
+    if value = invalid then return ""
+    return value.ToStr()
+end function
+
+function channelInitialsText(name as Dynamic) as String
+    words = []
+    for each part in safeTrim(name).Split(" ")
+        if part <> "" then words.push(part)
+    end for
+    if words.count() = 0 then return ""
+    if words.count() = 1 then return UCase(left(words[0], 3))
+    text = ""
+    for each word in words
+        if len(text) < 3 then text = text + UCase(left(word, 1))
+    end for
+    return text
+end function
+
+' "101 · Categoria" logo depois do titulo.
+sub placePreviewMeta(selected as Object)
+    parts = [(m.selectedIndex + 1).ToStr()]
+    if selected.category <> invalid and safeTrim(selected.category) <> "" then parts.push(safeTrim(selected.category))
+    if selected.sources <> invalid then parts.push(selected.sources.count().ToStr() + " fontes")
+    text = ""
+    for each part in parts
+        if text <> "" then text = text + " · "
+        text = text + part
+    end for
+    m.previewMeta.text = text
+    m.measure.font = m.previewTitle.font
+    m.measure.text = m.previewTitle.text
+    titleWidth = Int(m.measure.boundingRect().width)
+    if titleWidth > 560 then titleWidth = 560
+    m.previewMeta.translation = [1073 + titleWidth + 15, 576]
+    m.previewMeta.width = 783 - titleWidth - 15
+end sub
+
+sub clearGuideRows()
+    m.guideNow.visible = false
+    m.guideNowBar.visible = false
+    m.guideNowTag.visible = false
+    for g = 0 to 3
+        m.guideTimes[g].text = ""
+        m.guideNames[g].text = ""
+        if g > 0 then m.guideLines[g].visible = false
+    end for
+    m.epgStart.text = ""
+    m.epgEnd.text = ""
+    m.epgNow.visible = true
+end sub
+
+' Guia como no canvas: linha de agora destacada com AGORA, depois as proximas.
+sub renderGuideRows(list as Object)
+    clearGuideRows()
+    if list = invalid or list.count() = 0 then return
+    first = list[0]
+    if type(first) = "roAssociativeArray" then
+        m.epgStart.text = clockText(first.startSec)
+        m.epgEnd.text = clockText(first.stopSec)
+    end if
+    m.epgNow.visible = false
+    m.guideNow.visible = true
+    m.guideNowBar.visible = true
+    m.guideNowTag.visible = true
+    for g = 0 to 3
+        if g < list.count() and type(list[g]) = "roAssociativeArray" then
+            programme = list[g]
+            m.guideTimes[g].text = clockText(programme.startSec)
+            m.guideNames[g].text = safeTrim(programme.title)
+            if g = 0 then
+                m.guideTimes[g].color = "0xEEF2F8FF"
+                m.guideNames[g].color = "0xEEF2F8FF"
+            else
+                m.guideTimes[g].color = "0x8C97A8FF"
+                m.guideNames[g].color = "0xB8C1CEFF"
+                m.guideLines[g].visible = true
+            end if
+        end if
+    end for
 end sub
 
 ' Volta do player: seleciona o canal que estava tocando e retoma a previa nele.

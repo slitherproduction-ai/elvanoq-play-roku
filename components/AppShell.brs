@@ -33,6 +33,7 @@ sub init()
     m.detailView.observeField("trailerRequested", "onTrailerRequested")
     m.detailView.observeField("episodeRequested", "onEpisodeRequested")
     m.detailView.observeField("seasonRequested", "onSeasonRequested")
+    m.detailView.observeField("similarRequested", "onSimilarRequested")
     m.playerView.observeField("closeRequested", "onPlayerClosed")
     m.catchupView = m.top.findNode("catchupView")
     m.catchupView.observeField("programmeSelected", "onCatchupProgrammeSelected")
@@ -328,11 +329,40 @@ end sub
 
 sub openCatalogItem(item as Object)
     if item = invalid then return
+    m.detailView.similarItems = similarItemsFor(item)
     m.detailView.item = item
     m.detailView.metadata = invalid
     m.detailView.visible = true
     loadMetadata(item, "search", 0, 0)
     if item.series_id <> invalid and safeTrim(item.series_id) <> "" then loadSeriesInfo(item)
+end sub
+
+' "Recomendados para voce" (canvas): mesma categoria primeiro, depois o mesmo tipo.
+function similarItemsFor(item as Object) as Object
+    result = []
+    if m.catalog = invalid or item.type = "series" then return result
+    seen = {}
+    seen[safeTrim(item.id)] = true
+    for pass = 0 to 1
+        for each candidate in m.catalog
+            if result.count() >= 10 then exit for
+            if candidate.type = item.type and not seen.DoesExist(safeTrim(candidate.id)) then
+                if pass = 1 or safeTrim(candidate.category) = safeTrim(item.category) then
+                    if not isParentallyBlockedItem(candidate.category, candidate.id) then
+                        result.push(candidate)
+                        seen[safeTrim(candidate.id)] = true
+                    end if
+                end if
+            end if
+        end for
+    end for
+    return result
+end function
+
+sub onSimilarRequested()
+    item = m.detailView.similarRequested
+    if item = invalid then return
+    openCatalogItem(item)
 end sub
 
 sub loadSeriesInfo(item as Object)
