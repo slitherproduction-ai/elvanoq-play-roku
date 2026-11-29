@@ -276,6 +276,9 @@ sub openStoreServerKeyboard()
     m.inputDialog = dialog
     i18nDialog(dialog)
     m.top.dialog = dialog
+    ' O dialogo padrao da Roku possui teclado proprio: garantir foco remoto
+    ' nele apos montar o modal, sem capturar OK pela MainScene.
+    dialog.setFocus(true)
 end sub
 
 sub onStoreServerKeyboardSelected()
@@ -885,6 +888,9 @@ sub openServerCodeKeyboard()
     m.inputDialog = dialog
     i18nDialog(dialog)
     m.top.dialog = dialog
+    ' O dialogo padrao da Roku possui teclado proprio: garantir foco remoto
+    ' nele apos montar o modal, sem capturar OK pela MainScene.
+    dialog.setFocus(true)
 end sub
 
 sub onServerCodeKeyboardSelected()
@@ -982,6 +988,9 @@ sub openCredentialKeyboard(stage as String)
     m.inputDialog = dialog
     i18nDialog(dialog)
     m.top.dialog = dialog
+    ' O dialogo padrao da Roku possui teclado proprio: garantir foco remoto
+    ' nele apos montar o modal, sem capturar OK pela MainScene.
+    dialog.setFocus(true)
 end sub
 
 sub onUsernameKeyboardSelected()
