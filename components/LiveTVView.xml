@@ -53,29 +53,29 @@
     <RoundRect id="categoryFocus" translation="[64,177]" width="319" height="60" color="0xEEF2F81A" visible="false" radius="13" />
     <RoundRect id="categoryRing" translation="[64,177]" width="319" height="60" color="0xEEF2F88C" visible="false" radius="13" stroke="2" />
     <Rectangle id="categoryMarker" translation="[64,194]" width="4" height="26" color="0xEEF2F8FF" visible="false" />
-    <Label id="category01" translation="[84,190]" width="229" height="34" vertAlign="center" />
+    <Label id="category01" translation="[84,181]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount01" translation="[313,194]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category02" translation="[84,250]" width="229" height="34" vertAlign="center" />
+    <Label id="category02" translation="[84,241]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount02" translation="[313,254]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category03" translation="[84,310]" width="229" height="34" vertAlign="center" />
+    <Label id="category03" translation="[84,301]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount03" translation="[313,314]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category04" translation="[84,370]" width="229" height="34" vertAlign="center" />
+    <Label id="category04" translation="[84,361]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount04" translation="[313,374]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category05" translation="[84,430]" width="229" height="34" vertAlign="center" />
+    <Label id="category05" translation="[84,421]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount05" translation="[313,434]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category06" translation="[84,490]" width="229" height="34" vertAlign="center" />
+    <Label id="category06" translation="[84,481]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount06" translation="[313,494]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category07" translation="[84,550]" width="229" height="34" vertAlign="center" />
+    <Label id="category07" translation="[84,541]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount07" translation="[313,554]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category08" translation="[84,610]" width="229" height="34" vertAlign="center" />
+    <Label id="category08" translation="[84,601]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount08" translation="[313,614]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category09" translation="[84,670]" width="229" height="34" vertAlign="center" />
+    <Label id="category09" translation="[84,661]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount09" translation="[313,674]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category10" translation="[84,730]" width="229" height="34" vertAlign="center" />
+    <Label id="category10" translation="[84,721]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount10" translation="[313,734]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category11" translation="[84,790]" width="229" height="34" vertAlign="center" />
+    <Label id="category11" translation="[84,781]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount11" translation="[313,794]" width="60" height="26" horizAlign="right" vertAlign="center" />
-    <Label id="category12" translation="[84,850]" width="229" height="34" vertAlign="center" />
+    <Label id="category12" translation="[84,841]" width="229" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Label id="categoryCount12" translation="[313,854]" width="60" height="26" horizAlign="right" vertAlign="center" />
 
     <!-- Canais: logo (ou iniciais), numero, nome, "N fontes" e coracao -->
@@ -89,73 +89,73 @@
     <Label id="channelInitials01" translation="[449,180]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo01" translation="[449,180]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber01" translation="[523,197]" width="50" height="26" />
-    <Label id="channel01" translation="[581,193]" width="380" height="34" vertAlign="center" />
+    <Label id="channel01" translation="[581,184]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart01" translation="[975,198]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile02" translation="[449,249]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials02" translation="[449,249]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo02" translation="[449,249]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber02" translation="[523,266]" width="50" height="26" />
-    <Label id="channel02" translation="[581,262]" width="380" height="34" vertAlign="center" />
+    <Label id="channel02" translation="[581,253]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart02" translation="[975,267]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile03" translation="[449,318]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials03" translation="[449,318]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo03" translation="[449,318]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber03" translation="[523,335]" width="50" height="26" />
-    <Label id="channel03" translation="[581,331]" width="380" height="34" vertAlign="center" />
+    <Label id="channel03" translation="[581,322]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart03" translation="[975,336]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile04" translation="[449,387]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials04" translation="[449,387]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo04" translation="[449,387]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber04" translation="[523,404]" width="50" height="26" />
-    <Label id="channel04" translation="[581,400]" width="380" height="34" vertAlign="center" />
+    <Label id="channel04" translation="[581,391]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart04" translation="[975,405]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile05" translation="[449,456]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials05" translation="[449,456]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo05" translation="[449,456]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber05" translation="[523,473]" width="50" height="26" />
-    <Label id="channel05" translation="[581,469]" width="380" height="34" vertAlign="center" />
+    <Label id="channel05" translation="[581,460]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart05" translation="[975,474]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile06" translation="[449,525]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials06" translation="[449,525]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo06" translation="[449,525]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber06" translation="[523,542]" width="50" height="26" />
-    <Label id="channel06" translation="[581,538]" width="380" height="34" vertAlign="center" />
+    <Label id="channel06" translation="[581,529]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart06" translation="[975,543]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile07" translation="[449,594]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials07" translation="[449,594]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo07" translation="[449,594]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber07" translation="[523,611]" width="50" height="26" />
-    <Label id="channel07" translation="[581,607]" width="380" height="34" vertAlign="center" />
+    <Label id="channel07" translation="[581,598]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart07" translation="[975,612]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile08" translation="[449,663]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials08" translation="[449,663]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo08" translation="[449,663]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber08" translation="[523,680]" width="50" height="26" />
-    <Label id="channel08" translation="[581,676]" width="380" height="34" vertAlign="center" />
+    <Label id="channel08" translation="[581,667]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart08" translation="[975,681]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile09" translation="[449,732]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials09" translation="[449,732]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo09" translation="[449,732]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber09" translation="[523,749]" width="50" height="26" />
-    <Label id="channel09" translation="[581,745]" width="380" height="34" vertAlign="center" />
+    <Label id="channel09" translation="[581,736]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart09" translation="[975,750]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile10" translation="[449,801]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials10" translation="[449,801]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo10" translation="[449,801]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber10" translation="[523,818]" width="50" height="26" />
-    <Label id="channel10" translation="[581,814]" width="380" height="34" vertAlign="center" />
+    <Label id="channel10" translation="[581,805]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart10" translation="[975,819]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile11" translation="[449,870]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials11" translation="[449,870]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo11" translation="[449,870]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber11" translation="[523,887]" width="50" height="26" />
-    <Label id="channel11" translation="[581,883]" width="380" height="34" vertAlign="center" />
+    <Label id="channel11" translation="[581,874]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart11" translation="[975,888]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
     <RoundRect id="channelTile12" translation="[449,939]" width="60" height="60" color="0xE9EDF3FF" radius="14" visible="false" />
     <Label id="channelInitials12" translation="[449,939]" width="60" height="60" horizAlign="center" vertAlign="center" visible="false" />
     <Poster id="channelLogo12" translation="[449,939]" width="60" height="60" loadWidth="120" loadHeight="120" loadDisplayMode="scaleToFit" />
     <Label id="channelNumber12" translation="[523,956]" width="50" height="26" />
-    <Label id="channel12" translation="[581,952]" width="380" height="34" vertAlign="center" />
+    <Label id="channel12" translation="[581,943]" width="380" height="52" vertAlign="center" wrap="true" maxLines="2" />
     <Poster id="favHeart12" translation="[975,957]" width="24" height="24" uri="pkg:/images/canvas/icon_heart_white.png" visible="false" />
 
     <!-- Previa 783x440 com selo Ao vivo, titulo + numero, tempos, guia com AGORA -->

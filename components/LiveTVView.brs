@@ -85,21 +85,22 @@ sub init()
         label.font = appFont(20, "regular")
         label.color = "0x8C97A8FF"
     end for
-    m.categoryFontOn = appFont(24, "semibold")
-    m.categoryFontOff = appFont(24, "regular")
+    m.categoryFontOn = appFont(22, "semibold")
+    m.categoryFontOff = appFont(22, "regular")
     for each label in m.categoryLabels
         label.font = m.categoryFontOff
         label.color = "0xB8C1CEFF"
     end for
+    ' Nomes longos em ate 2 linhas (antes cortavam com "...").
     for each label in m.channelLabels
-        label.font = appFont(24, "semibold")
+        label.font = appFont(22, "semibold")
         label.color = "0xEEF2F8FF"
     end for
     ' "N fontes": qualidades do mesmo canal numa linha (ChannelGroups).
     m.sourceLabels = []
     for each label in m.channelLabels
         count = CreateObject("roSGNode", "Label")
-        count.translation = [835, label.translation[1] + 4]
+        count.translation = [835, label.translation[1] + 13]
         count.width = 126
         count.height = 26
         count.horizAlign = "right"
