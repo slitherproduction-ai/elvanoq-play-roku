@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- "Bem-vindo de volta" (canvas aprovado em 2026-11-25, igual a LG/Samsung/MSX/Whale):
-     TV licenciada com lista salva abre nesta tela, centralizada no fundo do login,
-     enquanto confere licenca, servidor e catalogo. O anel avanca com as etapas
-     reais (step 0..3). Redesign autoral: anel fino com um cometa (sem halo,
-     orbita e satelite), dicas a cada 3 s e saida em iris. -->
+<!-- "Bem-vindo de volta" (redesign autoral, igual ao canvas BemvindoTV): TV licenciada
+     com lista salva abre nesta tela enquanto confere licenca, servidor e catalogo.
+     O anel fino avanca com as etapas reais (stage 0..3) e um cometa gira. -->
 <component name="WelcomeBack" extends="Group">
   <interface>
     <field id="listName" type="string" value="" />
@@ -18,72 +16,65 @@
   <script type="text/brightscript" uri="pkg:/source/I18n.brs" />
   <script type="text/brightscript" uri="pkg:/source/Fonts.brs" />
   <script type="text/brightscript" uri="pkg:/source/TextUtils.brs" />
+  <script type="text/brightscript" uri="pkg:/source/LocalState.brs" />
   <children>
-    <Group id="welcomeRoot" scaleRotateCenter="[960,540]">
+    <!-- Medidas do canvas BemvindoTV (1324x745) x 1,45. -->
+    <Group id="welcomeRoot">
     <Rectangle width="1920" height="1080" color="0x080B11FF" />
-    <Poster uri="pkg:/images/elvanoq-login-tv-backdrop.jpg" width="1920" height="1080" />
+    <Poster uri="pkg:/images/elvanoq-login-tv-backdrop.jpg" width="1920" height="1080" opacity="0.32" />
     <Poster uri="pkg:/images/welcome/center_shade.png" width="1920" height="1080" />
 
-    <Group id="ring" translation="[795,145]">
-      <Poster id="halo" uri="pkg:/images/welcome/halo.png" translation="[75,75]" width="180" height="180" scaleRotateCenter="[90,90]" opacity="0.35" visible="false" />
-      <Poster uri="pkg:/images/welcome/ring_track.png" width="330" height="330" />
-      <Poster id="progress" uri="pkg:/images/welcome/progress_00.png" width="330" height="330" />
-      <Poster id="orbit" uri="pkg:/images/welcome/orbit.png" width="330" height="330" scaleRotateCenter="[165,165]" visible="false" />
-      <Poster id="comet" uri="pkg:/images/welcome/comet.png" width="330" height="330" scaleRotateCenter="[165,165]" />
-      <Poster id="sat" uri="pkg:/images/welcome/sat.png" width="330" height="330" scaleRotateCenter="[165,165]" visible="false" />
-      <Poster id="mark" uri="pkg:/images/welcome/mark.png" translation="[99,99]" width="132" height="132" scaleRotateCenter="[66,66]" />
+    <Group id="ring" translation="[798,174]" scaleRotateCenter="[162,162]">
+      <Poster uri="pkg:/images/welcome/ring_track.png" width="325" height="325" />
+      <Poster id="progress" uri="pkg:/images/welcome/progress_00.png" width="325" height="325" />
+      <Poster id="comet" uri="pkg:/images/welcome/comet.png" width="325" height="325" scaleRotateCenter="[162,162]" />
+      <Poster id="mark" uri="pkg:/images/welcome/mark.png" translation="[116,116]" width="93" height="93" loadDisplayMode="scaleToFit" />
     </Group>
 
     <Group id="texts" opacity="0">
-      <Label id="greeting" translation="[0,517]" width="1920" height="36" horizAlign="center" vertAlign="center" />
-      <Label id="title" translation="[0,560]" width="1920" height="100" horizAlign="center" vertAlign="center" text="Bem-vindo de volta" />
-      <Group id="chip" translation="[0,689]">
-        <RoundRect id="chipBg" width="480" height="78" radius="39" color="0x00000000" borderColor="0xEEF2F81A" />
-        <RoundRect id="initialBg" translation="[12,12]" width="54" height="54" radius="27" color="0xEEF2F8FF" />
-        <Label id="initial" translation="[12,12]" width="54" height="54" horizAlign="center" vertAlign="center" />
-        <Label id="name" translation="[84,0]" height="78" vertAlign="center" />
-        <RoundRect id="chipDot" width="6" height="6" radius="3" color="0x4A5260FF" />
-        <Label id="lic" height="78" vertAlign="center" text="TV licenciada" />
+      <Label id="greeting" translation="[0,540]" width="1920" height="26" horizAlign="center" vertAlign="center" />
+      <Label id="title" translation="[0,575]" width="1920" height="46" horizAlign="center" vertAlign="center" text="Bem-vindo de volta" />
+      <Label id="status" translation="[0,635]" width="1920" height="26" horizAlign="center" vertAlign="center" />
+      <Label id="countsLabel" translation="[0,635]" width="1920" height="26" horizAlign="center" vertAlign="center" />
+      <Group id="card" translation="[660,702]" visible="false">
+        <RoundRect width="600" height="118" radius="20" color="0x10151FD9" borderColor="0xEEF2F81F" />
+        <RoundRect translation="[14,14]" width="64" height="90" radius="10" color="0x10151FFF" />
+        <Label id="cardLabel" translation="[98,16]" width="480" height="26" text="Continuar de onde parou" />
+        <Label id="cardTitle" translation="[98,44]" width="480" height="30" />
+        <RoundRect translation="[98,90]" width="217" height="4" radius="2" color="0xEEF2F81F" />
+        <RoundRect id="cardFill" translation="[98,90]" width="1" height="4" radius="2" color="0xEEF2F8FF" />
       </Group>
-      <Label id="status" translation="[0,818]" width="1920" height="40" horizAlign="center" vertAlign="center" />
-      <Label id="countsLabel" translation="[0,866]" width="1920" height="34" horizAlign="center" vertAlign="center" />
-      <RoundRect id="dot0" translation="[0,926]" width="9" height="9" radius="4" color="0x262D39FF" />
-      <RoundRect id="dot1" translation="[0,926]" width="9" height="9" radius="4" color="0x262D39FF" />
-      <RoundRect id="dot2" translation="[0,926]" width="9" height="9" radius="4" color="0x262D39FF" />
     </Group>
 
-    <Label id="tip" translation="[0,1000]" width="1920" height="34" horizAlign="center" vertAlign="center" opacity="0" />
+    <Group id="tips" opacity="0">
+      <Label id="tipLead" translation="[0,884]" width="1920" height="26" horizAlign="center" vertAlign="center" text="Dica" />
+      <Label id="tip" translation="[554,919]" width="812" height="32" horizAlign="center" vertAlign="center" />
+      <RoundRect id="dot0" translation="[0,976]" width="7" height="7" radius="3" color="0xEEF2F840" />
+      <RoundRect id="dot1" translation="[0,976]" width="7" height="7" radius="3" color="0xEEF2F840" />
+      <RoundRect id="dot2" translation="[0,976]" width="7" height="7" radius="3" color="0xEEF2F840" />
+    </Group>
     </Group>
 
     <Animation id="cometAnim" duration="2.6" repeat="true" easeFunction="linear">
       <FloatFieldInterpolator key="[0.0, 1.0]" keyValue="[0.0, -6.2831853]" fieldToInterp="comet.rotation" />
     </Animation>
-    <Animation id="orbitAnim" duration="9" repeat="true" easeFunction="linear">
-      <FloatFieldInterpolator key="[0.0, 1.0]" keyValue="[0.0, 6.2831853]" fieldToInterp="orbit.rotation" />
-    </Animation>
-    <Animation id="satAnim" duration="3.2" repeat="true" easeFunction="linear">
-      <FloatFieldInterpolator key="[0.0, 1.0]" keyValue="[0.0, -6.2831853]" fieldToInterp="sat.rotation" />
-    </Animation>
-    <Animation id="breathAnim" duration="2.8" repeat="true" easeFunction="inOutQuad">
-      <Vector2DFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[[1.0, 1.0], [1.0, 1.0], [1.0, 1.0]]" fieldToInterp="mark.scale" />
-      <Vector2DFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[[0.92, 0.92], [1.05, 1.05], [0.92, 0.92]]" fieldToInterp="halo.scale" />
-      <FloatFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[0.35, 0.7, 0.35]" fieldToInterp="halo.opacity" />
-    </Animation>
-    <Animation id="introAnim" duration="1.1" repeat="false" easeFunction="outCubic">
-      <FloatFieldInterpolator key="[0.0, 0.2, 1.0]" keyValue="[0.0, 0.0, 1.0]" fieldToInterp="texts.opacity" />
-      <Vector2DFieldInterpolator key="[0.0, 0.2, 1.0]" keyValue="[[0.0, 24.0], [0.0, 24.0], [0.0, 0.0]]" fieldToInterp="texts.translation" />
+    <Animation id="introAnim" duration="0.8" repeat="false" easeFunction="outCubic">
+      <FloatFieldInterpolator key="[0.0, 1.0]" keyValue="[0.0, 1.0]" fieldToInterp="texts.opacity" />
+      <Vector2DFieldInterpolator key="[0.0, 1.0]" keyValue="[[0.0, 12.0], [0.0, 0.0]]" fieldToInterp="texts.translation" />
       <FloatFieldInterpolator key="[0.0, 1.0]" keyValue="[0.0, 1.0]" fieldToInterp="ring.opacity" />
+      <FloatFieldInterpolator key="[0.0, 1.0]" keyValue="[0.0, 1.0]" fieldToInterp="tips.opacity" />
     </Animation>
     <Animation id="tipAnim" duration="3" repeat="false" easeFunction="linear">
-      <FloatFieldInterpolator key="[0.0, 0.12, 0.88, 1.0]" keyValue="[0.0, 1.0, 1.0, 0.0]" fieldToInterp="tip.opacity" />
+      <FloatFieldInterpolator key="[0.0, 0.14, 0.86, 1.0]" keyValue="[0.0, 1.0, 1.0, 0.0]" fieldToInterp="tip.opacity" />
     </Animation>
-    <Animation id="outAnim" duration="0.6" repeat="false" easeFunction="outQuad">
+    <!-- Saida em iris: o anel cresce enquanto a tela esmaece. -->
+    <Animation id="outAnim" duration="0.52" repeat="false" easeFunction="inOutQuad">
       <FloatFieldInterpolator key="[0.0, 1.0]" keyValue="[1.0, 0.0]" fieldToInterp="welcomeRoot.opacity" />
-      <Vector2DFieldInterpolator key="[0.0, 1.0]" keyValue="[[1.0, 1.0], [1.08, 1.08]]" fieldToInterp="welcomeRoot.scale" />
+      <Vector2DFieldInterpolator key="[0.0, 1.0]" keyValue="[[1.0, 1.0], [5.0, 5.0]]" fieldToInterp="ring.scale" />
     </Animation>
     <Timer id="progressTimer" duration="0.03" repeat="true" />
     <Timer id="tipTimer" duration="3" repeat="true" />
-    <Timer id="readyTimer" duration="0.7" repeat="false" />
+    <Timer id="readyTimer" duration="1.6" repeat="false" />
     <Timer id="guardTimer" duration="60" repeat="false" />
   </children>
 </component>

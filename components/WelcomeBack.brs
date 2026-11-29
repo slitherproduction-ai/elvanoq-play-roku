@@ -6,32 +6,37 @@ sub init()
     m.progress = m.top.findNode("progress")
     m.greeting = m.top.findNode("greeting")
     m.title = m.top.findNode("title")
-    m.initial = m.top.findNode("initial")
-    m.name = m.top.findNode("name")
-    m.lic = m.top.findNode("lic")
     m.status = m.top.findNode("status")
     m.countsLabel = m.top.findNode("countsLabel")
     m.tip = m.top.findNode("tip")
+    m.tipsGroup = m.top.findNode("tips")
+    m.comet = m.top.findNode("comet")
+    m.card = m.top.findNode("card")
+    m.cardTitle = m.top.findNode("cardTitle")
+    m.cardFill = m.top.findNode("cardFill")
     m.root = m.top.findNode("welcomeRoot")
-    m.greeting.font = appFont(26, "regular")
+    m.ring = m.top.findNode("ring")
+    ' Medidas do canvas x 1,45.
+    m.greeting.font = appFont(20, "regular")
     m.greeting.color = "0x8C97A8FF"
-    m.title.font = appFont(64, "bold")
+    m.title.font = appFont(38, "bold")
     m.title.color = "0xEEF2F8FF"
-    m.initial.font = appFont(26, "bold")
-    m.initial.color = "0x080B11FF"
-    m.name.font = appFont(27, "semibold")
-    m.name.color = "0xEEF2F8FF"
-    m.lic.font = appFont(24, "regular")
-    m.lic.color = "0x8C97A8FF"
-    m.status.font = appFont(24, "regular")
+    m.status.font = appFont(20, "regular")
     m.status.color = "0xB8C1CEFF"
-    m.countsLabel.font = appFont(24, "regular")
-    m.countsLabel.color = "0x8C97A8FF"
-    m.tip.font = appFont(24, "regular")
-    m.tip.color = "0x8C97A8FF"
-    m.measure = CreateObject("roSGNode", "Label")
-    m.labels = ["Confirmando a licença…", "Conectando ao servidor da lista…", "Carregando canais, filmes e séries…", "Tudo pronto"]
-    m.fills = [3, 10, 18, 25]
+    m.countsLabel.font = appFont(20, "regular")
+    m.countsLabel.color = "0xB8C1CEFF"
+    lead = m.top.findNode("tipLead")
+    lead.font = appFont(20, "regular")
+    lead.color = "0x8C97A8FF"
+    m.tip.font = appFont(22, "regular")
+    m.tip.color = "0xB8C1CEFF"
+    cardLabel = m.top.findNode("cardLabel")
+    cardLabel.font = appFont(20, "regular")
+    cardLabel.color = "0x8C97A8FF"
+    m.cardTitle.font = appFont(22, "semibold")
+    m.cardTitle.color = "0xEEF2F8FF"
+    m.labels = ["Conferindo a licença", "Conectando ao servidor", "Carregando o catálogo", "Tudo pronto"]
+    m.fills = [8, 16, 23, 25]
     m.tips = ["No ao vivo, aperte → duas vezes para abrir as opções do canal.", "Segure OK num canal ou filme para salvar na Minha Lista.", "Em Ajustes você esconde as categorias que não usa."]
     m.frame = 0
     m.target = 0
@@ -62,81 +67,57 @@ function welcomeGreeting() as String
     now = CreateObject("roDateTime")
     now.ToLocalTime()
     hour = now.GetHours()
-    if hour >= 5 and hour < 12 then return "Bom dia,"
-    if hour >= 12 and hour < 18 then return "Boa tarde,"
-    return "Boa noite,"
+    if hour >= 5 and hour < 12 then return "Bom dia"
+    if hour >= 12 and hour < 18 then return "Boa tarde"
+    return "Boa noite"
 end function
 
 sub startWelcome()
     name = safeTrim(m.top.listName)
     if name = "" then name = "Minha lista"
-    m.greeting.text = welcomeGreeting()
-    m.initial.text = ucase(left(name, 1))
-    m.name.text = name
-    layoutChip()
+    m.greeting.text = i18nTr(welcomeGreeting()) + " · " + name
     m.countsLabel.text = ""
+    m.countsLabel.visible = false
+    m.status.visible = true
+    m.card.visible = false
+    m.comet.visible = true
+    m.tipsGroup.visible = true
     m.frame = 0
     m.target = 0
     m.progress.uri = "pkg:/images/welcome/progress_00.png"
     m.root.opacity = 1
-    m.root.scale = [1.0, 1.0]
+    m.ring.scale = [1.0, 1.0]
     m.top.active = true
     m.top.visible = true
     m.top.stage = -1
     m.top.stage = 0
-    for each id in ["cometAnim", "orbitAnim", "satAnim", "breathAnim", "introAnim"]
-        m.top.findNode(id).control = "start"
-    end for
+    m.top.findNode("cometAnim").control = "start"
+    m.top.findNode("introAnim").control = "start"
+    ' Comeca pela dica ainda nao vista nesta TV.
+    section = CreateObject("roRegistrySection", "ELVANOQPlay")
+    seen = section.Read("welcome_tip")
     m.tipIndex = -1
+    if seen <> "" then m.tipIndex = (seen.ToInt() - 1) mod m.tips.count()
+    section.Write("welcome_tip", ((m.tipIndex + 2) mod m.tips.count()).ToStr())
+    section.Flush()
     nextTip()
     m.tipTimer.control = "start"
     m.guardTimer.control = "start"
 end sub
 
-' Pilula centralizada: inicial + nome + ponto + "TV licenciada".
-sub layoutChip()
-    m.measure.font = m.name.font
-    m.measure.text = m.name.text
-    nameWidth = Int(m.measure.boundingRect().width)
-    if nameWidth > 640 then nameWidth = 640
-    m.name.width = nameWidth + 2
-    m.measure.font = m.lic.font
-    m.measure.text = m.lic.text
-    licWidth = Int(m.measure.boundingRect().width) + 2
-    dotX = 84 + nameWidth + 18
-    licX = dotX + 6 + 18
-    width = licX + licWidth + 27
-    m.top.findNode("chipDot").translation = [dotX, 36]
-    m.lic.translation = [licX, 0]
-    m.lic.width = licWidth
-    m.top.findNode("chipBg").width = width
-    m.top.findNode("chip").translation = [Int((1920 - width) / 2), 689]
-end sub
-
 sub onStage()
     stage = m.top.stage
     if stage < 0 or stage > 3 then return
-    m.status.text = m.labels[stage]
     m.target = m.fills[stage]
     m.progressTimer.control = "start"
-    widths = [9, 9, 9]
-    colors = ["0x262D39FF", "0x262D39FF", "0x262D39FF"]
-    for i = 0 to 2
-        if i < stage then colors[i] = "0xEEF2F88C"
-        if i = stage then
-            widths[i] = 51
-            colors[i] = "0xEEF2F8FF"
-        end if
-    end for
-    total = widths[0] + widths[1] + widths[2] + 28
-    x = Int((1920 - total) / 2)
-    for i = 0 to 2
-        dot = m.top.findNode("dot" + i.ToStr())
-        dot.width = widths[i]
-        dot.color = colors[i]
-        dot.translation = [x, 926]
-        x = x + widths[i] + 14
-    end for
+    renderStatus()
+end sub
+
+' "Etapa · NN%": o percentual acompanha o anel.
+sub renderStatus()
+    stage = m.top.stage
+    if stage < 0 or stage > 2 then return
+    m.status.text = i18nTr(m.labels[stage]) + " · " + Int(m.frame * 100 / 25).ToStr() + "%"
 end sub
 
 sub onProgressTick()
@@ -148,24 +129,71 @@ sub onProgressTick()
     index = m.frame.ToStr()
     if len(index) < 2 then index = "0" + index
     m.progress.uri = "pkg:/images/welcome/progress_" + index + ".png"
+    renderStatus()
 end sub
 
 sub nextTip()
     m.tipIndex = (m.tipIndex + 1) mod m.tips.count()
-    m.tip.text = i18nTr("Dica ·") + " " + i18nTr(m.tips[m.tipIndex])
+    m.tip.text = i18nTr(m.tips[m.tipIndex])
+    ' Pontos: o atual mais largo (23), os outros 7, espaco de 9.
+    total = 23 + 7 * (m.tips.count() - 1) + 9 * (m.tips.count() - 1)
+    x = Int((1920 - total) / 2)
+    for i = 0 to 2
+        dot = m.top.findNode("dot" + i.ToStr())
+        if i = m.tipIndex then
+            dot.width = 23
+            dot.color = "0xEEF2F8FF"
+        else
+            dot.width = 7
+            dot.color = "0xEEF2F840"
+        end if
+        dot.translation = [x, 976]
+        x = x + dot.width + 9
+    end for
     anim = m.top.findNode("tipAnim")
     anim.control = "stop"
     anim.control = "start"
 end sub
 
-' Catalogo pronto: totais, "Tudo pronto" e esmaece (finished ao fim).
+' Ultimo filme ou episodio em andamento (so titulo e progresso; nada de URL).
+function welcomeResumeItem() as Dynamic
+    state = loadLocalState()
+    for each item in state.continue_watching
+        progress = item.progress_seconds
+        duration = item.duration_seconds
+        if item.completed <> true and progress <> invalid and duration <> invalid then
+            if progress > 0 and duration > 0 then return item
+        end if
+    end for
+    return invalid
+end function
+
+' Catalogo pronto: totais, "Continuar de onde parou" e saida em iris (finished ao fim).
 sub finishWelcome()
     if m.top.active <> true then
         m.top.finished = true
         return
     end if
     if m.top.stage < 3 then m.top.stage = 3
+    m.status.visible = false
+    m.comet.visible = false
+    m.tipsGroup.visible = false
+    m.tipTimer.control = "stop"
     m.countsLabel.text = m.top.counts
+    m.countsLabel.visible = true
+    item = welcomeResumeItem()
+    if item <> invalid then
+        title = ""
+        if item.title <> invalid then title = item.title
+        remaining = Int((item.duration_seconds - item.progress_seconds) / 60)
+        if remaining < 1 then remaining = 1
+        m.cardTitle.text = title + " · " + remaining.ToStr() + " min"
+        fill = Int(217 * item.progress_seconds / item.duration_seconds)
+        if fill < 1 then fill = 1
+        if fill > 217 then fill = 217
+        m.cardFill.width = fill
+        m.card.visible = true
+    end if
     m.guardTimer.control = "stop"
     m.readyTimer.control = "start"
 end sub
@@ -191,8 +219,9 @@ end sub
 sub stopAll()
     m.top.active = false
     m.top.visible = false
-    for each id in ["cometAnim", "orbitAnim", "satAnim", "breathAnim", "introAnim", "tipAnim"]
-        m.top.findNode(id).control = "stop"
+    for each id in ["cometAnim", "introAnim", "tipAnim", "outAnim"]
+        anim = m.top.findNode(id)
+        if id <> "outAnim" then anim.control = "stop"
     end for
     m.progressTimer.control = "stop"
     m.tipTimer.control = "stop"
