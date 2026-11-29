@@ -35,7 +35,7 @@ sub init()
     m.channelLabels = []
     m.channelLogos = []
     m.favHearts = []
-    m.rows = 12
+    m.rows = 15
     ' Busca nas duas colunas (como no Android): o campo fica acima da primeira linha.
     m.categoryQuery = ""
     m.channelQuery = ""
@@ -74,38 +74,39 @@ sub init()
         m.channelNumbers.push(m.top.findNode("channelNumber" + suffix))
     end for
     for each label in m.categoryCounts
-        label.font = appFont(20, "medium")
+        label.font = appFont(16, "medium")
         label.color = "0x6B7585FF"
     end for
     for each label in m.channelInitials
-        label.font = appFont(14, "bold")
+        label.font = appFont(11, "bold")
         label.color = "0x0B1220FF"
     end for
     for each label in m.channelNumbers
-        label.font = appFont(20, "regular")
+        label.font = appFont(16, "regular")
         label.color = "0x8C97A8FF"
     end for
-    m.categoryFontOn = appFont(22, "semibold")
-    m.categoryFontOff = appFont(22, "regular")
+    ' Colunas mais largas e letra 18 (pedido de 29/11).
+    m.categoryFontOn = appFont(18, "semibold")
+    m.categoryFontOff = appFont(18, "regular")
     for each label in m.categoryLabels
         label.font = m.categoryFontOff
         label.color = "0xB8C1CEFF"
     end for
     ' Nomes longos em ate 2 linhas (antes cortavam com "...").
     for each label in m.channelLabels
-        label.font = appFont(22, "semibold")
+        label.font = appFont(18, "semibold")
         label.color = "0xEEF2F8FF"
     end for
     ' "N fontes": qualidades do mesmo canal numa linha (ChannelGroups).
     m.sourceLabels = []
     for each label in m.channelLabels
         count = CreateObject("roSGNode", "Label")
-        count.translation = [835, label.translation[1] + 13]
-        count.width = 126
+        count.translation = [1036, label.translation[1] + 11]
+        count.width = 92
         count.height = 26
         count.horizAlign = "right"
         count.vertAlign = "center"
-        count.font = appFont(20, "regular")
+        count.font = appFont(16, "regular")
         count.color = "0x8C97A8FF"
         count.visible = false
         m.top.appendChild(count)
@@ -124,7 +125,7 @@ sub init()
     m.previewHint.color = "0x7C8797FF"
     m.epgNow.color = "0xB8C1CEFF"
     m.epgNext.color = "0x8C97A8FF"
-    m.previewTitle.font = appFont(32, "bold")
+    m.previewTitle.font = appFont(28, "bold")
     m.previewHint.font = appFont(20, "regular")
     m.epgNow.font = appFont(22, "regular")
     m.epgNext.font = appFont(20, "regular")
@@ -383,10 +384,10 @@ sub renderGuide()
             name = channel.title
             if many then
                 name = channel.group_title
-                m.channelLabels[index].width = 250
+                m.channelLabels[index].width = 438
                 m.sourceLabels[index].text = safeTrim(str(channel.sources.count())) + " fontes"
             else
-                m.channelLabels[index].width = 380
+                m.channelLabels[index].width = 540
             end if
             m.channelLabels[index].text = name
             m.sourceLabels[index].visible = many
@@ -517,14 +518,14 @@ sub updateFocus()
     m.categoryMarker.visible = visibleCategoryIndex >= 0 and visibleCategoryIndex < m.rows and m.selectedCategoryIndex < m.categories.count() and not m.categoryFocus.visible
     if visibleCategoryIndex < 0 then visibleCategoryIndex = 0
     if visibleCategoryIndex > m.rows - 1 then visibleCategoryIndex = m.rows - 1
-    m.categoryFocus.translation = [64, 177 + (visibleCategoryIndex * 60)]
+    m.categoryFocus.translation = [64, 177 + (visibleCategoryIndex * 52)]
     m.categoryRing.translation = m.categoryFocus.translation
-    m.categoryMarker.translation = [64, 194 + (visibleCategoryIndex * 60)]
+    m.categoryMarker.translation = [64, 190 + (visibleCategoryIndex * 52)]
     if m.visibleChannels.count() > 0 then
         visibleIndex = m.selectedIndex - m.channelOffset
         if visibleIndex < 0 then visibleIndex = 0
         if visibleIndex > m.rows - 1 then visibleIndex = m.rows - 1
-        m.channelFocus.translation = [435, 177 + (visibleIndex * 69)]
+        m.channelFocus.translation = [476, 177 + (visibleIndex * 56)]
         m.channelRing.translation = m.channelFocus.translation
     end if
 end sub
@@ -907,7 +908,7 @@ sub updateEpgProgress(programme as Dynamic)
     elapsed = serverNowSeconds() - programme.startSec
     if elapsed < 0 then elapsed = 0
     if elapsed > total then elapsed = total
-    bar.width = int(603 * elapsed / total)
+    bar.width = int(446 * elapsed / total)
 end sub
 
 ' ---------- Canvas: relogio, total da categoria, iniciais, meta e guia ----------
@@ -993,9 +994,9 @@ sub placePreviewMeta(selected as Object)
     m.measure.font = m.previewTitle.font
     m.measure.text = m.previewTitle.text
     titleWidth = Int(m.measure.boundingRect().width)
-    if titleWidth > 560 then titleWidth = 560
-    m.previewMeta.translation = [1073 + titleWidth + 15, 576]
-    m.previewMeta.width = 783 - titleWidth - 15
+    if titleWidth > 440 then titleWidth = 440
+    m.previewMeta.translation = [1230 + titleWidth + 15, 486]
+    m.previewMeta.width = 626 - titleWidth - 15
 end sub
 
 sub clearGuideRows()
