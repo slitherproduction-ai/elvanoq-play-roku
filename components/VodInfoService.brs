@@ -8,6 +8,11 @@ sub runTask()
     result.itemId = m.top.itemId
     result.backdrop = ""
     result.plot = ""
+    result.director = ""
+    result.cast = ""
+    result.genre = ""
+    result.year = ""
+    result.durationSecs = 0
     url = m.top.streamUrl
     movieAt = instr(1, url, "/movie/")
     if movieAt = 0 then
@@ -40,6 +45,15 @@ sub runTask()
                 result.backdrop = firstImage(info.backdrop_path)
                 result.plot = safeTrim(info.plot)
                 if result.plot = "" then result.plot = safeTrim(info.description)
+                ' Detalhes do canvas: direcao, elenco, genero, ano e duracao.
+                result.director = safeTrim(info.director)
+                result.cast = safeTrim(info.cast)
+                if result.cast = "" then result.cast = safeTrim(info.actors)
+                result.genre = safeTrim(info.genre)
+                year = safeTrim(info.releasedate)
+                if year = "" then year = safeTrim(info.release_date)
+                if len(year) >= 4 then result.year = left(year, 4)
+                result.durationSecs = Int(val(safeTrim(info.duration_secs)))
             end if
         else
             transfer.AsyncCancel()

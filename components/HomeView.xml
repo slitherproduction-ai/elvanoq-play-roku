@@ -25,67 +25,66 @@
 
     <!-- Pagina rolavel: ao descer ate a fileira, o Inicio sobe com animacao -->
     <Group id="page">
-      <!-- Destaque em tela larga: arte + degradês (paleta do app Android) -->
-      <Poster id="heroArt" width="1920" height="640" loadWidth="1280" loadHeight="427" loadDisplayMode="scaleToZoom" />
-      <!-- Sem imagem larga: a capa aparece inteira a direita, sem ampliar (como no Android) -->
-      <Poster id="heroPortrait" translation="[1493,0]" width="427" height="640" loadWidth="427" loadHeight="640" loadDisplayMode="scaleToZoom" visible="false" />
-      <Poster id="heroShadeLeft" uri="pkg:/images/hero_shade_left.png" width="1920" height="640" />
-      <Poster id="heroShadeBottom" uri="pkg:/images/hero_shade_bottom.png" width="1920" height="640" />
-      <Poster id="heroShadeTop" uri="pkg:/images/hero_shade_top.png" width="1920" height="220" />
-      <Poster id="brandMark" uri="pkg:/images/elvanoq-wordmark.png" translation="[64,44]" width="210" height="70" />
+      <!-- Canvas InicioTV (1324x745 x1,45): destaque 1920x800 com degrade do canvas. -->
+      <Poster id="heroArt" width="1920" height="800" loadWidth="1280" loadHeight="533" loadDisplayMode="scaleToZoom" />
+      <!-- Sem imagem larga: a capa aparece inteira a direita, sem ampliar -->
+      <Poster id="heroPortrait" translation="[1386,0]" width="534" height="800" loadWidth="427" loadHeight="640" loadDisplayMode="scaleToZoom" visible="false" />
+      <Poster id="heroShadeLeft" uri="pkg:/images/canvas/home_h.png" width="1920" height="810" />
+      <Poster id="heroShadeBottom" uri="pkg:/images/canvas/fade_bottom.png" width="1920" height="810" />
+      <Poster id="brandMark" uri="pkg:/images/elvanoq-wordmark.png" translation="[63,54]" width="96" height="32" />
       <Timer id="clockTimer" duration="20" repeat="true" />
       <Timer id="heroFocusTimer" duration="0.3" repeat="false" />
+      <Label id="measure" visible="false" />
 
-      <Label id="eyebrow" translation="[64,214]" text="Destaque ELVANOQ" width="800" height="32" />
-      <Label id="heroTitle" translation="[64,252]" text="Sua TV, do seu jeito" width="980" height="80" />
-      <Label id="heroMeta" translation="[64,336]" width="980" height="34" />
-      <Label id="heroDescription" translation="[64,378]" width="860" height="104" wrap="true" maxLines="3" />
-      <RoundRect id="actionFocus" translation="[58,494]" width="252" height="76" color="0xEEF2F8D9"  radius="20" stroke="2" />
-      <RoundRect id="watchButton" translation="[64,500]" width="240" height="64" color="0xEEF2F8FF"  radius="14" />
-      <Label id="watchLabel" translation="[64,500]" text="Assistir agora" width="240" height="64" horizAlign="center" vertAlign="center" />
-      <RoundRect id="detailsButton" translation="[324,500]" width="260" height="64" color="0x141A26E6"  radius="14" borderColor="0xFFFFFF38" />
-      <Label id="detailsLabel" translation="[324,500]" text="+ Minha Lista" width="260" height="64" horizAlign="center" vertAlign="center" />
+      <Label id="eyebrow" translation="[70,189]" text="Destaque ELVANOQ" width="900" height="26" />
+      <Label id="heroTitle" translation="[70,227]" text="Sua TV, do seu jeito" width="1100" height="60" />
+      <Label id="heroMeta" translation="[70,299]" width="1100" height="26" />
+      <Label id="heroDescription" translation="[70,339]" width="638" height="64" wrap="true" maxLines="2" lineSpacing="5" />
+      <!-- Assistir (claro; foco = contorno azul) e Minha Lista (contorno fino) -->
+      <RoundRect id="actionFocus" translation="[63,422]" width="190" height="81" color="0x7FB2FFFF" radius="20" stroke="3" />
+      <RoundRect id="watchButton" translation="[70,429]" width="176" height="67" color="0xEEF2F8FF" radius="16" />
+      <Poster id="watchIcon" uri="pkg:/images/canvas/icon_play.png" translation="[99,451]" width="22" height="22" blendColor="0x080B11FF" />
+      <Label id="watchLabel" translation="[133,429]" text="Assistir" width="200" height="67" vertAlign="center" />
+      <RoundRect id="detailsButton" translation="[260,429]" width="176" height="67" color="0x00000000" radius="16" borderColor="0xEEF2F838" />
+      <Label id="detailsLabel" translation="[260,429]" text="Minha Lista" width="176" height="67" horizAlign="center" vertAlign="center" />
       <RoundRect id="dot0" translation="[1766,592]" width="14" height="14" color="0x7FB2FFFF" visible="false"  radius="7" />
       <RoundRect id="dot1" translation="[1790,592]" width="14" height="14" color="0x8C97A880" visible="false"  radius="7" />
       <RoundRect id="dot2" translation="[1814,592]" width="14" height="14" color="0x8C97A880" visible="false"  radius="7" />
 
-      <!-- Menu do topo com icones (mesmo do Android, LG e MSX): Inicio, TV ao Vivo,
-           Filmes, Series, Minha Lista e Ajustes (so icone). Sem atalho de Busca. -->
-      <Group id="navGroup" translation="[310,51]" />
-      <Label id="navClock" translation="[1656,51]" width="200" height="56" horizAlign="right" vertAlign="center" />
+      <!-- Menu do topo: icone + texto; Inicio sublinhado; Ajustes a direita, antes do relogio. -->
+      <Group id="navGroup" translation="[0,41]" />
+      <Label id="navClock" translation="[1730,41]" width="120" height="55" horizAlign="right" vertAlign="center" />
 
-      <!-- Fileira de conteúdo -->
-      <Label id="continueTitle" translation="[64,640]" text="Novidades para você" width="900" height="40" />
-      <Label id="continueHint" translation="[1056,644]" text="Filmes e séries adicionados recentemente" width="800" height="32" horizAlign="right" />
-      <RoundRect id="continueFocus" width="208" height="306" color="0xFFFFFFFF" visible="false"  radius="16" stroke="4" />
-      <PosterGrid id="continueGrid" translation="[64,690]" basePosterSize="[196,294]" itemSpacing="[24,0]" numColumns="8" numRows="1" drawFocusFeedback="false" posterDisplayMode="scaleToZoom" />
-      <!-- Cantos arredondados dos posteres (mascara na cor do fundo) -->
-      <RoundRect translation="[64,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[284,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[504,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[724,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[944,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[1164,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[1384,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[1604,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <Group id="resumeGroup" translation="[0,384]" visible="false">
-      <!-- Fileira de conteúdo -->
-      <Label id="resumeTitle" translation="[64,640]" text="Continuar assistindo" width="900" height="40" />
-      <Label id="resumeHint" translation="[1056,644]" text="Retome de onde parou" width="800" height="32" horizAlign="right" />
-      <RoundRect id="resumeFocus" width="208" height="306" color="0xFFFFFFFF" visible="false"  radius="16" stroke="4" />
-      <PosterGrid id="resumeGrid" translation="[64,690]" basePosterSize="[196,294]" itemSpacing="[24,0]" numColumns="8" numRows="1" drawFocusFeedback="false" posterDisplayMode="scaleToZoom" />
-      <!-- Cantos arredondados dos posteres (mascara na cor do fundo) -->
-      <RoundRect translation="[64,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[284,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[504,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[724,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[944,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[1164,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[1384,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
-      <RoundRect translation="[1604,690]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
+      <!-- Continuar assistindo primeiro (cartoes 362x203 com barra, titulo e "N min restantes") -->
+      <Group id="resumeGroup" visible="false">
+      <Label id="resumeTitle" translation="[70,544]" text="Continuar assistindo" width="900" height="32" />
+      <Label id="resumeHint" translation="[1056,544]" text="" width="0" height="0" visible="false" />
+      <RoundRect id="resumeFocus" width="378" height="219" color="0xEEF2F8FF" visible="false" radius="20" stroke="3" />
+      <PosterGrid id="resumeGrid" translation="[70,596]" basePosterSize="[362,203]" itemSpacing="[23,0]" numColumns="5" numRows="1" drawFocusFeedback="false" posterDisplayMode="scaleToZoom" />
+      <RoundRect translation="[70,596]" width="362" height="203" color="0x080B11FF" radius="14" mask="true" />
+      <RoundRect translation="[455,596]" width="362" height="203" color="0x080B11FF" radius="14" mask="true" />
+      <RoundRect translation="[840,596]" width="362" height="203" color="0x080B11FF" radius="14" mask="true" />
+      <RoundRect translation="[1225,596]" width="362" height="203" color="0x080B11FF" radius="14" mask="true" />
+      <RoundRect translation="[1610,596]" width="362" height="203" color="0x080B11FF" radius="14" mask="true" />
       <Group id="resumeBars" />
       </Group>
-      <Label id="emptyState" translation="[64,698]" width="1500" height="52" visible="false" />
+
+      <!-- Novidades para voce (posteres), abaixo de Continuar assistindo -->
+      <Group id="newsGroup">
+      <Label id="continueTitle" translation="[70,544]" text="Novidades para você" width="900" height="32" />
+      <Label id="continueHint" translation="[1056,544]" text="" width="0" height="0" visible="false" />
+      <RoundRect id="continueFocus" width="212" height="310" color="0xEEF2F8FF" visible="false" radius="16" stroke="3" />
+      <PosterGrid id="continueGrid" translation="[70,596]" basePosterSize="[196,294]" itemSpacing="[23,0]" numColumns="8" numRows="1" drawFocusFeedback="false" posterDisplayMode="scaleToZoom" />
+      <RoundRect translation="[70,596]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
+      <RoundRect translation="[289,596]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
+      <RoundRect translation="[508,596]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
+      <RoundRect translation="[727,596]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
+      <RoundRect translation="[946,596]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
+      <RoundRect translation="[1165,596]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
+      <RoundRect translation="[1384,596]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
+      <RoundRect translation="[1603,596]" width="196" height="294" color="0x080B11FF" radius="12" mask="true" />
+      </Group>
+      <Label id="emptyState" translation="[70,544]" width="1500" height="52" visible="false" />
     </Group>
     <Animation id="scrollAnimation" duration="0.28" easeFunction="outCubic" repeat="false">
       <Vector2DFieldInterpolator id="scrollInterpolator" key="[0.0, 1.0]" keyValue="[[0.0, 0.0], [0.0, 0.0]]" fieldToInterp="page.translation" />

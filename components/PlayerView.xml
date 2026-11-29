@@ -62,46 +62,63 @@
       <Vector2DFieldInterpolator key="[0.0, 1.0]" keyValue="[[-360.0, 1074.0], [1920.0, 1074.0]]" fieldToInterp="openingBar.translation" />
     </Animation>
 
-    <!-- OSD: so degradês no topo e embaixo; o vídeo continua visível -->
-    <Rectangle id="osdBackground" width="1920" height="1080" color="0x080B1133" />
-    <Poster id="topShade" uri="pkg:/images/hero_shade_top.png" width="1920" height="240" />
-    <Poster id="bottomShade" uri="pkg:/images/hero_shade_bottom.png" translation="[0,440]" width="1920" height="640" />
+    <!-- OSD do canvas (PlayerFilmeTV / PlayerAoVivoTV x1,45): um degrade so, sem veu. -->
+    <Rectangle id="osdBackground" width="1920" height="1080" color="0x00000000" />
+    <Poster id="topShade" uri="pkg:/images/canvas/player_v.png" width="1920" height="1080" />
+    <Poster id="bottomShade" width="1" height="1" visible="false" />
 
-    <Label id="backLabel" translation="[64,52]" text="" width="10" height="10" />
-    <Label id="hint" translation="[64,52]" text="OK: controles   •   Voltar: sair" width="1400" height="34" />
-    <Label id="contentBadge" translation="[1456,52]" text="ELVANOQ PLAY" width="400" height="34" horizAlign="right" />
+    <Label id="backLabel" translation="[81,43]" text="" width="10" height="10" />
+    <Label id="hint" translation="[81,43]" text="Voltar" width="1240" height="30" />
+    <Label id="contentBadge" translation="[1339,43]" text="" width="500" height="30" horizAlign="right" />
+    <Label id="measure" visible="false" />
 
-    <RoundRect id="nextEpisodePanel" translation="[660,420]" width="600" height="176" color="0x10151FF2" visible="false"  radius="20" borderColor="0xEEF2F822" />
+    <RoundRect id="nextEpisodePanel" translation="[660,420]" width="600" height="176" color="0x10151FF2" visible="false"  radius="24" borderColor="0x7FB2FF59" />
     <Label id="nextEpisodeTitle" translation="[696,448]" text="Próximo episódio" width="540" height="30" visible="false" />
     <Label id="nextEpisodeHint" translation="[696,492]" width="540" height="80" wrap="true" visible="false" />
 
-    <Label id="nowPlayingLabel" translation="[64,752]" text="Reproduzindo" width="800" height="26" />
-    <Label id="title" translation="[64,784]" width="1500" height="56" />
-    <Label id="liveGuideLabel" translation="[64,846]" width="1500" height="32" visible="false" />
+    <!-- "● Ao vivo  101 · Categoria" / "Filme · Categoria", titulo, programa e "A seguir" -->
+    <RoundRect id="liveDot" translation="[81,758]" width="10" height="10" color="0xFF5A5FFF" radius="4" visible="false" />
+    <Label id="liveWord" translation="[100,749]" text="Ao vivo" width="120" height="28" visible="false" />
+    <Label id="nowPlayingLabel" translation="[81,749]" text="Reproduzindo" width="1200" height="28" />
+    <Label id="title" translation="[81,786]" width="1600" height="56" />
+    <Label id="liveGuideLabel" translation="[81,834]" width="900" height="32" visible="false" />
+    <Label id="liveNextLabel" translation="[939,838]" width="900" height="28" horizAlign="right" visible="false" />
 
-    <Rectangle id="timelineTrack" translation="[64,898]" width="1792" height="6" color="0xEEF2F840" />
-    <Rectangle id="timelineProgress" translation="[64,898]" width="0" height="6" color="0x7FB2FFFF" />
-    <RoundRect id="timelineKnob" translation="[52,889]" width="24" height="24" color="0xEEF2F8FF" radius="12" visible="false" />
-    <Label id="timeLabel" translation="[64,914]" width="700" height="30" />
-    <Label id="trackStatus" translation="[856,914]" width="1000" height="30" horizAlign="right" />
+    <RoundRect id="timelineTrack" translation="[81,874]" width="1758" height="6" color="0xEEF2F829" radius="3" />
+    <RoundRect id="timelineProgress" translation="[81,874]" width="0" height="6" color="0xEEF2F8FF" radius="3" />
+    <RoundRect id="timelineKnob" translation="[70,866]" width="23" height="23" color="0xEEF2F8FF" radius="11" visible="false" />
+    <Label id="timeLabel" translation="[81,895]" width="600" height="26" />
+    <Label id="timeCenter" translation="[660,895]" width="600" height="26" horizAlign="center" />
+    <Label id="trackStatus" translation="[1239,895]" width="600" height="26" horizAlign="right" />
 
-    <!-- Pilulas translucidas: o foco (pilula clara) anda sobre elas. -->
-    <RoundRect id="pillBg0" translation="[64,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
-    <RoundRect id="pillBg1" translation="[240,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
-    <RoundRect id="pillBg2" translation="[416,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
-    <RoundRect id="pillBg3" translation="[592,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
-    <RoundRect id="pillBg4" translation="[768,958]" width="160" height="56" color="0xEEF2F81F" radius="28" />
-    <RoundRect id="pillBg5" translation="[944,958]" width="160" height="56" color="0xEEF2F81F" radius="28" visible="false" />
-    <RoundRect id="controlFocus" translation="[240,958]" width="160" height="56" color="0xEEF2F81A" borderColor="0xEEF2F88C"  radius="28" />
-    <Label id="controlBack" translation="[64,958]" text="-10s" width="160" height="56" horizAlign="center" vertAlign="center" />
-    <Label id="controlPlay" translation="[240,958]" text="Pausar" width="160" height="56" horizAlign="center" vertAlign="center" />
-    <Label id="controlForward" translation="[416,958]" text="+10s" width="160" height="56" horizAlign="center" vertAlign="center" />
-    <Label id="controlAudio" translation="[592,958]" text="Áudio" width="160" height="56" horizAlign="center" vertAlign="center" />
-    <Label id="controlSubtitles" translation="[768,958]" text="Legendas" width="160" height="56" horizAlign="center" vertAlign="center" />
-    <Label id="controlSource" translation="[944,958]" text="Fonte" width="160" height="56" horizAlign="center" vertAlign="center" visible="false" />
-    <!-- Ao vivo: dica de troca de canal no lugar de -10s, Pausar e +10s. -->
-    <RoundRect id="zapKeys" translation="[64,958]" width="40" height="56" color="0x00000000" borderColor="0xEEF2F838" radius="10" visible="false" />
-    <Label id="zapHint" translation="[64,958]" width="260" height="56" vertAlign="center" text="▲▼    Trocar de canal" visible="false" />
+    <!-- Esquerda: botoes redondos (play, -10, +10); direita: Audio, Legendas e Fonte. -->
+    <RoundRect id="pillBg0" translation="[168,947]" width="75" height="75" color="0x00000000" radius="16" />
+    <RoundRect id="pillBg1" translation="[81,947]" width="75" height="75" color="0x00000000" radius="16" />
+    <RoundRect id="pillBg2" translation="[255,947]" width="75" height="75" color="0x00000000" radius="16" />
+    <RoundRect id="pillBg3" translation="[1471,953]" width="160" height="64" color="0xEEF2F80F" radius="16" />
+    <RoundRect id="pillBg4" translation="[1643,953]" width="196" height="64" color="0xEEF2F80F" radius="16" />
+    <RoundRect id="pillBg5" translation="[1629,953]" width="210" height="64" color="0xEEF2F80F" radius="16" visible="false" />
+    <RoundRect id="controlFocus" translation="[81,947]" width="160" height="64" color="0xEEF2F81F" borderColor="0xEEF2F899" radius="16" />
+    <Group id="roundFocus" visible="false">
+      <Poster uri="pkg:/images/canvas/circle.png" width="75" height="75" blendColor="0xEEF2F81F" />
+      <Poster uri="pkg:/images/canvas/circle_ring.png" width="75" height="75" blendColor="0xEEF2F899" />
+    </Group>
+    <Poster id="controlIcon0" uri="pkg:/images/canvas/icon_skip_back.png" width="32" height="32" />
+    <Poster id="controlIcon1" uri="pkg:/images/canvas/icon_pause.png" width="32" height="32" />
+    <Poster id="controlIcon2" uri="pkg:/images/canvas/icon_skip_fwd.png" width="32" height="32" />
+    <Poster id="controlIcon3" uri="pkg:/images/canvas/icon_audio.png" width="26" height="26" />
+    <Poster id="controlIcon4" uri="pkg:/images/canvas/icon_subtitles.png" width="26" height="26" />
+    <Poster id="controlIcon5" uri="pkg:/images/icon_broadcast.png" width="26" height="26" visible="false" />
+    <Label id="controlBack" translation="[168,947]" text="-10s" width="75" height="75" horizAlign="center" vertAlign="center" />
+    <Label id="controlPlay" translation="[81,947]" text="Pausar" width="75" height="75" horizAlign="center" vertAlign="center" />
+    <Label id="controlForward" translation="[255,947]" text="+10s" width="75" height="75" horizAlign="center" vertAlign="center" />
+    <Label id="controlAudio" translation="[1471,953]" text="Áudio" width="160" height="64" vertAlign="center" />
+    <Label id="controlSubtitles" translation="[1643,953]" text="Legendas" width="196" height="64" vertAlign="center" />
+    <Label id="controlSource" translation="[1629,953]" text="Fonte" width="210" height="64" vertAlign="center" visible="false" />
+    <!-- Ao vivo: "▲▼ Trocar de canal" no lugar de -10s, play e +10s. -->
+    <RoundRect id="zapKeys" translation="[81,958]" width="44" height="64" color="0x00000000" borderColor="0xEEF2F838" radius="12" visible="false" />
+    <Label id="zapArrows" translation="[81,958]" width="44" height="64" text="▲&#10;▼" horizAlign="center" vertAlign="center" wrap="true" visible="false" />
+    <Label id="zapHint" translation="[139,958]" width="400" height="64" vertAlign="center" text="Trocar de canal" visible="false" />
     <Label id="controls" translation="[1256,972]" width="600" height="30" horizAlign="right" />
 
     <!-- Lista de qualidade/fonte: OK em Fonte abre as opcoes acima do botao. -->

@@ -27,64 +27,135 @@ sub init()
     m.seasonFocus = m.top.findNode("seasonFocus")
     m.episodesPanel = m.top.findNode("episodesPanel")
     m.episodeFocusBar = m.top.findNode("episodeFocusBar")
-    ' Cards de episodio: imagem 16:9, numero e titulo (7 visiveis).
-    m.cardCount = 7
-    m.cardWidth = 240
-    m.cardGap = 18
+    ' Cards de episodio do canvas: 362x203, barra, "N. Nome" e estado (4 inteiros + 1 cortado).
+    m.cardCount = 5
+    m.cardVisible = 4
+    m.cardWidth = 362
+    m.cardGap = 24
     m.episodeCards = []
     cardsGroup = m.top.findNode("episodeCards")
     for index = 0 to m.cardCount - 1
         x = index * (m.cardWidth + m.cardGap)
         background = cardsGroup.createChild("RoundRect")
-        background.radius = 12
+        background.radius = 14
         background.translation = [x, 0]
         background.width = m.cardWidth
-        background.height = 135
-        background.color = "0x141A26FF"
+        background.height = 203
+        background.color = "0x10151FFF"
         thumb = cardsGroup.createChild("Poster")
         thumb.translation = [x, 0]
         thumb.width = m.cardWidth
-        thumb.height = 135
+        thumb.height = 203
         thumb.loadDisplayMode = "scaleToZoom"
+        corner = cardsGroup.createChild("RoundRect")
+        corner.translation = [x, 0]
+        corner.width = m.cardWidth
+        corner.height = 203
+        corner.radius = 14
+        corner.mask = true
+        corner.color = "0x080B11FF"
+        track = cardsGroup.createChild("RoundRect")
+        track.translation = [x, 215]
+        track.width = m.cardWidth
+        track.height = 4
+        track.radius = 3
+        track.color = "0xEEF2F81F"
+        fill = cardsGroup.createChild("RoundRect")
+        fill.translation = [x, 215]
+        fill.width = 4
+        fill.height = 4
+        fill.radius = 3
+        fill.color = "0xEEF2F8FF"
         number = cardsGroup.createChild("Label")
-        number.translation = [x, 146]
+        number.translation = [x, 231]
         number.width = m.cardWidth
-        number.height = 26
-        number.font = appFont(18, "bold")
-        number.color = "0x7FB2FFFF"
+        number.height = 28
+        number.font = appFont(22, "semibold")
+        number.color = "0xEEF2F8FF"
         title = cardsGroup.createChild("Label")
-        title.translation = [x, 172]
+        title.translation = [x, 261]
         title.width = m.cardWidth
-        title.height = 56
-        title.wrap = true
-        title.maxLines = 2
-        title.font = appFont(20, "medium")
-        title.color = "0xEEF2F8FF"
-        m.episodeCards.push({ background: background, thumb: thumb, number: number, title: title })
+        title.height = 26
+        title.font = appFont(20, "regular")
+        title.color = "0x8C97A8FF"
+        i18nWalk(title, true)
+        m.episodeCards.push({ background: background, thumb: thumb, corner: corner, track: track, fill: fill, number: number, title: title })
     end for
     m.episodeRows = []
     m.episodeOffset = 0
     m.detailFocus = "actions"
     m.top.findNode("eyebrow").font = appFont(20, "medium")
     m.top.findNode("eyebrow").color = "0x8C97A8FF"
-    m.title.font = appFont(54, "bold")
+    m.title.font = appFont(55, "bold")
     m.title.color = "0xEEF2F8FF"
-    m.meta.font = appFont(20, "regular")
+    m.meta.font = appFont(22, "regular")
     m.meta.color = "0xB8C1CEFF"
     m.genreLabel.font = appFont(20, "regular")
     m.genreLabel.color = "0x7FB2FFFF"
-    m.overview.font = appFont(24, "regular")
-    m.overview.color = "0xD3D9E2FF"
-    m.top.findNode("watchLabel").font = appFont(26, "semibold")
-    m.top.findNode("watchLabel").color = "0x080B11FF"
-    m.listLabel.font = appFont(26, "semibold")
-    m.listLabel.color = "0xEEF2F8FF"
-    m.laterLabel.font = appFont(26, "semibold")
-    m.laterLabel.color = "0xEEF2F8FF"
-    m.trailerLabel.font = appFont(26, "semibold")
-    m.trailerLabel.color = "0xEEF2F8FF"
+    m.overview.font = appFont(22, "regular")
+    m.overview.color = "0xB8C1CEFF"
+    m.watchLabel = m.top.findNode("watchLabel")
+    m.watchLabel.font = appFont(22, "semibold")
+    m.watchLabel.color = "0x080B11FF"
+    m.watchExtra = m.top.findNode("watchExtra")
+    m.watchExtra.font = appFont(22, "medium")
+    m.watchExtra.color = "0x4A5466FF"
+    m.watchButton = m.top.findNode("watchButton")
+    m.watchIcon = m.top.findNode("watchIcon")
+    m.watchBarTrack = m.top.findNode("watchBarTrack")
+    m.listButton = m.top.findNode("listButton")
+    m.laterButton = m.top.findNode("laterButton")
+    m.measure = m.top.findNode("measure")
+    for each label in [m.listLabel, m.laterLabel, m.trailerLabel]
+        label.font = appFont(22, "medium")
+        label.color = "0xEEF2F8FF"
+    end for
     m.actionStatus.font = appFont(20, "regular")
-    m.actionStatus.color = "0x7FB2FFFF"
+    m.actionStatus.color = "0x8C97A8FF"
+    backText = m.top.findNode("backText")
+    backText.font = appFont(22, "regular")
+    backText.color = "0x9AA4B3FF"
+    m.clock = m.top.findNode("clock")
+    m.clock.font = appFont(22, "semibold")
+    m.clock.color = "0xEEF2F8FF"
+    m.clockTimer = m.top.findNode("clockTimer")
+    m.clockTimer.observeField("fire", "updateDetailClock")
+    m.clockTimer.control = "start"
+    updateDetailClock()
+    m.shadeH = m.top.findNode("shadeH")
+    m.shadeV = m.top.findNode("shadeV")
+    m.infoGroup = m.top.findNode("infoGroup")
+    m.infoValues = []
+    for r = 0 to 2
+        key = m.top.findNode("infoKey" + r.ToStr())
+        key.font = appFont(20, "regular")
+        key.color = "0x8C97A8FF"
+        value = m.top.findNode("infoValue" + r.ToStr())
+        if r = 0 then
+            value.font = appFont(26, "semibold")
+            value.color = "0xEEF2F8FF"
+        else
+            value.font = appFont(20, "regular")
+            value.color = "0xB8C1CEFF"
+        end if
+        m.infoValues.push(value)
+    end for
+    m.recGroup = m.top.findNode("recGroup")
+    m.recFocus = m.top.findNode("recFocus")
+    m.recPosters = []
+    m.recNames = []
+    m.recBgs = []
+    for i = 0 to 9
+        m.recPosters.push(m.top.findNode("recPoster" + i.ToStr()))
+        m.recBgs.push(m.top.findNode("recBg" + i.ToStr()))
+        name = m.top.findNode("recName" + i.ToStr())
+        name.font = appFont(20, "regular")
+        name.color = "0xB8C1CEFF"
+        m.recNames.push(name)
+    end for
+    m.recItems = []
+    m.recIndex = 0
+    m.seasonTabs = m.top.findNode("seasonTabs")
     m.top.findNode("similarTitle").color = "0xEEF2F8FF"
     m.top.findNode("similarHint").color = "0x8C97A8FF"
     m.seriesLabel.font = appFont(26, "semibold")
@@ -97,8 +168,11 @@ sub init()
     m.episodeHint.color = "0x8C97A8FF"
     m.episodeFocus = false
     m.selectedEpisodeIndex = 0
-    m.top.findNode("similarTitle").font = appFont(26, "semibold")
+    m.top.findNode("similarTitle").font = appFont(22, "semibold")
     m.top.findNode("similarHint").font = appFont(20, "regular")
+    m.actionX = [81, 340, 560, 780]
+    m.actionW = [240, 200, 200, 160]
+    m.actionY = 600
     updateActionFocus()
 end sub
 
@@ -114,10 +188,17 @@ sub onMetadataChanged()
     details = m.top.metadata.item
     if details.title <> invalid and details.title <> "" then m.title.text = details.title
     if details.overview <> invalid and details.overview <> "" then m.overview.text = details.overview
-    if details.release_date <> invalid and details.vote_average <> invalid then
-        m.meta.text = safeTrim(details.release_date) + "   •   Avaliação " + safeTrim(str(details.vote_average))
+    if details.release_date <> invalid and len(safeTrim(details.release_date)) >= 4 then m.metaYear = left(safeTrim(details.release_date), 4)
+    if numericValue(details.vote_average) > 0 then m.metaRating = numericValue(details.vote_average)
+    if details.genres <> invalid and details.genres.count() > 0 then
+        m.genreLabel.text = genreSummary(details.genres)
+        first = details.genres[0]
+        if type(first) = "roAssociativeArray" and first.name <> invalid then m.metaGenre = safeTrim(first.name)
     end if
-    if details.genres <> invalid and details.genres.count() > 0 then m.genreLabel.text = genreSummary(details.genres)
+    if numericValue(details.runtime) > 0 and m.durationSecs = 0 then m.durationSecs = Int(numericValue(details.runtime)) * 60
+    if details.seasons <> invalid and details.seasons.count() > 0 then m.metaSeasons = details.seasons.count()
+    renderMeta()
+    renderInfo()
     if details.poster_path <> invalid and details.poster_path <> "" then
         m.poster.visible = setImageChain(m.poster, [sizedImageFor("https://image.tmdb.org/t/p/w500" + details.poster_path, "detail"), m.listPoster])
     end if
@@ -135,7 +216,7 @@ sub onMetadataChanged()
     m.trailerUrl = trailerUrlFromDetails(details)
     m.trailerButton.visible = m.trailerUrl <> ""
     m.trailerLabel.visible = m.trailerUrl <> ""
-    if m.trailerUrl <> "" then m.actionStatus.text = "Trailer oficial disponível."
+    layoutActions()
     if details.recommendations <> invalid and details.recommendations.count() > 0 then m.top.findNode("similarHint").text = recommendationSummary(details.recommendations)
 end sub
 
@@ -184,15 +265,73 @@ end function
 
 sub updateSeasonSelection()
     if m.seasons = invalid or m.seasons.count() = 0 then return
-    season = m.seasons[m.selectedSeasonIndex]
-    m.seriesLabel.text = season.name + "   •   " + safeTrim(str(season.episode_count)) + " episódios   •   " + safeTrim(str(m.selectedSeasonIndex + 1)) + " de " + safeTrim(str(m.seasons.count()))
-    if m.xtreamEpisodes <> invalid then
-        m.seasonHint.text = "←/→ trocar temporada   •   ↓ ver episódios"
-    else
-        m.seasonHint.text = "↑/↓: trocar temporada"
-    end if
-    m.seasonFocus.visible = m.detailFocus = "seasons"
+    ' Canvas: abas "Temporada N" sublinhadas, sem painel.
+    m.seriesLabel.visible = false
+    m.seasonHint.visible = false
+    m.seasonPanel.visible = false
+    m.seasonFocus.visible = false
+    m.metaSeasons = m.seasons.count()
+    renderMeta()
+    renderSeasonTabs()
 end sub
+
+sub renderSeasonTabs()
+    m.seasonTabs.removeChildrenIndex(m.seasonTabs.getChildCount(), 0)
+    if m.seasons = invalid or m.seasons.count() = 0 then
+        m.seasonTabs.visible = false
+        return
+    end if
+    m.seasonTabs.visible = true
+    divider = m.seasonTabs.createChild("Rectangle")
+    divider.translation = [0, 40]
+    divider.width = 1758
+    divider.height = 1
+    divider.color = "0xEEF2F81A"
+    ' Janela de abas que acompanha a temporada escolhida.
+    first = 0
+    if m.selectedSeasonIndex > 5 then first = m.selectedSeasonIndex - 5
+    x = 0
+    for index = first to m.seasons.count() - 1
+        season = m.seasons[index]
+        current = index = m.selectedSeasonIndex
+        label = m.seasonTabs.createChild("Label")
+        label.text = seasonTabText(season, index)
+        if current then label.font = appFont(23, "semibold") else label.font = appFont(23, "medium")
+        if current then label.color = "0xEEF2F8FF" else label.color = "0x8C97A8FF"
+        i18nWalk(label, true)
+        m.measure.font = label.font
+        m.measure.text = label.text
+        width = Int(m.measure.boundingRect().width)
+        label.translation = [x, 0]
+        label.width = width + 4
+        label.height = 30
+        if current then
+            mark = m.seasonTabs.createChild("Rectangle")
+            mark.translation = [x, 38]
+            mark.width = width
+            mark.height = 3
+            if m.detailFocus = "seasons" then mark.color = "0x7FB2FFFF" else mark.color = "0xEEF2F8FF"
+        end if
+        x = x + width + 35
+        if x > 1700 then exit for
+    end for
+end sub
+
+function seasonTabText(season as Object, index as Integer) as String
+    number = index + 1
+    value = numericValue(season.number)
+    if value > 0 then number = Int(value)
+    return "Temporada " + safeTrim(str(number))
+end function
+
+' Numero vindo como texto ou numero (TMDB/Xtream variam).
+function numericValue(value as Dynamic) as Float
+    if value = invalid then return 0
+    kind = type(value)
+    if kind = "roString" or kind = "String" then return val(value)
+    if kind = "roInt" or kind = "Integer" or kind = "roFloat" or kind = "Float" or kind = "roDouble" or kind = "Double" or kind = "LongInteger" or kind = "roLongInteger" then return value
+    return 0
+end function
 
 function recommendationSummary(items as Object) as String
     summary = "Recomendações: "
@@ -215,26 +354,54 @@ sub renderEpisodes(payload as Object)
     renderEpisodeSelection()
 end sub
 
-' Fileira de cards; a janela anda com o episodio selecionado.
+'' Fileira de cards; a janela anda com o episodio selecionado.
 sub renderEpisodeSelection()
     if m.episodes = invalid or m.episodes.count() = 0 then return
     m.top.findNode("episodeCards").visible = true
     if m.selectedEpisodeIndex < m.episodeOffset then m.episodeOffset = m.selectedEpisodeIndex
-    if m.selectedEpisodeIndex >= m.episodeOffset + m.cardCount then m.episodeOffset = m.selectedEpisodeIndex - (m.cardCount - 1)
+    if m.selectedEpisodeIndex >= m.episodeOffset + m.cardVisible then m.episodeOffset = m.selectedEpisodeIndex - (m.cardVisible - 1)
+    state = loadLocalState()
     for slot = 0 to m.cardCount - 1
         index = m.episodeOffset + slot
         card = m.episodeCards[slot]
         visible = index < m.episodes.count()
         card.background.visible = visible
         card.thumb.visible = visible
+        card.corner.visible = visible
         card.number.visible = visible
         card.title.visible = visible
+        card.track.visible = false
+        card.fill.visible = false
         if visible then
             episode = m.episodes[index]
             number = index + 1
             if episode.number <> invalid and type(episode.number) <> "roString" and type(episode.number) <> "String" and episode.number > 0 then number = episode.number
-            card.number.text = "Episódio " + safeTrim(str(number))
-            card.title.text = episodeDisplayName(episode)
+            card.number.text = safeTrim(str(number)) + ". " + episodeDisplayName(episode)
+            progress = episodeProgress(state, number)
+            duration = 0
+            if episode.duration_secs <> invalid then duration = Int(val(safeTrim(str(episode.duration_secs))))
+            if duration <= 0 and progress.duration > 0 then duration = progress.duration
+            durationText = ""
+            if duration > 0 then durationText = Int((duration + 59) / 60).ToStr() + " min"
+            if progress.done then
+                card.title.text = "✓ Assistido"
+                if durationText <> "" then card.title.text = "✓ " + durationText + " · Assistido"
+                card.title.color = "0x5EE0A8FF"
+            else if progress.pct > 0 then
+                card.title.text = "Restam " + Int((progress.left + 59) / 60).ToStr() + " min"
+                if durationText <> "" then card.title.text = durationText + " · " + card.title.text
+                card.title.color = "0x8C97A8FF"
+            else
+                card.title.text = durationText
+                card.title.color = "0x8C97A8FF"
+            end if
+            if progress.done or progress.pct > 0 then
+                card.track.visible = true
+                card.fill.visible = true
+                pct = progress.pct
+                if progress.done then pct = 1
+                card.fill.width = 4 + Int((m.cardWidth - 4) * pct)
+            end if
             image = ""
             if episode.image <> invalid then image = episode.image
             if image = "" and m.top.item <> invalid and m.top.item.backdrop <> invalid then image = m.top.item.backdrop
@@ -245,15 +412,36 @@ sub renderEpisodeSelection()
     focused = m.detailFocus = "episodes" or m.episodeFocus = true
     m.episodeFocusBar.visible = focused
     slot = m.selectedEpisodeIndex - m.episodeOffset
-    m.episodeFocusBar.translation = [64 + slot * (m.cardWidth + m.cardGap) - 6, 786 - 6]
-    m.episodeFocusBar.width = m.cardWidth + 12
-    m.episodeFocusBar.height = 135 + 12
-    if focused then
-        m.episodeHint.text = "←/→ escolher episódio   •   OK assistir   •   ↑ temporadas"
-    else
-        m.episodeHint.text = "↓ para escolher um episódio"
-    end if
+    m.episodeFocusBar.translation = [81 + slot * (m.cardWidth + m.cardGap) - 7, 564 - 7]
+    m.episodeFocusBar.width = m.cardWidth + 14
+    m.episodeFocusBar.height = 203 + 14
 end sub
+
+' Progresso salvo do episodio (id "<serie>:episode:<numero>").
+function episodeProgress(state as Object, number as Dynamic) as Object
+    result = { done: false, pct: 0, left: 0, duration: 0 }
+    if m.top.item = invalid then return result
+    id = m.top.item.id + ":episode:" + safeTrim(str(number))
+    for each listName in ["continue_watching", "history"]
+        for each saved in state[listName]
+            if saved.id = id then
+                if saved.completed = true then
+                    result.done = true
+                    return result
+                end if
+                if saved.duration_seconds <> invalid and saved.duration_seconds > 0 and saved.progress_seconds <> invalid then
+                    result.duration = saved.duration_seconds
+                    result.pct = saved.progress_seconds / saved.duration_seconds
+                    if result.pct > 1 then result.pct = 1
+                    result.left = saved.duration_seconds - saved.progress_seconds
+                    if result.left < 0 then result.left = 0
+                    return result
+                end if
+            end if
+        end for
+    end for
+    return result
+end function
 
 function episodeStreamUrl(episode as Object) as String
     if episode = invalid then return ""
@@ -308,9 +496,18 @@ sub onItemChanged()
     if m.top.item = invalid then return
     item = m.top.item
     m.title.text = item.title
-    m.meta.text = item.category + "  •  Conteúdo da sua lista"
+    m.metaYear = ""
+    if item.year <> invalid then m.metaYear = safeTrim(item.year)
+    m.metaGenre = ""
+    m.metaRating = 0
+    if item.rating <> invalid then m.metaRating = val(safeTrim(item.rating))
+    m.metaSeasons = 0
+    m.durationSecs = 0
+    m.director = ""
+    m.cast = ""
     m.genreLabel.text = ""
-    m.overview.text = "Informações complementares, elenco, trailer e recomendações serão exibidos quando os metadados estiverem disponíveis."
+    m.overview.text = ""
+    if item.plot <> invalid then m.overview.text = safeTrim(item.plot)
     m.listPoster = ""
     if item.logo <> invalid then m.listPoster = sizedImageFor(item.logo, "detail")
     m.poster.visible = setImageChain(m.poster, [m.listPoster])
@@ -323,14 +520,8 @@ sub onItemChanged()
         m.listBackdrop = sizedImageFor(item.logo, "backdrop")
     end if
     m.backdrop.visible = setImageChain(m.backdrop, [m.listBackdrop])
-    m.top.findNode("similarTitle").visible = not isXtreamSeries()
-    m.top.findNode("similarHint").visible = not isXtreamSeries()
+    m.top.findNode("similarHint").visible = false
     m.top.findNode("similarHint").text = ""
-    if isXtreamSeries() then
-        m.top.findNode("watchLabel").text = "Ver episódios"
-    else
-        m.top.findNode("watchLabel").text = "Assistir"
-    end if
     m.actionStatus.text = ""
     m.trailerUrl = ""
     m.seasons = invalid
@@ -349,8 +540,15 @@ sub onItemChanged()
     m.top.findNode("episodeCards").visible = false
     m.episodeOffset = 0
     m.detailFocus = "actions"
+    m.selectedAction = 0
     m.watchFocus.visible = true
+    m.seasonTabs.visible = false
     if isXtreamSeries() then m.actionStatus.text = "Carregando temporadas…"
+    layoutKind()
+    renderMeta()
+    renderInfo()
+    renderRecs()
+    if not isSeriesItem() then requestVodInfo(item)
     updateCollectionLabels()
 end sub
 
@@ -360,13 +558,15 @@ sub updateCollectionLabels()
     if collectionContains(state.favorites, m.top.item.id) then
         m.listLabel.text = "Na Minha Lista"
     else
-        m.listLabel.text = "+ Minha Lista"
+        m.listLabel.text = "Minha Lista"
     end if
     if collectionContains(state.watch_later, m.top.item.id) then
-        m.laterLabel.text = "Na lista: mais tarde"
+        m.laterLabel.text = "Salvo para depois"
     else
-        m.laterLabel.text = "Assistir mais tarde"
+        m.laterLabel.text = "Mais tarde"
     end if
+    updateWatchLabel(state)
+    layoutActions()
 end sub
 
 function collectionContains(items as Object, itemId as String) as Boolean
@@ -421,6 +621,24 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         end if
         return key = "left" or key = "right" or key = "up" or key = "down"
     end if
+    if m.detailFocus = "recs" then
+        if key = "up" then
+            setRecFocus(false)
+        else if key = "left" and m.recIndex > 0 then
+            m.recIndex = m.recIndex - 1
+            setRecFocus(true)
+        else if key = "right" and m.recIndex < m.recItems.count() - 1 then
+            m.recIndex = m.recIndex + 1
+            setRecFocus(true)
+        else if key = "OK" then
+            m.top.similarRequested = m.recItems[m.recIndex]
+        end if
+        return true
+    end if
+    if key = "down" and m.seasons = invalid and m.recItems.count() > 0 then
+        setRecFocus(true)
+        return true
+    end if
     maxAction = 2
     if m.trailerUrl <> invalid and m.trailerUrl <> "" then maxAction = 3
     if key = "right" and m.selectedAction < maxAction then
@@ -465,12 +683,306 @@ function handleKey(event as Object) as Boolean
 end function
 
 sub updateActionFocus()
-    ' Contorno ciano atras do botao selecionado.
-    positions = [64, 324, 604, 914]
-    widths = [240, 260, 290, 180]
-    m.watchFocus.translation = [positions[m.selectedAction] - 6, 534]
-    m.watchFocus.width = widths[m.selectedAction] + 12
+    ' Principal: contorno azul por fora; demais: fundo leve com contorno claro.
+    focused = m.detailFocus = "actions"
+    m.watchFocus.visible = focused and m.selectedAction = 0
+    m.watchFocus.translation = [m.actionX[0] - 7, m.actionY - 7]
+    m.watchFocus.width = m.actionW[0] + 14
+    buttons = [invalid, m.listButton, m.laterButton, m.trailerButton]
+    for index = 1 to 3
+        if focused and m.selectedAction = index then
+            buttons[index].color = "0xEEF2F81A"
+            buttons[index].borderColor = "0xEEF2F88C"
+        else
+            buttons[index].color = "0x00000000"
+            buttons[index].borderColor = "0xEEF2F838"
+        end if
+    end for
 end sub
+
+' ---------- Canvas: tipo, meta, coluna de informacoes, botoes e recomendados ----------
+
+function isSeriesItem() as Boolean
+    item = m.top.item
+    if item = invalid then return false
+    return isXtreamSeries() or item.type = "series"
+end function
+
+sub layoutKind()
+    series = isSeriesItem()
+    if series then
+        m.backdrop.height = 777
+        m.shadeH.uri = "pkg:/images/canvas/series_h.png"
+        m.shadeH.height = 787
+        m.shadeV.uri = "pkg:/images/canvas/series_v.png"
+        m.shadeV.height = 787
+        m.title.translation = [81, 190]
+        m.title.font = appFont(52, "bold")
+        m.meta.translation = [81, 254]
+        m.meta.font = appFont(20, "regular")
+        m.overview.translation = [81, 288]
+        m.overview.font = appFont(23, "regular")
+        m.overview.width = 812
+        m.actionY = 380
+        m.infoGroup.visible = false
+        m.recGroup.visible = false
+        m.top.findNode("similarTitle").visible = false
+        m.clock.visible = false
+    else
+        m.backdrop.height = 1080
+        m.shadeH.uri = "pkg:/images/canvas/detail_h.png"
+        m.shadeH.height = 1080
+        m.shadeV.uri = "pkg:/images/canvas/detail_v.png"
+        m.shadeV.height = 1080
+        m.title.translation = [81, 300]
+        m.title.font = appFont(55, "bold")
+        m.meta.translation = [81, 380]
+        m.meta.font = appFont(22, "regular")
+        m.overview.translation = [81, 422]
+        m.overview.font = appFont(22, "regular")
+        m.overview.width = 860
+        m.actionY = 600
+        m.infoGroup.visible = true
+        m.clock.visible = true
+    end if
+    m.seasonTabs.visible = false
+end sub
+
+' "2010 · Fantasia · 15 min · ★ 7,4" (series: "· 3 temporadas").
+sub renderMeta()
+    if m.top.item = invalid then return
+    parts = []
+    if m.metaYear <> invalid and m.metaYear <> "" then parts.push(m.metaYear)
+    genre = m.metaGenre
+    if genre = invalid or genre = "" then genre = safeTrim(m.top.item.category)
+    if genre <> "" then parts.push(genre)
+    if isSeriesItem() then
+        if m.metaSeasons = 1 then parts.push("1 temporada")
+        if m.metaSeasons > 1 then parts.push(safeTrim(str(m.metaSeasons)) + " temporadas")
+    else if m.durationSecs > 0 then
+        parts.push(safeTrim(str(Int((m.durationSecs + 59) / 60))) + " min")
+    end if
+    if m.metaRating > 0 then
+        rating = Int(m.metaRating * 10 + 0.5)
+        parts.push("★ " + safeTrim(str(Int(rating / 10))) + "," + safeTrim(str(rating mod 10)))
+    end if
+    text = ""
+    for each part in parts
+        if text <> "" then text = text + " · "
+        text = text + part
+    end for
+    m.meta.text = text
+end sub
+
+sub renderInfo()
+    if m.top.item = invalid or isSeriesItem() then return
+    values = ["", m.director, m.cast]
+    if m.durationSecs > 0 then
+        remaining = m.durationSecs - resumeSeconds()
+        if remaining < 0 then remaining = 0
+        values[0] = clockAt(CreateObject("roDateTime").AsSeconds() + remaining)
+    end if
+    for r = 0 to 2
+        value = values[r]
+        if value = invalid then value = ""
+        m.infoValues[r].text = value
+        m.top.findNode("infoKey" + r.ToStr()).visible = value <> ""
+        m.top.findNode("infoLine" + r.ToStr()).visible = value <> ""
+    end for
+end sub
+
+function clockAt(seconds as Integer) as String
+    moment = CreateObject("roDateTime")
+    moment.FromSeconds(seconds)
+    moment.ToLocalTime()
+    hours = moment.GetHours()
+    minutes = moment.GetMinutes()
+    text = safeTrim(str(hours)) + ":"
+    if hours < 10 then text = "0" + text
+    if minutes < 10 then text = text + "0"
+    return text + safeTrim(str(minutes))
+end function
+
+sub updateDetailClock()
+    m.clock.text = clockAt(CreateObject("roDateTime").AsSeconds())
+end sub
+
+function savedProgress(state as Object) as Object
+    if m.top.item = invalid then return invalid
+    for each saved in state.continue_watching
+        if saved.id = m.top.item.id then return saved
+    end for
+    return invalid
+end function
+
+function resumeSeconds() as Integer
+    saved = savedProgress(loadLocalState())
+    if saved = invalid or saved.progress_seconds = invalid then return 0
+    return saved.progress_seconds
+end function
+
+' Filme com progresso: "Continuar · restam N min" com barra no botao.
+sub updateWatchLabel(state as Object)
+    m.watchExtra.text = ""
+    m.watchBarTrack.visible = false
+    if m.top.item = invalid then return
+    if isSeriesItem() then
+        m.watchLabel.text = "Assistir"
+        saved = invalid
+        for each entry in state.continue_watching
+            if entry.id <> invalid and left(entry.id, len(m.top.item.id) + 9) = m.top.item.id + ":episode:" then
+                saved = entry
+                exit for
+            end if
+        end for
+        if saved <> invalid then
+            number = mid(saved.id, len(m.top.item.id) + 10)
+            m.watchLabel.text = "Continuar E" + number
+        end if
+        return
+    end if
+    saved = savedProgress(state)
+    if saved = invalid or saved.progress_seconds = invalid or saved.progress_seconds <= 0 then
+        m.watchLabel.text = "Assistir"
+        return
+    end if
+    m.watchLabel.text = "Continuar"
+    if saved.duration_seconds <> invalid and saved.duration_seconds > saved.progress_seconds then
+        m.watchExtra.text = "· restam " + safeTrim(str(Int((saved.duration_seconds - saved.progress_seconds + 59) / 60))) + " min"
+        m.watchBarTrack.visible = true
+        m.watchBarTrack.width = Int(m.actionW[0] * saved.progress_seconds / saved.duration_seconds)
+    end if
+end sub
+
+' Botoes no tamanho do texto: 29 + icone 22 + 12 + texto + 29; gap 14.
+sub layoutActions()
+    m.measure.font = m.watchLabel.font
+    m.measure.text = m.watchLabel.text
+    labelWidth = Int(m.measure.boundingRect().width)
+    extraWidth = 0
+    if m.watchExtra.text <> "" then
+        m.measure.font = m.watchExtra.font
+        m.measure.text = m.watchExtra.text
+        extraWidth = 10 + Int(m.measure.boundingRect().width)
+    end if
+    y = m.actionY
+    widths = [29 + 22 + 12 + labelWidth + extraWidth + 29, 0, 0, 0]
+    labels = [m.watchLabel, m.listLabel, m.laterLabel, m.trailerLabel]
+    for index = 1 to 3
+        m.measure.font = labels[index].font
+        m.measure.text = labels[index].text
+        widths[index] = 29 + Int(m.measure.boundingRect().width) + 29
+    end for
+    x = 81
+    m.actionX = [81, 0, 0, 0]
+    m.actionW = widths
+    m.watchButton.translation = [81, y]
+    m.watchButton.width = widths[0]
+    m.watchButton.height = 70
+    m.watchIcon.translation = [110, y + 24]
+    m.watchLabel.translation = [144, y]
+    m.watchExtra.translation = [144 + labelWidth + 10, y]
+    m.watchBarTrack.translation = [81, y + 66]
+    buttons = [m.watchButton, m.listButton, m.laterButton, m.trailerButton]
+    x = 81 + widths[0] + 14
+    for index = 1 to 3
+        ' Series: so Assistir e Minha Lista (canvas).
+        show = true
+        if index = 2 and isSeriesItem() then show = false
+        if index = 3 then show = m.trailerUrl <> invalid and m.trailerUrl <> ""
+        buttons[index].visible = show
+        labels[index].visible = show
+        if show then
+            m.actionX[index] = x
+            buttons[index].translation = [x, y]
+            buttons[index].width = widths[index]
+            buttons[index].height = 70
+            labels[index].translation = [x, y]
+            labels[index].width = widths[index]
+            labels[index].height = 70
+            x = x + widths[index] + 14
+        end if
+    end for
+    m.actionStatus.translation = [81, y + 84]
+    updateActionFocus()
+end sub
+
+sub renderRecs()
+    items = m.top.similarItems
+    m.recItems = []
+    if items <> invalid and not isSeriesItem() then
+        for each item in items
+            if m.recItems.count() < 10 and item.id <> m.top.item.id then m.recItems.push(item)
+        end for
+    end if
+    m.recIndex = 0
+    show = m.recItems.count() > 0 and not isSeriesItem()
+    m.recGroup.visible = show
+    m.top.findNode("similarTitle").visible = show
+    for i = 0 to 9
+        has = i < m.recItems.count()
+        m.recPosters[i].visible = has
+        m.recBgs[i].visible = has
+        m.recNames[i].visible = has
+        if has then
+            item = m.recItems[i]
+            m.recNames[i].text = item.title
+            uri = ""
+            if item.logo <> invalid then uri = sizedImageFor(item.logo, "poster")
+            m.recPosters[i].uri = uri
+        end if
+    end for
+    m.recFocus.visible = false
+end sub
+
+sub setRecFocus(enabled as Boolean)
+    if enabled then
+        m.detailFocus = "recs"
+        m.recFocus.translation = [81 + m.recIndex * 168 - 7, 783]
+        m.recFocus.visible = true
+    else
+        m.detailFocus = "actions"
+        m.recFocus.visible = false
+    end if
+    updateActionFocus()
+end sub
+
+' Filme: duracao, direcao e elenco do get_vod_info (so na memoria).
+sub requestVodInfo(item as Object)
+    if item.stream_url = invalid or instr(1, item.stream_url, "/movie/") = 0 then return
+    task = CreateObject("roSGNode", "VodInfoService")
+    task.streamUrl = item.stream_url
+    task.itemId = item.id
+    task.observeField("result", "onVodInfo")
+    m.vodInfoTask = task
+    task.control = "RUN"
+end sub
+
+sub onVodInfo(event as Object)
+    result = event.getRoSGNode().result
+    if result = invalid or m.top.item = invalid or result.itemId <> m.top.item.id then return
+    if result.director <> invalid then m.director = result.director
+    if result.cast <> invalid then m.cast = result.cast
+    if result.durationSecs <> invalid and result.durationSecs > 0 then m.durationSecs = result.durationSecs
+    if result.genre <> invalid and result.genre <> "" and (m.metaGenre = invalid or m.metaGenre = "") then m.metaGenre = firstGenre(result.genre)
+    if result.year <> invalid and result.year <> "" and (m.metaYear = invalid or m.metaYear = "") then m.metaYear = result.year
+    if result.plot <> invalid and result.plot <> "" and m.overview.text = "" then m.overview.text = result.plot
+    if result.backdrop <> invalid and result.backdrop <> "" and m.listBackdrop = "" then
+        m.listBackdrop = sizedImageFor(result.backdrop, "backdrop")
+        m.backdrop.visible = setImageChain(m.backdrop, [m.listBackdrop])
+    end if
+    renderMeta()
+    renderInfo()
+end sub
+
+function firstGenre(value as String) as String
+    text = safeTrim(value)
+    for each separator in [",", "/"]
+        at = instr(1, text, separator)
+        if at > 0 then text = safeTrim(left(text, at - 1))
+    end for
+    return text
+end function
 
 sub runAction()
     if m.top.item = invalid then return
@@ -542,7 +1054,7 @@ sub onSeriesInfoChanged()
     m.seasonPanel.visible = true
     updateSeasonSelection()
     renderXtreamSeason()
-    m.top.findNode("watchLabel").text = "Assistir"
+    updateCollectionLabels()
     m.actionStatus.text = ""
 end sub
 
@@ -614,8 +1126,9 @@ end function
 sub setDetailFocus(zone as String)
     m.detailFocus = zone
     m.episodeFocus = false
-    m.watchFocus.visible = zone = "actions"
-    m.seasonFocus.visible = zone = "seasons"
+    updateActionFocus()
+    m.seasonFocus.visible = false
+    renderSeasonTabs()
     if m.episodes <> invalid then renderEpisodeSelection()
 end sub
 

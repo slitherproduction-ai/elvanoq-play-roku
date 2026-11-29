@@ -16,8 +16,11 @@ sub init()
     m.heroTimer = m.top.findNode("heroTimer")
     m.navGroup = m.top.findNode("navGroup")
     m.navClock = m.top.findNode("navClock")
-    m.navClock.font = appFont(22, "regular")
-    m.navClock.color = "0x8C97A8FF"
+    m.navClock.font = appFont(22, "semibold")
+    m.navClock.color = "0xEEF2F8FF"
+    m.watchIcon = m.top.findNode("watchIcon")
+    m.measure = m.top.findNode("measure")
+    m.newsGroup = m.top.findNode("newsGroup")
     m.clockTimer = m.top.findNode("clockTimer")
     m.clockTimer.observeField("fire", "updateClock")
     m.heroFocusTimer = m.top.findNode("heroFocusTimer")
@@ -37,26 +40,26 @@ sub init()
     m.resumeOffset = 0
     m.continueItems = []
     m.catalogItems = []
-    m.resumeTitle.font = appFont(26, "semibold")
+    m.resumeTitle.font = appFont(25, "semibold")
     m.resumeTitle.color = "0xEEF2F8FF"
     m.resumeHint.font = appFont(20, "regular")
     m.resumeHint.color = "0x8C97A8FF"
     m.emptyState = m.top.findNode("emptyState")
     m.dots = [m.top.findNode("dot0"), m.top.findNode("dot1"), m.top.findNode("dot2")]
 
-    m.eyebrow.font = appFont(20, "medium")
-    m.eyebrow.color = "0x8C97A8FF"
-    m.heroTitle.font = appFont(56, "bold")
+    m.eyebrow.font = appFont(20, "regular")
+    m.eyebrow.color = "0xB8C1CEFF"
+    m.heroTitle.font = appFont(52, "bold")
     m.heroTitle.color = "0xEEF2F8FF"
     m.heroMeta.font = appFont(20, "regular")
     m.heroMeta.color = "0xB8C1CEFF"
-    m.heroDescription.font = appFont(24, "regular")
-    m.heroDescription.color = "0xD3D9E2FF"
-    m.watchLabel.font = appFont(26, "semibold")
+    m.heroDescription.font = appFont(22, "regular")
+    m.heroDescription.color = "0xB8C1CEFF"
+    m.watchLabel.font = appFont(22, "semibold")
     m.watchLabel.color = "0x080B11FF"
-    m.detailsLabel.font = appFont(26, "semibold")
+    m.detailsLabel.font = appFont(22, "medium")
     m.detailsLabel.color = "0xEEF2F8FF"
-    m.continueTitle.font = appFont(26, "semibold")
+    m.continueTitle.font = appFont(25, "semibold")
     m.continueTitle.color = "0xEEF2F8FF"
     m.continueHint.font = appFont(20, "regular")
     m.continueHint.color = "0x8C97A8FF"
@@ -66,12 +69,12 @@ sub init()
     ' Menu: indice da secao no AppShell (0 = Inicio, 1 = TV ao Vivo ... 6 = Ajustes).
     ' A Busca continua dentro de Filmes e Series.
     m.tileDefs = [
-        { section: 0, title: "Início", icon: "pkg:/images/icon_home.png", width: 168 },
-        { section: 1, title: "TV ao Vivo", icon: "pkg:/images/icon_live.png", width: 220 },
-        { section: 2, title: "Filmes", icon: "pkg:/images/icon_movies.png", width: 164 },
-        { section: 3, title: "Séries", icon: "pkg:/images/icon_series.png", width: 164 },
-        { section: 5, title: "Minha Lista", icon: "pkg:/images/icon_list.png", width: 226 },
-        { section: 6, title: "", icon: "pkg:/images/icon_settings.png", width: 56 }
+        { section: 0, title: "Início", icon: "pkg:/images/icon_home.png", width: 140 },
+        { section: 1, title: "TV ao Vivo", icon: "pkg:/images/icon_live.png", width: 190 },
+        { section: 2, title: "Filmes", icon: "pkg:/images/icon_movies.png", width: 148 },
+        { section: 3, title: "Séries", icon: "pkg:/images/icon_series.png", width: 144 },
+        { section: 5, title: "Minha Lista", icon: "pkg:/images/icon_list.png", width: 198 },
+        { section: 6, title: "Ajustes", icon: "pkg:/images/icon_settings.png", width: 156 }
     ]
     buildTiles()
 
@@ -96,47 +99,59 @@ end sub
 sub buildTiles()
     group = m.navGroup
     m.tileBackgrounds = []
+    m.tileRings = []
+    m.tileLines = []
     m.tileLabels = []
     m.tileIcons = []
     m.tileX = []
-    x = 0
+    x = 253
     lastIndex = m.tileDefs.count() - 1
     for index = 0 to lastIndex
         definition = m.tileDefs[index]
         ' Ajustes fica sozinho a direita, antes do relogio.
-        if index = lastIndex then x = 1656 - 310 - 56 - 16
+        if index = lastIndex then x = 1600
         background = group.createChild("RoundRect")
         background.translation = [x, 0]
         background.width = definition.width
-        background.height = 56
-        background.radius = 28
+        background.height = 55
+        background.radius = 14
         background.color = "0x00000000"
+        ring = group.createChild("RoundRect")
+        ring.translation = [x, 0]
+        ring.width = definition.width
+        ring.height = 55
+        ring.radius = 14
+        ring.stroke = 2
+        ring.color = "0xEEF2F88C"
+        ring.visible = false
+        ' Aba ativa: sublinhado de 3 px (canvas: inset 0 -2px 0 #EEF2F8).
+        line = group.createChild("Rectangle")
+        line.translation = [x, 52]
+        line.width = definition.width
+        line.height = 3
+        line.color = "0xEEF2F8FF"
+        line.visible = definition.section = 0
         icon = group.createChild("Poster")
         icon.uri = definition.icon
-        icon.width = 30
-        icon.height = 30
-        if definition.title = "" then
-            icon.translation = [x + 13, 13]
-        else
-            icon.translation = [x + 22, 13]
-        end if
+        icon.width = 26
+        icon.height = 26
+        icon.translation = [x + 20, 15]
         label = group.createChild("Label")
         label.text = definition.title
-        label.font = appFont(22, "regular")
+        label.font = appFont(22, "medium")
+        if definition.section = 0 then label.font = appFont(22, "semibold")
         label.color = "0xB8C1CEFF"
-        label.width = definition.width - 64
-        if label.width < 1 then
-            label.width = 1
-            label.visible = false
-        end if
-        label.height = 56
+        label.width = definition.width - 70
+        label.height = 55
         label.vertAlign = "center"
-        label.translation = [x + 62, 0]
+        label.translation = [x + 58, 0]
         m.tileBackgrounds.push(background)
+        m.tileRings.push(ring)
+        m.tileLines.push(line)
         m.tileLabels.push(label)
         m.tileIcons.push(icon)
         m.tileX.push(x)
-        x = x + definition.width + 8
+        x = x + definition.width + 9
     end for
     updateClock()
     m.clockTimer.control = "start"
@@ -444,20 +459,13 @@ sub renderHero(candidate as Object)
     m.hero = hero
     m.eyebrow.text = candidate.eyebrow
     m.heroTitle.text = hero.title
-    meta = hero.category
-    if hero.rating <> invalid and safeTrim(hero.rating) <> "" and val(safeTrim(hero.rating)) > 0 then meta = meta + "   •   Nota " + safeTrim(hero.rating)
-    m.heroMeta.text = meta
+    m.heroMeta.text = heroMetaText(hero)
     if hero.plot <> invalid and safeTrim(hero.plot) <> "" then
         m.heroDescription.text = safeTrim(hero.plot)
     else
         m.heroDescription.text = "Disponível na sua lista autorizada."
     end if
-    m.watchLabel.font = appFont(26, "semibold")
-    if hero.type = "series" then
-        m.watchLabel.text = "Ver episódios"
-    else
-        m.watchLabel.text = "Assistir agora"
-    end if
+    m.watchLabel.text = "Assistir"
     art = ""
     if hero.backdrop <> invalid and safeTrim(hero.backdrop) <> "" then art = safeTrim(hero.backdrop)
     if hero.logo <> invalid and art = hero.logo then art = ""
@@ -474,6 +482,37 @@ end sub
 ' Arte do destaque: imagem larga (com reserva do TMDB). A capa vertical so
 ' preenche o destaque quando e do TMDB, pedida em 1280 px; capa pequena do
 ' servidor ampliada ficava borrada, entao ela aparece inteira a direita.
+' Canvas: "ano · categoria".
+function heroMetaText(hero as Object) as String
+    parts = []
+    if hero.year <> invalid and safeTrim(hero.year) <> "" then parts.push(safeTrim(hero.year))
+    if hero.category <> invalid and safeTrim(hero.category) <> "" then parts.push(safeTrim(hero.category))
+    text = ""
+    for each part in parts
+        if text <> "" then text = text + " · "
+        text = text + part
+    end for
+    return text
+end function
+
+' Botoes do destaque no tamanho do texto: 29 + icone 22 + 12 + texto + 29.
+sub layoutActions()
+    m.measure.font = m.watchLabel.font
+    m.measure.text = m.watchLabel.text
+    watchWidth = 29 + 22 + 12 + Int(m.measure.boundingRect().width) + 29
+    m.measure.font = m.detailsLabel.font
+    m.measure.text = m.detailsLabel.text
+    listWidth = 29 + Int(m.measure.boundingRect().width) + 29
+    m.watchButton.width = watchWidth
+    m.watchLabel.width = watchWidth - 63
+    m.detailsButton.translation = [70 + watchWidth + 14, 429]
+    m.detailsButton.width = listWidth
+    m.detailsLabel.translation = [70 + watchWidth + 14, 429]
+    m.detailsLabel.width = listWidth
+    m.watchWidth = watchWidth
+    m.listWidth = listWidth
+end sub
+
 sub showHeroArt(wide as String)
     urls = []
     if wide <> "" then urls.push(sizedImageFor(wide, "backdrop"))
@@ -524,7 +563,8 @@ sub renderDots()
     count = m.heroCandidates.count()
     for index = 0 to 2
         dot = m.dots[index]
-        dot.visible = count > 1 and index < count and not m.heroPinned
+        ' Canvas sem pontos do carrossel.
+        dot.visible = false
         if index = m.heroIndex then
             dot.color = "0x7FB2FFFF"
         else
@@ -580,29 +620,32 @@ function handleKey(event as Object) as Boolean
     key = event.key
     if key = "back" then return false
     ' Ordem vertical: menu (1) > destaque (0) > Novidades (2) > Continuar (3).
+    ' Ordem do canvas: menu > destaque > Continuar assistindo (3) > Novidades (2).
     if key = "down" then
-        if m.focusArea = 2 and m.resumeItems.count() > 0 then
-            column = m.continueIndex - m.continueOffset
-            m.resumeIndex = minHome(m.resumeOffset + column, m.resumeItems.count() - 1)
-            m.focusArea = 3
+        if m.focusArea = 3 then
+            if m.continueItems.count() > 0 then m.focusArea = 2
         else if m.focusArea = 1 then
             if m.hero <> invalid then
                 m.focusArea = 0
+            else if m.resumeItems.count() > 0 then
+                m.focusArea = 3
             else if m.continueItems.count() > 0 then
                 m.focusArea = 2
             end if
-        else if m.focusArea = 0 and m.continueItems.count() > 0 then
-            m.focusArea = 2
+        else if m.focusArea = 0 then
+            if m.resumeItems.count() > 0 then
+                m.focusArea = 3
+            else if m.continueItems.count() > 0 then
+                m.focusArea = 2
+            end if
         end if
         updateFocusArea()
         return true
     end if
     if key = "up" then
-        if m.focusArea = 3 then
-            column = m.resumeIndex - m.resumeOffset
-            m.continueIndex = minHome(m.continueOffset + column, m.continueItems.count() - 1)
-            m.focusArea = 2
-        else if m.focusArea = 2 then
+        if m.focusArea = 2 and m.resumeItems.count() > 0 then
+            m.focusArea = 3
+        else if m.focusArea = 2 or m.focusArea = 3 then
             if m.hero <> invalid then
                 m.focusArea = 0
             else
@@ -663,8 +706,10 @@ function handleRailKey(key as String) as Boolean
     oldOffset = offset
     if key = "right" and index < items.count() - 1 then index = index + 1
     if key = "left" and index > 0 then index = index - 1
+    visibleCount = 8
+    if m.focusArea = 3 then visibleCount = 5
     if index < offset then offset = index
-    if index >= offset + 8 then offset = index - 7
+    if index >= offset + visibleCount then offset = index - visibleCount + 1
     if m.focusArea = 3 then
         m.resumeIndex = index
         m.resumeOffset = offset
@@ -734,28 +779,29 @@ end sub
 
 sub updateFocusArea()
     visible = m.isActive = true and m.showFocus <> false
-    ' Botoes do destaque
-    m.actionFocus.visible = visible and m.focusArea = 0
-    if m.selectedAction = 0 then
-        m.actionFocus.translation = [58, 494]
-        m.actionFocus.width = 252
+    m.actionFocus.visible = visible and m.focusArea = 0 and m.selectedAction = 0
+    if m.watchWidth = invalid then layoutActions()
+    m.actionFocus.translation = [63, 422]
+    m.actionFocus.width = m.watchWidth + 14
+    listFocused = visible and m.focusArea = 0 and m.selectedAction = 1
+    if listFocused then
+        m.detailsButton.color = "0xEEF2F81A"
+        m.detailsButton.borderColor = "0xEEF2F88C"
     else
-        m.actionFocus.translation = [318, 494]
-        m.actionFocus.width = 272
+        m.detailsButton.color = "0x00000000"
+        m.detailsButton.borderColor = "0xEEF2F838"
     end if
-    ' Menu: aba ativa (Inicio) em fundo elevado com icone ciano; foco em
-    ' pilula clara com icone e texto escuros.
     for index = 0 to m.tileBackgrounds.count() - 1
         focused = visible and m.focusArea = 1 and index = m.tileIndex
         active = m.tileDefs[index].section = 0
+        m.tileRings[index].visible = focused
         if focused then
-            ' Redesign autoral: foco sutil (fundo translúcido), texto claro.
-            m.tileBackgrounds[index].color = "0xEEF2F826"
+            m.tileBackgrounds[index].color = "0xEEF2F81A"
             m.tileIcons[index].blendColor = "0xEEF2F8FF"
             m.tileLabels[index].color = "0xEEF2F8FF"
         else if active then
-            m.tileBackgrounds[index].color = "0x1A1F29FF"
-            m.tileIcons[index].blendColor = "0x7FB2FFFF"
+            m.tileBackgrounds[index].color = "0x00000000"
+            m.tileIcons[index].blendColor = "0xEEF2F8FF"
             m.tileLabels[index].color = "0xEEF2F8FF"
         else
             m.tileBackgrounds[index].color = "0x00000000"
@@ -763,22 +809,20 @@ sub updateFocusArea()
             m.tileLabels[index].color = "0xB8C1CEFF"
         end if
     end for
-    ' Fileiras independentes
     frame = m.top.findNode("continueFocus")
     resumeFrame = m.top.findNode("resumeFocus")
     frame.visible = false
     resumeFrame.visible = false
     if visible and m.focusArea = 2 then
         m.continueGrid.jumpToItem = m.continueIndex - m.continueOffset
-        placeFocusFrame(frame, m.continueGrid, m.continueIndex - m.continueOffset, 8, 196, 294, 24, 0)
+        placeFocusFrame(frame, m.continueGrid, m.continueIndex - m.continueOffset, 8, 196, 294, 23, 0)
     else if visible and m.focusArea = 3 then
         m.resumeGrid.jumpToItem = m.resumeIndex - m.resumeOffset
-        placeFocusFrame(resumeFrame, m.resumeGrid, m.resumeIndex - m.resumeOffset, 8, 196, 294, 24, 0)
+        placeFocusFrame(resumeFrame, m.resumeGrid, m.resumeIndex - m.resumeOffset, 5, 362, 203, 23, 0)
     end if
-    if m.focusArea = 3 then
-        scrollPage(-510)
-    else if m.focusArea = 2 then
-        scrollPage(-126)
+    ' Novidades abaixo de Continuar assistindo: a pagina sobe 404 px.
+    if m.focusArea = 2 and m.resumeItems.count() > 0 then
+        scrollPage(-404)
     else
         scrollPage(0)
     end if
@@ -786,25 +830,66 @@ end sub
 
 sub renderRails()
     m.continueGrid.content = buildContentWindow(m.continueItems, 8, m.continueOffset)
-    m.resumeGrid.content = buildContentWindow(m.resumeItems, 8, m.resumeOffset)
+    m.resumeGrid.content = buildContentWindow(m.resumeItems, 5, m.resumeOffset, true)
     m.resumeGroup.visible = m.resumeItems.count() > 0
+    if m.resumeItems.count() > 0 then
+        m.newsGroup.translation = [0, 404]
+    else
+        m.newsGroup.translation = [0, 0]
+    end if
     m.resumeBars.removeChildrenIndex(m.resumeBars.getChildCount(), 0)
-    for index = m.resumeOffset to minHome(m.resumeItems.count() - 1, m.resumeOffset + 7)
+    for index = m.resumeOffset to minHome(m.resumeItems.count() - 1, m.resumeOffset + 4)
         item = m.resumeItems[index]
-        if item.homeProgress <> invalid and item.homeProgress > 0 then
-            track = m.resumeBars.createChild("Rectangle")
-            track.translation = [64 + (index - m.resumeOffset) * 220, 690 + 282]
-            track.width = 196
-            track.height = 6
-            track.color = "0x8C97A880"
-            fill = m.resumeBars.createChild("Rectangle")
+        x = 70 + (index - m.resumeOffset) * 385
+        track = m.resumeBars.createChild("RoundRect")
+        track.translation = [x, 596 + 203 + 12]
+        track.width = 362
+        track.height = 4
+        track.radius = 3
+        track.color = "0xEEF2F81F"
+        progress = 0
+        if item.homeProgress <> invalid then progress = item.homeProgress
+        if progress > 0 then
+            fill = m.resumeBars.createChild("RoundRect")
             fill.translation = track.translation
-            fill.width = 196 * item.homeProgress
-            fill.height = 6
-            fill.color = "0x7FB2FFFF"
+            fill.width = 4 + Int(358 * progress)
+            fill.height = 4
+            fill.radius = 3
+            fill.color = "0xEEF2F8FF"
         end if
+        title = m.resumeBars.createChild("Label")
+        title.translation = [x, 596 + 203 + 28]
+        title.width = 362
+        title.height = 26
+        title.font = appFont(20, "semibold")
+        title.color = "0xEEF2F8FF"
+        title.text = resumeTitleText(item)
+        note = m.resumeBars.createChild("Label")
+        note.translation = [x, 596 + 203 + 57]
+        note.width = 362
+        note.height = 24
+        note.font = appFont(19, "regular")
+        note.color = "0x8C97A8FF"
+        note.text = resumeLeftText(item)
+        i18nWalk(note, true)
     end for
 end sub
+
+function resumeTitleText(item as Object) as String
+    saved = item.homeSaved
+    if saved <> invalid and saved.title <> invalid and safeTrim(saved.title) <> "" then return safeTrim(saved.title)
+    return safeTrim(item.title)
+end function
+
+' "N min restantes" (canvas), pelo progresso salvo.
+function resumeLeftText(item as Object) as String
+    saved = item.homeSaved
+    if saved = invalid or saved.duration_seconds = invalid or saved.progress_seconds = invalid then return ""
+    remaining = saved.duration_seconds - saved.progress_seconds
+    if remaining <= 0 then return ""
+    minutes = Int((remaining + 59) / 60)
+    return minutes.ToStr() + " min restantes"
+end function
 
 function minHome(a as Integer, b as Integer) as Integer
     if a < b then return a
@@ -870,7 +955,7 @@ function resolveLocalItems(savedItems as Object, catalogItems as Object) as Obje
     return resolved
 end function
 
-function buildContentWindow(items as Object, maximum as Integer, offset as Integer) as Object
+function buildContentWindow(items as Object, maximum as Integer, offset as Integer, wide = false as Boolean) as Object
     content = CreateObject("roSGNode", "ContentNode")
     if items = invalid or items.count() = 0 then return content
     lastIndex = offset + maximum - 1
@@ -879,7 +964,11 @@ function buildContentWindow(items as Object, maximum as Integer, offset as Integ
         item = items[index]
         child = CreateObject("roSGNode", "ContentNode")
         child.title = item.title
-        if item.logo <> invalid then child.hdPosterUrl = sizedImageFor(item.logo, "poster")
+        if wide and item.backdrop <> invalid and safeTrim(item.backdrop) <> "" and item.backdrop <> item.logo then
+            child.hdPosterUrl = sizedImageFor(item.backdrop, "backdrop")
+        else if item.logo <> invalid then
+            child.hdPosterUrl = sizedImageFor(item.logo, "poster")
+        end if
         content.appendChild(child)
     end for
     return content
@@ -898,8 +987,9 @@ sub updateActionCopy()
     if isFavorite then
         m.detailsLabel.text = "Na Minha Lista"
     else
-        m.detailsLabel.text = "+ Minha Lista"
+        m.detailsLabel.text = "Minha Lista"
     end if
+    layoutActions()
 end sub
 
 sub toggleHeroFavorite()

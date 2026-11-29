@@ -9,6 +9,8 @@
     <field id="episodeRequested" type="assocarray" alwaysNotify="true" />
     <field id="seasonRequested" type="integer" alwaysNotify="true" />
     <field id="seriesInfo" type="assocarray" />
+    <field id="similarItems" type="array" />
+    <field id="similarRequested" type="assocarray" alwaysNotify="true" />
     <function name="handleKey" />
   </interface>
   <script type="text/brightscript" uri="pkg:/components/DetailView.brs" />
@@ -20,38 +22,107 @@
   <script type="text/brightscript" uri="pkg:/source/LocalState.brs" />
   <script type="text/brightscript" uri="pkg:/source/ParentalPolicy.brs" />
   <children>
+    <!-- Canvas DetalheFilmeTV / DetalheSerieTV (1324x745 x1,45) -->
     <Rectangle width="1920" height="1080" color="0x080B11FF" />
-    <Poster id="backdrop" width="1920" height="1080" loadWidth="1280" loadHeight="720" loadDisplayMode="scaleToZoom" opacity="0.55" />
-    <Poster uri="pkg:/images/hero_shade_left.png" width="1920" height="1080" />
-    <Poster uri="pkg:/images/hero_shade_bottom.png" width="1920" height="1080" />
-    <Poster uri="pkg:/images/hero_shade_top.png" width="1920" height="220" />
-    <RoundRect translation="[1484,134]" width="372" height="552" color="0x141A26FF"  radius="20" />
-    <Poster id="poster" translation="[1490,140]" width="360" height="540" loadWidth="360" loadHeight="540" loadDisplayMode="scaleToZoom" />
-    <Label id="eyebrow" translation="[64,140]" text="Detalhes" width="700" height="30" />
-    <Label id="title" translation="[64,180]" width="1200" height="84" />
-    <Label id="meta" translation="[64,268]" width="1200" height="34" />
-    <Label id="genreLabel" translation="[64,306]" width="1200" height="30" />
-    <Label id="overview" translation="[64,350]" width="1150" height="160" wrap="true" maxLines="4" />
-    <RoundRect id="watchFocus" translation="[58,534]" width="252" height="76" color="0xEEF2F8D9"  radius="20" stroke="2" />
-    <RoundRect id="watchButton" translation="[64,540]" width="240" height="64" color="0xEEF2F8FF"  radius="14" />
-    <Label id="watchLabel" translation="[64,540]" text="Assistir" width="240" height="64" horizAlign="center" vertAlign="center" />
-    <RoundRect id="listButton" translation="[324,540]" width="260" height="64" color="0x141A26FF"  radius="14" borderColor="0xFFFFFF38" />
-    <Label id="listLabel" translation="[324,540]" text="+ Minha Lista" width="260" height="64" horizAlign="center" vertAlign="center" />
-    <RoundRect id="laterButton" translation="[604,540]" width="290" height="64" color="0x141A26FF"  radius="14" borderColor="0xFFFFFF38" />
-    <Label id="laterLabel" translation="[604,540]" text="Assistir mais tarde" width="290" height="64" horizAlign="center" vertAlign="center" />
-    <RoundRect id="trailerButton" translation="[914,540]" width="180" height="64" color="0x141A26FF" visible="false"  radius="14" borderColor="0xFFFFFF38" />
-    <Label id="trailerLabel" translation="[914,540]" text="Trailer" width="180" height="64" horizAlign="center" vertAlign="center" visible="false" />
-    <Label id="actionStatus" translation="[64,628]" width="1150" height="36" />
-    <Label id="similarTitle" translation="[64,720]" text="Mais como este" width="900" height="42" />
-    <Label id="similarHint" translation="[64,766]" text="" width="1150" height="64" wrap="true" maxLines="2" />
-    <RoundRect id="seasonFocus" translation="[58,654]" width="1162" height="100" color="0xEEF2F8D9" visible="false"  radius="22" stroke="2" />
-    <RoundRect id="seasonPanel" translation="[64,660]" width="1150" height="88" color="0x141A26FF" visible="false"  radius="16" />
-    <Label id="seriesLabel" translation="[92,670]" width="1100" height="38" visible="false" />
-    <Label id="seasonHint" translation="[92,708]" width="1100" height="30" visible="false" />
+    <Poster id="backdrop" width="1920" height="1080" loadWidth="1280" loadHeight="720" loadDisplayMode="scaleToZoom" />
+    <Poster id="shadeH" uri="pkg:/images/canvas/detail_h.png" width="1920" height="1080" />
+    <Poster id="shadeV" uri="pkg:/images/canvas/detail_v.png" width="1920" height="1080" />
+    <Poster id="poster" translation="[-10,-10]" width="1" height="1" loadWidth="1" loadHeight="1" visible="false" />
+    <Label id="backText" translation="[81,43]" text="Voltar" width="400" height="28" />
+    <Label id="clock" translation="[1539,43]" width="300" height="28" horizAlign="right" />
+    <Timer id="clockTimer" duration="20" repeat="true" />
+    <Label id="measure" visible="false" />
+    <Label id="eyebrow" translation="[0,0]" text="" width="1" height="1" visible="false" />
+    <Label id="title" translation="[81,300]" width="1300" height="66" />
+    <Label id="meta" translation="[81,380]" width="1300" height="28" />
+    <Label id="genreLabel" translation="[0,0]" width="1" height="1" visible="false" />
+    <Label id="overview" translation="[81,422]" width="860" height="64" wrap="true" maxLines="2" lineSpacing="6" />
+
+    <!-- Acoes: principal claro (foco = contorno azul), demais em contorno fino -->
+    <RoundRect id="watchFocus" translation="[74,593]" width="254" height="84" color="0x7FB2FFFF" radius="20" stroke="3" />
+    <RoundRect id="watchButton" translation="[81,600]" width="240" height="70" color="0xEEF2F8FF" radius="16" />
+    <Rectangle id="watchBarTrack" translation="[81,666]" width="0" height="4" color="0x080B118C" visible="false" />
+    <Poster id="watchIcon" uri="pkg:/images/canvas/icon_play.png" translation="[110,624]" width="22" height="22" blendColor="0x080B11FF" />
+    <Label id="watchLabel" translation="[144,600]" text="Assistir" width="400" height="70" vertAlign="center" />
+    <Label id="watchExtra" translation="[300,600]" text="" width="400" height="70" vertAlign="center" />
+    <RoundRect id="listButton" translation="[340,600]" width="200" height="70" color="0x00000000" radius="16" borderColor="0xEEF2F838" />
+    <Label id="listLabel" translation="[340,600]" text="Minha Lista" width="200" height="70" horizAlign="center" vertAlign="center" />
+    <RoundRect id="laterButton" translation="[560,600]" width="200" height="70" color="0x00000000" radius="16" borderColor="0xEEF2F838" />
+    <Label id="laterLabel" translation="[560,600]" text="Mais tarde" width="200" height="70" horizAlign="center" vertAlign="center" />
+    <RoundRect id="trailerButton" translation="[780,600]" width="160" height="70" color="0x00000000" visible="false" radius="16" borderColor="0xEEF2F838" />
+    <Label id="trailerLabel" translation="[780,600]" text="Trailer" width="160" height="70" horizAlign="center" vertAlign="center" visible="false" />
+    <Label id="actionStatus" translation="[81,684]" width="1150" height="28" />
+
+    <!-- Filme: Termina as / Direcao / Elenco -->
+    <Group id="infoGroup" translation="[1080,428]">
+      <Rectangle id="infoLine0" translation="[0,0]" width="360" height="1" color="0xEEF2F81A" />
+      <Label id="infoKey0" translation="[0,22]" width="360" height="26" text="Termina às" />
+      <Label id="infoValue0" translation="[0,50]" width="360" height="32" />
+      <Rectangle id="infoLine1" translation="[0,90]" width="360" height="1" color="0xEEF2F81A" />
+      <Label id="infoKey1" translation="[0,112]" width="360" height="26" text="Direção" />
+      <Label id="infoValue1" translation="[0,140]" width="360" height="32" />
+      <Rectangle id="infoLine2" translation="[0,180]" width="360" height="1" color="0xEEF2F81A" />
+      <Label id="infoKey2" translation="[0,202]" width="360" height="26" text="Elenco" />
+      <Label id="infoValue2" translation="[0,230]" width="360" height="32" />
+    </Group>
+
+    <!-- Filme: Recomendados para voce (posteres 151x226) -->
+    <Label id="similarTitle" translation="[81,744]" text="Recomendados para você" width="900" height="30" />
+    <Label id="similarHint" translation="[0,0]" text="" width="1" height="1" visible="false" />
+    <Group id="recGroup">
+    <RoundRect id="recFocus" translation="[74,783]" width="165" height="240" color="0xEEF2F8FF" radius="16" stroke="3" visible="false" />
+    <RoundRect id="recBg0" translation="[81,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster0" translation="[81,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[81,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName0" translation="[81,1025]" width="151" height="26" />
+    <RoundRect id="recBg1" translation="[249,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster1" translation="[249,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[249,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName1" translation="[249,1025]" width="151" height="26" />
+    <RoundRect id="recBg2" translation="[417,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster2" translation="[417,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[417,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName2" translation="[417,1025]" width="151" height="26" />
+    <RoundRect id="recBg3" translation="[585,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster3" translation="[585,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[585,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName3" translation="[585,1025]" width="151" height="26" />
+    <RoundRect id="recBg4" translation="[753,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster4" translation="[753,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[753,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName4" translation="[753,1025]" width="151" height="26" />
+    <RoundRect id="recBg5" translation="[921,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster5" translation="[921,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[921,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName5" translation="[921,1025]" width="151" height="26" />
+    <RoundRect id="recBg6" translation="[1089,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster6" translation="[1089,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[1089,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName6" translation="[1089,1025]" width="151" height="26" />
+    <RoundRect id="recBg7" translation="[1257,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster7" translation="[1257,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[1257,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName7" translation="[1257,1025]" width="151" height="26" />
+    <RoundRect id="recBg8" translation="[1425,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster8" translation="[1425,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[1425,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName8" translation="[1425,1025]" width="151" height="26" />
+    <RoundRect id="recBg9" translation="[1593,790]" width="151" height="226" color="0x10151FFF" radius="12" />
+    <Poster id="recPoster9" translation="[1593,790]" width="151" height="226" loadWidth="185" loadHeight="278" loadDisplayMode="scaleToZoom" />
+    <RoundRect translation="[1593,790]" width="151" height="226" color="0x080B11FF" radius="12" mask="true" />
+    <Label id="recName9" translation="[1593,1025]" width="151" height="26" />
+    </Group>
+
+    <!-- Serie: temporadas sublinhadas e episodios 362x203 -->
+    <RoundRect id="seasonFocus" translation="[0,0]" width="1" height="1" color="0x00000000" visible="false" radius="8" />
+    <RoundRect id="seasonPanel" translation="[0,0]" width="1" height="1" color="0x00000000" visible="false" radius="8" />
+    <Label id="seriesLabel" translation="[0,0]" width="1" height="1" visible="false" />
+    <Label id="seasonHint" translation="[0,0]" width="1" height="1" visible="false" />
+    <Group id="seasonTabs" translation="[81,494]" visible="false" />
     <Rectangle id="episodesPanel" width="1" height="1" color="0x00000000" visible="false" />
-    <RoundRect id="episodeFocusBar" width="244" height="139" color="0xEEF2F8D9" visible="false"  radius="14" stroke="2" />
-    <Group id="episodeCards" translation="[64,786]" visible="false" />
+    <RoundRect id="episodeFocusBar" width="376" height="217" color="0x7FB2FFFF" visible="false" radius="20" stroke="3" />
+    <Group id="episodeCards" translation="[81,564]" visible="false" />
     <Label id="episodeLabel" width="1" height="1" visible="false" />
-    <Label id="episodeHint" translation="[64,1036]" width="1150" height="30" visible="false" />
+    <Label id="episodeHint" translation="[0,0]" width="1" height="1" visible="false" />
   </children>
 </component>
