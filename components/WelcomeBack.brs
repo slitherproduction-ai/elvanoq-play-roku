@@ -14,21 +14,21 @@ sub init()
     m.tip = m.top.findNode("tip")
     m.root = m.top.findNode("welcomeRoot")
     m.greeting.font = appFont(27, "semibold")
-    m.greeting.color = "0x00D7FFFF"
+    m.greeting.color = "0x7FB2FFFF"
     m.title.font = appFont(90, "bold")
-    m.title.color = "0xF4F8FFFF"
+    m.title.color = "0xEEF2F8FF"
     m.initial.font = appFont(26, "bold")
     m.initial.color = "0x04080FFF"
     m.name.font = appFont(27, "semibold")
-    m.name.color = "0xF4F8FFFF"
+    m.name.color = "0xEEF2F8FF"
     m.lic.font = appFont(24, "regular")
-    m.lic.color = "0x9AA6BDFF"
+    m.lic.color = "0x8C97A8FF"
     m.status.font = appFont(28, "medium")
-    m.status.color = "0xDCE6F5FF"
+    m.status.color = "0xD3D9E2FF"
     m.countsLabel.font = appFont(24, "regular")
-    m.countsLabel.color = "0x9AA6BDFF"
+    m.countsLabel.color = "0x8C97A8FF"
     m.tip.font = appFont(24, "regular")
-    m.tip.color = "0x9AA6BDFF"
+    m.tip.color = "0x8C97A8FF"
     m.measure = CreateObject("roSGNode", "Label")
     m.labels = ["Confirmando a licença…", "Conectando ao servidor da lista…", "Carregando canais, filmes e séries…", "Tudo pronto"]
     m.fills = [3, 10, 18, 25]
@@ -119,12 +119,12 @@ sub onStage()
     m.target = m.fills[stage]
     m.progressTimer.control = "start"
     widths = [9, 9, 9]
-    colors = ["0x24344DFF", "0x24344DFF", "0x24344DFF"]
+    colors = ["0x262D39FF", "0x262D39FF", "0x262D39FF"]
     for i = 0 to 2
-        if i < stage then colors[i] = "0x00D7FFFF"
+        if i < stage then colors[i] = "0x7FB2FFFF"
         if i = stage then
             widths[i] = 51
-            colors[i] = "0x7FEBFFFF"
+            colors[i] = "0x7FB2FFFF"
         end if
     end for
     total = widths[0] + widths[1] + widths[2] + 28

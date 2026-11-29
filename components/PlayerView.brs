@@ -30,7 +30,7 @@ sub init()
     m.catchupList = []
     m.errorPanel = m.top.findNode("errorPanel")
     m.errorRetryAllowed = false
-    errorStyles = [["errorTitle", 34, "bold", "0xF4F8FFFF"], ["errorMessage", 22, "regular", "0xB8C4D6FF"], ["errorButtonLabel", 24, "semibold", "0x070B14FF"], ["errorFooter", 18, "regular", "0x8894A8FF"]]
+    errorStyles = [["errorTitle", 34, "bold", "0xEEF2F8FF"], ["errorMessage", 22, "regular", "0xB8C1CEFF"], ["errorButtonLabel", 24, "semibold", "0x080B11FF"], ["errorFooter", 18, "regular", "0x8C97A8FF"]]
     for each style in errorStyles
         label = m.top.findNode(style[0])
         label.font = appFont(style[1], style[2])
@@ -49,39 +49,43 @@ sub init()
     m.trackPanelValue = m.top.findNode("trackPanelValue")
     m.controlLabels = [m.top.findNode("controlBack"), m.top.findNode("controlPlay"), m.top.findNode("controlForward"), m.top.findNode("controlAudio"), m.top.findNode("controlSubtitles"), m.top.findNode("controlSource")]
     m.title.font = appFont(44, "bold")
-    m.title.color = "0xF4F8FFFF"
+    m.title.color = "0xEEF2F8FF"
     m.hint.font = appFont(22, "medium")
-    m.hint.color = "0xF4F8FFFF"
+    m.hint.color = "0xEEF2F8FF"
     m.trackStatus.font = appFont(20, "regular")
-    m.trackStatus.color = "0xB6C2D6FF"
+    m.trackStatus.color = "0xB8C1CEFF"
     m.liveGuideLabel.font = appFont(22, "medium")
-    m.liveGuideLabel.color = "0x00D7FFFF"
+    m.liveGuideLabel.color = "0x7FB2FFFF"
     m.timeLabel.font = appFont(20, "medium")
-    m.timeLabel.color = "0xD6DEEBFF"
+    m.timeLabel.color = "0xD3D9E2FF"
     m.controls.font = appFont(20, "regular")
-    m.controls.color = "0x8894A8FF"
+    m.controls.color = "0x8C97A8FF"
     m.controls.text = "←/→ selecionar   •   OK confirmar"
     m.backLabel.font = appFont(40, "bold")
     m.contentBadge.font = appFont(18, "bold")
-    m.contentBadge.color = "0x00D7FFFF"
-    m.nowPlayingLabel.font = appFont(18, "bold")
-    m.nowPlayingLabel.color = "0x00D7FFFF"
+    m.contentBadge.color = "0x7FB2FFFF"
+    m.nowPlayingLabel.font = appFont(20, "medium")
+    m.nowPlayingLabel.color = "0x8C97A8FF"
     m.trackPanelTitle.font = appFont(20, "regular")
-    m.trackPanelTitle.color = "0x00D7FFFF"
+    m.trackPanelTitle.color = "0x7FB2FFFF"
     m.trackPanelValue.font = appFont(20, "regular")
     m.trackPanelValue.color = "0xD7E3F0FF"
     m.nextEpisodeTitle.font = appFont(26, "semibold")
-    m.nextEpisodeTitle.color = "0x00D7FFFF"
+    m.nextEpisodeTitle.color = "0x7FB2FFFF"
     m.nextEpisodeHint.font = appFont(20, "regular")
     m.nextEpisodeHint.color = "0xD7E3F0FF"
     for each label in m.controlLabels
         label.font = appFont(22, "semibold")
-        label.color = "0xF4F8FFFF"
+        label.color = "0xEEF2F8FF"
     end for
     m.sourcePanel = m.top.findNode("sourcePanel")
+    m.zapHint = m.top.findNode("zapHint")
+    m.zapKeys = m.top.findNode("zapKeys")
+    m.zapHint.font = appFont(22, "regular")
+    m.zapHint.color = "0x8C97A8FF"
     m.sourcePanelBg = m.top.findNode("sourcePanelBg")
     m.sourcePanelTitle = m.top.findNode("sourcePanelTitle")
-    m.sourcePanelTitle.font = appFont(18, "bold")
+    m.sourcePanelTitle.font = appFont(20, "medium")
     m.sourceRowFocus = m.top.findNode("sourceRowFocus")
     m.sourceRows = []
     m.sourceTagBgs = []
@@ -103,7 +107,7 @@ sub init()
     end for
     ' Topo a direita: relogio e, em filmes e episodios, "termina as".
     m.contentBadge.font = appFont(22, "semibold")
-    m.contentBadge.color = "0xF4F8FFFF"
+    m.contentBadge.color = "0xEEF2F8FF"
     m.contentBadge.width = 600
     m.contentBadge.translation = [1256, 52]
     m.openingCover = m.top.findNode("openingCover")
@@ -111,10 +115,10 @@ sub init()
     m.openingAnimation = m.top.findNode("openingAnimation")
     m.openingTitle = m.top.findNode("openingTitle")
     m.openingTitle.font = appFont(44, "bold")
-    m.openingTitle.color = "0xF4F8FFFF"
+    m.openingTitle.color = "0xEEF2F8FF"
     openingEyebrow = m.top.findNode("openingEyebrow")
-    openingEyebrow.font = appFont(18, "bold")
-    openingEyebrow.color = "0x00D7FFFF"
+    openingEyebrow.font = appFont(20, "medium")
+    openingEyebrow.color = "0x8C97A8FF"
     m.liveQueue = []
     m.video.notificationInterval = 1
     m.video.observeField("state", "onVideoState")
@@ -549,7 +553,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         return true
     end if
     if key = "left" then
-        if m.selectedControl > 0 then m.selectedControl = m.selectedControl - 1
+        if m.selectedControl > firstControl() then m.selectedControl = m.selectedControl - 1
         updateControlFocus()
         showOsd()
         return true
@@ -691,7 +695,41 @@ sub showOsd()
     many = hasSources()
     m.controlLabels[5].visible = many
     m.pillBackgrounds[5].visible = many
+    applyLiveLayout()
     if m.video.state = "playing" then m.osdTimer.control = "start"
+end sub
+
+' Redesign autoral: ao vivo sem -10s, Pausar e +10s; a dica "Trocar de canal"
+' lembra que ▲/▼ trocam de canal. Rever programa mantém todos os controles.
+function liveNoSeek() as Boolean
+    return isLivePlayback() and m.catchupIndex < 0
+end function
+
+function firstControl() as Integer
+    if liveNoSeek() then return 3
+    return 0
+end function
+
+function controlX(index as Integer) as Integer
+    if liveNoSeek() then return 340 + (index - 3) * 176
+    return 64 + index * 176
+end function
+
+sub applyLiveLayout()
+    live = liveNoSeek()
+    m.zapHint.visible = live and m.controls.visible
+    m.zapKeys.visible = false
+    for index = 0 to 5
+        if index < 3 and live then
+            m.controlLabels[index].visible = false
+            m.pillBackgrounds[index].visible = false
+        else
+            m.controlLabels[index].translation = [controlX(index), 958]
+            m.pillBackgrounds[index].translation = [controlX(index), 958]
+        end if
+    end for
+    if live then m.sourcePanel.translation = [-252, 0] else m.sourcePanel.translation = [0, 0]
+    if m.selectedControl < firstControl() then m.selectedControl = firstControl()
 end sub
 
 sub onOsdTimerFired()
@@ -732,18 +770,22 @@ sub hideOsd()
     for each pill in m.pillBackgrounds
         pill.visible = false
     end for
+    if m.zapHint <> invalid then
+        m.zapHint.visible = false
+        m.zapKeys.visible = false
+    end if
 end sub
 
 sub updateControlFocus()
     ' Pilula branca no controle selecionado, com texto escuro.
     if m.selectedControl > lastControl() then m.selectedControl = lastControl()
-    positions = [64, 240, 416, 592, 768, 944]
-    m.controlFocus.translation = [positions[m.selectedControl], 958]
+    if m.selectedControl < firstControl() then m.selectedControl = firstControl()
+    m.controlFocus.translation = [controlX(m.selectedControl), 958]
     for index = 0 to m.controlLabels.count() - 1
         if index = m.selectedControl then
-            m.controlLabels[index].color = "0x070B14FF"
+            m.controlLabels[index].color = "0xEEF2F8FF"
         else
-            m.controlLabels[index].color = "0xF4F8FFFF"
+            m.controlLabels[index].color = "0xEEF2F8FF"
         end if
     end for
     refreshTrackStatus()
@@ -844,13 +886,13 @@ end sub
 
 sub updateTrackPanel(audioText as String, subtitlesText as String)
     if m.selectedControl = 3 then
-        m.trackPanelTitle.text = "ÁUDIO"
+        m.trackPanelTitle.text = "Áudio"
         m.trackPanelValue.text = audioText
     else if m.selectedControl = 4 then
-        m.trackPanelTitle.text = "LEGENDAS"
+        m.trackPanelTitle.text = "Legendas"
         m.trackPanelValue.text = subtitlesText
     else
-        m.trackPanelTitle.text = "ÁUDIO E LEGENDAS"
+        m.trackPanelTitle.text = "Áudio e legendas"
         m.trackPanelValue.text = audioText + "  •  " + subtitlesText
     end if
 end sub
@@ -1234,10 +1276,10 @@ sub renderSourcePanel()
             row.visible = true
             focused = (i = m.sourceFocus)
             if focused then
-                row.color = "0x070B14FF"
+                row.color = "0xEEF2F8FF"
                 m.sourceRowFocus.translation = [960, rowY]
             else
-                row.color = "0xC9D3E3FF"
+                row.color = "0xB8C1CEFF"
             end if
             isCurrent = (i = current)
             tagBg.visible = isCurrent
@@ -1246,11 +1288,11 @@ sub renderSourcePanel()
                 tagBg.translation = [1224, rowY + 16]
                 tag.translation = [1224, rowY + 16]
                 if focused then
-                    tagBg.color = "0x070B14FF"
-                    tag.color = "0xF4F8FFFF"
+                    tagBg.color = "0x00000000"
+                    tag.color = "0x7FB2FFFF"
                 else
-                    tagBg.color = "0x00D7FF29"
-                    tag.color = "0x00D7FFFF"
+                    tagBg.color = "0x7FB2FF29"
+                    tag.color = "0x7FB2FFFF"
                 end if
             end if
         else
@@ -1337,9 +1379,9 @@ function channelQualityLabel(title as String) as String
 end function
 
 function playbackBadge() as String
-    if isLivePlayback() then return "AO VIVO"
-    if m.top.nextEpisode <> invalid then return "EPISÓDIO"
-    return "REPRODUZINDO"
+    if isLivePlayback() then return "Ao vivo"
+    if m.top.nextEpisode <> invalid then return "Episódio"
+    return "Reproduzindo"
 end function
 
 ' ---------- Retomada automatica quando o video trava ----------

@@ -13,7 +13,7 @@ sub init()
     m.archiveBadge = m.top.findNode("archiveBadge")
     m.archiveHint = m.top.findNode("archiveHint")
     m.archiveHint.font = appFont(20, "semibold")
-    m.archiveHint.color = "0xF4F8FFFF"
+    m.archiveHint.color = "0xEEF2F8FF"
     m.emptyState = m.top.findNode("emptyState")
     m.allChannels = []
     m.visibleChannels = []
@@ -51,7 +51,7 @@ sub init()
     m.channelSearchText.font = appFont(22, "regular")
     m.channelCount = m.top.findNode("channelCount")
     m.channelCount.font = appFont(18, "regular")
-    m.channelCount.color = "0x8894A8FF"
+    m.channelCount.color = "0x8C97A8FF"
     for index = 1 to m.rows
         suffix = safeTrim(str(index))
         if len(suffix) < 2 then suffix = "0" + suffix
@@ -62,11 +62,11 @@ sub init()
     end for
     for each label in m.categoryLabels
         label.font = appFont(22, "regular")
-        label.color = "0x8894A8FF"
+        label.color = "0x8C97A8FF"
     end for
     for each label in m.channelLabels
         label.font = appFont(22, "medium")
-        label.color = "0xF4F8FFFF"
+        label.color = "0xEEF2F8FF"
     end for
     ' "N fontes": qualidades do mesmo canal numa linha (ChannelGroups).
     m.sourceLabels = []
@@ -78,24 +78,24 @@ sub init()
         count.horizAlign = "right"
         count.vertAlign = "center"
         count.font = appFont(18, "medium")
-        count.color = "0x9AA6BDFF"
+        count.color = "0x8C97A8FF"
         count.visible = false
         m.top.appendChild(count)
         i18nWalk(count, true)
         m.sourceLabels.push(count)
     end for
     m.top.findNode("title").font = appFont(40, "bold")
-    m.top.findNode("title").color = "0xF4F8FFFF"
+    m.top.findNode("title").color = "0xEEF2F8FF"
     m.top.findNode("subtitle").font = appFont(20, "regular")
-    m.top.findNode("subtitle").color = "0x8894A8FF"
+    m.top.findNode("subtitle").color = "0x8C97A8FF"
     for each heading in ["categoriesTitle", "channelsTitle", "epgTitle"]
-        m.top.findNode(heading).font = appFont(18, "bold")
-        m.top.findNode(heading).color = "0x00D7FFFF"
+        m.top.findNode(heading).font = appFont(20, "medium")
+        m.top.findNode(heading).color = "0x8C97A8FF"
     end for
-    m.previewTitle.color = "0xF4F8FFFF"
-    m.previewHint.color = "0x8894A8FF"
-    m.epgNow.color = "0xF4F8FFFF"
-    m.epgNext.color = "0x8894A8FF"
+    m.previewTitle.color = "0xEEF2F8FF"
+    m.previewHint.color = "0x8C97A8FF"
+    m.epgNow.color = "0xEEF2F8FF"
+    m.epgNext.color = "0x8C97A8FF"
     m.previewTitle.font = appFont(26, "semibold")
     m.previewHint.font = appFont(20, "regular")
     m.epgNow.font = appFont(24, "medium")
@@ -246,13 +246,13 @@ sub renderGuide()
         if categoryIndex < m.categories.count() then
             m.categoryLabels[index].text = m.categories[categoryIndex]
             if categoryIndex = m.selectedCategoryIndex then
-                m.categoryLabels[index].color = "0xF4F8FFFF"
+                m.categoryLabels[index].color = "0xEEF2F8FF"
             else
-                m.categoryLabels[index].color = "0x8894A8FF"
+                m.categoryLabels[index].color = "0x8C97A8FF"
             end if
         else if m.categoryQuery <> "" and categoryIndex = m.categories.count() and categoryIndex <= specialCategoryCount() then
             m.categoryLabels[index].text = "Nenhuma categoria encontrada"
-            m.categoryLabels[index].color = "0x63728AFF"
+            m.categoryLabels[index].color = "0x7C8797FF"
         else
             m.categoryLabels[index].text = ""
         end if
@@ -309,7 +309,7 @@ sub renderGuide()
                 m.channelLabels[index].width = 560
             end if
             m.sourceLabels[index].visible = many
-            m.channelLabels[index].color = "0xF4F8FFFF"
+            m.channelLabels[index].color = "0xEEF2F8FF"
             m.favHearts[index].visible = isRowFavorite(channel)
             if channel.logo <> invalid and channel.logo <> "" then
                 m.channelLogos[index].uri = channel.logo
@@ -772,18 +772,18 @@ end sub
 sub styleSearchBox(field as Object, label as Object, query as String, placeholder as String, focused as Boolean)
     if query <> "" then
         label.text = query
-        label.color = "0xF4F8FFFF"
+        label.color = "0xEEF2F8FF"
     else
         label.text = placeholder
-        label.color = "0x63728AFF"
+        label.color = "0x7C8797FF"
     end if
     if focused then
-        field.color = "0x147DFF33"
-        field.borderColor = "0x00D7FFFF"
-        if query = "" then label.color = "0xC9D3E3FF"
+        field.color = "0xEEF2F81A"
+        field.borderColor = "0xEEF2F88C"
+        if query = "" then label.color = "0xB8C1CEFF"
     else
-        field.color = "0x070B14FF"
-        field.borderColor = "0xBEDCFF29"
+        field.color = "0x080B11FF"
+        field.borderColor = "0xEEF2F829"
     end if
 end sub
 

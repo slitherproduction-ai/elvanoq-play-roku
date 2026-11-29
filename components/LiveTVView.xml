@@ -33,17 +33,17 @@
   <script type="text/brightscript" uri="pkg:/source/ServerClock.brs" />
   <script type="text/brightscript" uri="pkg:/source/ChannelGroups.brs" />
   <children>
-    <Rectangle width="1920" height="1080" color="0x070B14FF" />
+    <Rectangle width="1920" height="1080" color="0x080B11FF" />
     <Label id="title" translation="[64,64]" text="TV ao Vivo" width="700" height="52" />
     <Label id="subtitle" translation="[64,118]" text="Categorias e canais da sua lista   •   Suba até o campo para pesquisar" width="1100" height="28" />
 
-    <RoundRect translation="[64,176]" width="450" height="830" color="0x0D1422FF"  radius="20" borderColor="0xBEDCFF22" />
-    <Label id="categoriesTitle" translation="[92,196]" text="CATEGORIAS" width="300" height="26" />
+    <RoundRect translation="[64,176]" width="450" height="830" color="0x10151FFF"  radius="20" borderColor="0xEEF2F822" />
+    <Label id="categoriesTitle" translation="[92,196]" text="Categorias" width="300" height="26" />
     <!-- Busca de categorias (igual ao Android: "Pesquisar categoria") -->
-    <RoundRect id="categorySearchBox" translation="[78,232]" width="422" height="54" color="0x070B14FF" radius="14" borderColor="0xBEDCFF29" />
-    <Poster id="categorySearchIcon" uri="pkg:/images/icon_search.png" translation="[96,247]" width="24" height="24" blendColor="0x8894A8FF" />
+    <RoundRect id="categorySearchBox" translation="[78,232]" width="422" height="54" color="0x080B11FF" radius="14" borderColor="0xEEF2F829" />
+    <Poster id="categorySearchIcon" uri="pkg:/images/icon_search.png" translation="[96,247]" width="24" height="24" blendColor="0x8C97A8FF" />
     <Label id="categorySearchText" translation="[132,232]" width="352" height="54" vertAlign="center" />
-    <RoundRect id="categoryFocus" translation="[76,300]" width="426" height="46" color="0x147DFFFF" visible="false"  radius="10" />
+    <RoundRect id="categoryFocus" translation="[76,300]" width="426" height="46" color="0x2F7BFFFF" visible="false"  radius="10" />
     <Label id="category01" translation="[92,306]" width="394" height="40" vertAlign="center" />
     <Label id="category02" translation="[92,358]" width="394" height="40" vertAlign="center" />
     <Label id="category03" translation="[92,410]" width="394" height="40" vertAlign="center" />
@@ -58,14 +58,14 @@
     <Label id="category12" translation="[92,878]" width="394" height="40" vertAlign="center" />
     <Label id="category13" translation="[92,930]" width="394" height="40" vertAlign="center" />
 
-    <RoundRect translation="[534,176]" width="690" height="830" color="0x0D1422FF"  radius="20" borderColor="0xBEDCFF22" />
-    <Label id="channelsTitle" translation="[562,196]" text="CANAIS" width="300" height="26" />
+    <RoundRect translation="[534,176]" width="690" height="830" color="0x10151FFF"  radius="20" borderColor="0xEEF2F822" />
+    <Label id="channelsTitle" translation="[562,196]" text="Canais" width="300" height="26" />
     <Label id="channelCount" translation="[900,196]" width="300" height="26" horizAlign="right" />
     <!-- Busca de canais (igual ao Android: "Pesquisar canais") -->
-    <RoundRect id="channelSearchBox" translation="[548,232]" width="662" height="54" color="0x070B14FF" radius="14" borderColor="0xBEDCFF29" />
-    <Poster id="channelSearchIcon" uri="pkg:/images/icon_search.png" translation="[566,247]" width="24" height="24" blendColor="0x8894A8FF" />
+    <RoundRect id="channelSearchBox" translation="[548,232]" width="662" height="54" color="0x080B11FF" radius="14" borderColor="0xEEF2F829" />
+    <Poster id="channelSearchIcon" uri="pkg:/images/icon_search.png" translation="[566,247]" width="24" height="24" blendColor="0x8C97A8FF" />
     <Label id="channelSearchText" translation="[602,232]" width="592" height="54" vertAlign="center" />
-    <RoundRect id="channelFocus" translation="[546,300]" width="666" height="46" color="0x147DFFFF"  radius="10" />
+    <RoundRect id="channelFocus" translation="[546,300]" width="666" height="46" color="0x2F7BFFFF"  radius="10" />
     <Poster id="channelLogo01" translation="[558,308]" width="36" height="36" loadWidth="72" loadHeight="72" loadDisplayMode="scaleToFit" />
     <Poster id="channelLogo02" translation="[558,360]" width="36" height="36" loadWidth="72" loadHeight="72" loadDisplayMode="scaleToFit" />
     <Poster id="channelLogo03" translation="[558,412]" width="36" height="36" loadWidth="72" loadHeight="72" loadDisplayMode="scaleToFit" />
@@ -111,12 +111,12 @@
     <Label id="previewTitle" translation="[1244,540]" text="Selecione um canal" width="612" height="36" />
     <Label id="previewHint" translation="[1244,578]" text="→ prévia   •   OK tela cheia   •   * favorito" width="612" height="28" />
 
-    <RoundRect translation="[1244,628]" width="612" height="378" color="0x0D1422FF"  radius="20" borderColor="0xBEDCFF22" />
-    <Label id="epgTitle" translation="[1272,650]" text="GUIA DE PROGRAMAÇÃO" width="556" height="26" />
+    <RoundRect translation="[1244,628]" width="612" height="378" color="0x10151FFF"  radius="20" borderColor="0xEEF2F822" />
+    <Label id="epgTitle" translation="[1272,650]" text="Guia de programação" width="556" height="26" />
     <Label id="epgNow" translation="[1272,690]" text="Carregando guia…" width="556" height="64" wrap="true" maxLines="2" />
-    <Rectangle id="epgProgress" translation="[1272,766]" width="0" height="4" color="0x00D7FFFF" />
+    <Rectangle id="epgProgress" translation="[1272,766]" width="0" height="4" color="0x7FB2FFFF" />
     <Label id="epgNext" translation="[1272,788]" text="A seguir: —" width="556" height="60" wrap="true" maxLines="2" />
-    <RoundRect id="archiveBadge" translation="[1272,920]" width="556" height="56" color="0x147DFF33" radius="14" borderColor="0x00D7FF55" visible="false" />
+    <RoundRect id="archiveBadge" translation="[1272,920]" width="556" height="56" color="0x2F7BFF33" radius="14" borderColor="0x7FB2FF55" visible="false" />
     <Label id="archiveHint" translation="[1272,920]" width="556" height="56" horizAlign="center" vertAlign="center" text="Replay ou Voltar rápido   •   Rever programas" visible="false" />
     <Label id="emptyState" translation="[562,600]" width="634" height="60" wrap="true" visible="false" />
     <Timer id="previewReleaseTimer" duration="1.2" repeat="false" />

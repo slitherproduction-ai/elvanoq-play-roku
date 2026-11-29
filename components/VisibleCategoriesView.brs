@@ -8,18 +8,18 @@ sub init()
     m.selected = 0
     m.visibleRows = 12
     m.top.findNode("pageTitle").font = appFont(40, "bold")
-    m.top.findNode("pageTitle").color = "0xF4F8FFFF"
+    m.top.findNode("pageTitle").color = "0xEEF2F8FF"
     m.top.findNode("pageSubtitle").font = appFont(20, "regular")
-    m.top.findNode("pageSubtitle").color = "0x8894A8FF"
+    m.top.findNode("pageSubtitle").color = "0x8C97A8FF"
     m.hiddenCount = m.top.findNode("hiddenCount")
     m.hiddenCount.font = appFont(18, "bold")
-    m.hiddenCount.color = "0x00D7FFFF"
+    m.hiddenCount.color = "0x7FB2FFFF"
     m.emptyState = m.top.findNode("emptyState")
     m.emptyState.font = appFont(24, "regular")
-    m.emptyState.color = "0xB8C4D6FF"
+    m.emptyState.color = "0xB8C1CEFF"
     footer = m.top.findNode("footer")
     footer.font = appFont(18, "regular")
-    footer.color = "0x8894A8FF"
+    footer.color = "0x8C97A8FF"
     m.rowFocus = m.top.findNode("rowFocus")
     m.tabBgs = []
     m.tabLabels = []
@@ -68,11 +68,11 @@ sub render()
     if m.rows = invalid then return
     for index = 0 to 2
         if index = m.tab then
-            m.tabBgs[index].color = "0x147DFFFF"
+            m.tabBgs[index].color = "0x2F7BFFFF"
             m.tabLabels[index].color = "0xFFFFFFFF"
         else
-            m.tabBgs[index].color = "0x111B2DFF"
-            m.tabLabels[index].color = "0xC9D3E3FF"
+            m.tabBgs[index].color = "0x141A26FF"
+            m.tabLabels[index].color = "0xB8C1CEFF"
         end if
     end for
     list = currentList()
@@ -101,14 +101,14 @@ sub render()
         if index < list.count() then
             category = list[index]
             m.rows[row].text = category.name
-            if index = m.selected then m.rows[row].color = "0xFFFFFFFF" else m.rows[row].color = "0xC9D3E3FF"
+            if index = m.selected then m.rows[row].color = "0xFFFFFFFF" else m.rows[row].color = "0xB8C1CEFF"
             m.badges[row].visible = true
             if hidden.DoesExist(category.id) then
-                m.badges[row].color = "0x8894A833"
-                m.badgeLabels[row].color = "0xC9D3E3FF"
+                m.badges[row].color = "0x8C97A833"
+                m.badgeLabels[row].color = "0xB8C1CEFF"
                 m.badgeLabels[row].text = "Oculta"
             else
-                m.badges[row].color = "0x2EE59D33"
+                m.badges[row].color = "0x5EE0A833"
                 m.badgeLabels[row].color = "0x7DF2C2FF"
                 m.badgeLabels[row].text = "Visível"
             end if

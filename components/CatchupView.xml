@@ -15,12 +15,12 @@
   <script type="text/brightscript" uri="pkg:/source/TextUtils.brs" />
   <script type="text/brightscript" uri="pkg:/source/Catchup.brs" />
   <children>
-    <Rectangle width="1920" height="1080" color="0x02070DE0" />
-    <RoundRect translation="[400,140]" width="1120" height="800" color="0x0B121EFF" radius="28" borderColor="0xBEDCFF33" />
-    <Label id="eyebrow" translation="[436,176]" width="1048" height="26" text="REVER PROGRAMAS" />
+    <Rectangle width="1920" height="1080" color="0x05070BE0" />
+    <RoundRect translation="[400,140]" width="1120" height="800" color="0x0B121EFF" radius="28" borderColor="0xEEF2F833" />
+    <Label id="eyebrow" translation="[436,176]" width="1048" height="26" text="Rever programas" />
     <Label id="channelTitle" translation="[436,206]" width="1048" height="52" />
     <Label id="windowLabel" translation="[436,260]" width="1048" height="30" />
-    <RoundRect id="rowFocus" translation="[424,312]" width="1072" height="50" color="0x147DFFFF" radius="12" visible="false" />
+    <RoundRect id="rowFocus" translation="[424,312]" width="1072" height="50" color="0x2F7BFFFF" radius="12" visible="false" />
     <Label id="row00" translation="[436,312]" width="1048" height="50" vertAlign="center" />
     <Label id="row01" translation="[436,370]" width="1048" height="50" vertAlign="center" />
     <Label id="row02" translation="[436,428]" width="1048" height="50" vertAlign="center" />

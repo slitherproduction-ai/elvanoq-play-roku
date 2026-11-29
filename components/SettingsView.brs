@@ -2,10 +2,10 @@
 
 sub init()
     i18nAttach(m.top)
-    m.rowKeys = ["parental", "visible", "format", "join", "language", "account", "about"]
-    m.rowTitleText = ["Controle parental", "Categorias visíveis", "Formato do ao vivo", "Juntar qualidades", "Idioma", "Conta", "Sobre"]
-    m.rowSubText = ["PIN, conteúdo adulto e bloqueios", "Mostrar ou ocultar categorias desta lista", "OK alterna entre Automático, HLS e TS", "OK liga ou desliga", "Português, English ou Automático", "Excluir o login desta TV", "Versão e novidades"]
-    m.rowIconUri = ["pkg:/images/icon_lock.png", "pkg:/images/icon_grid.png", "pkg:/images/icon_broadcast.png", "pkg:/images/icon_grid.png", "pkg:/images/icon_language.png", "pkg:/images/icon_key.png", "pkg:/images/icon_sparkles.png"]
+    m.rowKeys = ["parental", "visible", "format", "join", "dns", "language", "account", "about"]
+    m.rowTitleText = ["Controle parental", "Categorias visíveis", "Formato do ao vivo", "Juntar qualidades", "DNS seguro", "Idioma", "Conta", "Sobre"]
+    m.rowSubText = ["PIN, conteúdo adulto e bloqueios", "Mostrar ou ocultar categorias desta lista", "OK alterna entre Automático, HLS e TS", "OK liga ou desliga", "OK liga ou desliga", "Português, English ou Automático", "Excluir o login desta TV", "Versão e novidades"]
+    m.rowIconUri = ["pkg:/images/icon_lock.png", "pkg:/images/icon_grid.png", "pkg:/images/icon_broadcast.png", "pkg:/images/icon_grid.png", "pkg:/images/icon_broadcast.png", "pkg:/images/icon_language.png", "pkg:/images/icon_key.png", "pkg:/images/icon_sparkles.png"]
     ' Idioma trocado: refaz valores e detalhes desta tela.
     m.global.observeField("language", "onSettingsLanguage")
     m.selected = 0
@@ -16,22 +16,22 @@ sub init()
     m.hub = m.top.findNode("hub")
     title = m.top.findNode("pageTitle")
     title.font = appFont(44, "bold")
-    title.color = "0xF4F8FFFF"
+    title.color = "0xEEF2F8FF"
     subtitle = m.top.findNode("pageSubtitle")
     subtitle.font = appFont(21, "regular")
-    subtitle.color = "0x8894A8FF"
+    subtitle.color = "0x8C97A8FF"
     m.deviceInfo = m.top.findNode("deviceInfo")
     m.deviceInfo.font = appFont(20, "regular")
-    m.deviceInfo.color = "0xB6C2D6FF"
+    m.deviceInfo.color = "0xB8C1CEFF"
     m.deviceInfo.text = "Roku   •   Versão " + appVersionText()
     for index = 0 to 1
         label = m.top.findNode("groupLabel" + index.ToStr())
-        label.font = appFont(16, "bold")
-        label.color = "0x63728AFF"
+        label.font = appFont(20, "medium")
+        label.color = "0x8C97A8FF"
     end for
     footer = m.top.findNode("footerHint")
     footer.font = appFont(18, "regular")
-    footer.color = "0x63728AFF"
+    footer.color = "0x7C8797FF"
     m.rowBgs = []
     m.rowTitles = []
     m.rowSubs = []
@@ -42,44 +42,44 @@ sub init()
         m.top.findNode("rowIcon" + suffix).uri = m.rowIconUri[index]
         rowTitle = m.top.findNode("rowTitle" + suffix)
         rowTitle.font = appFont(25, "semibold")
-        rowTitle.color = "0xF4F8FFFF"
+        rowTitle.color = "0xEEF2F8FF"
         rowTitle.text = m.rowTitleText[index]
         m.rowTitles.push(rowTitle)
         rowSub = m.top.findNode("rowSub" + suffix)
         rowSub.font = appFont(18, "regular")
-        rowSub.color = "0x9AA6BDFF"
+        rowSub.color = "0x8C97A8FF"
         rowSub.text = m.rowSubText[index]
         m.rowSubs.push(rowSub)
         rowMeta = m.top.findNode("rowMeta" + suffix)
         rowMeta.font = appFont(20, "regular")
-        rowMeta.color = "0xB8C4D6FF"
+        rowMeta.color = "0xB8C1CEFF"
         m.rowMetas.push(rowMeta)
     end for
     m.detailIcon = m.top.findNode("detailIcon")
     m.detailTitle = m.top.findNode("detailTitle")
     m.detailTitle.font = appFont(32, "bold")
-    m.detailTitle.color = "0xF4F8FFFF"
+    m.detailTitle.color = "0xEEF2F8FF"
     m.detailBody = m.top.findNode("detailBody")
     m.detailBody.font = appFont(22, "regular")
-    m.detailBody.color = "0xB8C4D6FF"
+    m.detailBody.color = "0xB8C1CEFF"
     m.detailValue = m.top.findNode("detailValue")
     m.detailValue.font = appFont(22, "semibold")
-    m.detailValue.color = "0x00D7FFFF"
+    m.detailValue.color = "0x7FB2FFFF"
     m.detailHint = m.top.findNode("detailHint")
     m.detailHint.font = appFont(20, "regular")
-    m.detailHint.color = "0x8894A8FF"
+    m.detailHint.color = "0x8C97A8FF"
     m.aboutGroup = m.top.findNode("aboutGroup")
     historyLabel = m.top.findNode("historyLabel")
-    historyLabel.font = appFont(16, "bold")
-    historyLabel.color = "0x63728AFF"
+    historyLabel.font = appFont(20, "medium")
+    historyLabel.color = "0x8C97A8FF"
     history = appHistory()
     for index = 0 to 2
         versionLabel = m.top.findNode("historyVersion" + index.ToStr())
         textLabel = m.top.findNode("historyText" + index.ToStr())
         versionLabel.font = appFont(22, "bold")
-        versionLabel.color = "0xF4F8FFFF"
+        versionLabel.color = "0xEEF2F8FF"
         textLabel.font = appFont(19, "regular")
-        textLabel.color = "0xB8C4D6FF"
+        textLabel.color = "0xB8C1CEFF"
         if index < history.count() then
             versionLabel.text = history[index][0]
             textLabel.text = history[index][1]
@@ -164,14 +164,14 @@ sub renderHub()
     if languagePref = "pt" then languageText = "Português (Brasil)"
     joinText = "Desligado"
     if joinQualitiesEnabled() then joinText = "Ligado"
-    metas = [protectedTotal.ToStr() + " protegidas", visibleText, liveFormatLabel(liveFormatPreference()), joinText, languageText, "", "Versão " + appVersionText()]
+    metas = [protectedTotal.ToStr() + " protegidas", visibleText, liveFormatLabel(liveFormatPreference()), joinText, dnsModeLabel(dnsModePreference()), languageText, "", "Versão " + appVersionText()]
     for index = 0 to m.rowKeys.count() - 1
         m.rowMetas[index].text = metas[index]
         ' Foco como na LG/MSX: contorno ciano; sem foco, contorno quase invisível.
         if index = m.selected then
-            m.rowBgs[index].borderColor = "0x00D7FFFF"
+            m.rowBgs[index].borderColor = "0x7FB2FFFF"
         else
-            m.rowBgs[index].borderColor = "0xBEDEFF1A"
+            m.rowBgs[index].borderColor = "0xEEF2F81A"
         end if
     end for
     renderDetail(m.rowKeys[m.selected], protectedTotal, hiddenTotal)
@@ -194,6 +194,10 @@ sub renderDetail(key as String, protectedTotal as Integer, hiddenTotal as Intege
         m.detailBody.text = "No Automático, a TV começa pelo formato que funcionou nesta lista. HLS (.m3u8) ou TS (.ts) fixam o formato dos canais."
         m.detailValue.text = "Atual: " + liveFormatLabel(liveFormatPreference())
         m.detailHint.text = "OK alterna entre Automático, HLS e TS"
+    else if key = "dns" then
+        m.detailBody.text = "Usado quando a sua internet não encontra o servidor da lista. Só pergunta o endereço do servidor; a conexão continua saindo desta TV."
+        m.detailValue.text = "Atual: " + dnsModeLabel(dnsModePreference())
+        m.detailHint.text = "OK liga ou desliga"
     else if key = "join" then
         m.detailBody.text = "FHD, HD e SD do mesmo canal numa linha só, com o botão Fonte no player. Desligue se algum canal for agrupado errado: cada canal da lista volta a ter a sua linha."
         if joinQualitiesEnabled() then
@@ -268,6 +272,14 @@ sub activateRow(key as String)
         openPage("parental")
     else if key = "visible" then
         openPage("visible")
+    else if key = "dns" then
+        ' DNS seguro: liga (Automático) ou desliga (registro ElvDns/mode, lido pelo ElvDns.brs).
+        nextValue = "off"
+        if dnsModePreference() = "off" then nextValue = "auto"
+        section = ElvDns_Section()
+        section.Write("mode", nextValue)
+        section.Flush()
+        renderHub()
     else if key = "join" then
         saveJoinQualities(not joinQualitiesEnabled())
         m.top.hiddenChanged = true
@@ -323,3 +335,14 @@ end function
 sub onSettingsLanguage()
     renderHub()
 end sub
+
+' DNS seguro (redesign autoral): modo guardado em ElvDns/mode, igual ao ElvDns.brs.
+function dnsModePreference() as String
+    if ElvDns_Section().Read("mode") = "off" then return "off"
+    return "auto"
+end function
+
+function dnsModeLabel(mode as String) as String
+    if mode = "off" then return "Desligado"
+    return "Automático"
+end function

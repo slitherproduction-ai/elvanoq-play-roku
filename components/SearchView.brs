@@ -15,22 +15,22 @@ sub init()
     m.filterLabels = [m.top.findNode("allLabel"), m.top.findNode("moviesLabel"), m.top.findNode("seriesLabel"), m.top.findNode("channelsLabel")]
     m.resultsGrid.observeField("itemSelected", "onItemSelected")
     m.top.findNode("title").font = appFont(40, "bold")
-    m.top.findNode("title").color = "0xF4F8FFFF"
+    m.top.findNode("title").color = "0xEEF2F8FF"
     m.queryLabel.font = appFont(26, "medium")
-    m.queryLabel.color = "0xF4F8FFFF"
+    m.queryLabel.color = "0xEEF2F8FF"
     m.top.findNode("queryHint").font = appFont(20, "regular")
-    m.top.findNode("queryHint").color = "0x8894A8FF"
+    m.top.findNode("queryHint").color = "0x8C97A8FF"
     m.top.findNode("allLabel").font = appFont(20, "regular")
     m.top.findNode("allLabel").color = "0xFFFFFFFF"
     m.top.findNode("moviesLabel").font = appFont(20, "regular")
     m.top.findNode("seriesLabel").font = appFont(20, "regular")
     m.top.findNode("channelsLabel").font = appFont(20, "regular")
     m.resultsTitle.font = appFont(26, "semibold")
-    m.resultsTitle.color = "0xF4F8FFFF"
+    m.resultsTitle.color = "0xEEF2F8FF"
     m.columns = 8
     m.windowSize = 16
     m.emptyState.font = appFont(24, "regular")
-    m.emptyState.color = "0x8894A8FF"
+    m.emptyState.color = "0x8C97A8FF"
     m.emptyState.text = "Use o teclado do Roku para pesquisar no catálogo da sua lista."
     updateFilterFocus()
 end sub
@@ -245,9 +245,9 @@ sub updateFilterFocus()
     m.filterFocus.width = 124
     for index = 0 to m.filterLabels.count() - 1
         if index = m.selectedFilter then
-            m.filterLabels[index].color = "0xF4F8FFFF"
+            m.filterLabels[index].color = "0xEEF2F8FF"
         else
-            m.filterLabels[index].color = "0x8894A8FF"
+            m.filterLabels[index].color = "0x8C97A8FF"
         end if
     end for
 end sub

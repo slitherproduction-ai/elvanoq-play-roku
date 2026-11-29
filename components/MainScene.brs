@@ -31,41 +31,41 @@ sub init()
     m.clockTimer = m.top.findNode("clockTimer")
     ' Padrao do login Android 2.17.23 (o mesmo da LG 1.1.1).
     m.eyebrow.font = appFont(18, "bold")
-    m.eyebrow.color = "0x00D7FFFF"
+    m.eyebrow.color = "0x7FB2FFFF"
     m.headline.font = appFont(72, "bold")
-    m.headline.color = "0xF4F8FFFF"
+    m.headline.color = "0xEEF2F8FF"
     m.description.font = appFont(24, "regular")
-    m.description.color = "0xC9D2E3FF"
+    m.description.color = "0xB8C1CEFF"
     for i = 1 to 3
         n = m.top.findNode("stepNumber" + i.ToStr())
-        ' Passos no padrao do redesign: numero ciano sobre #1A2438.
+        ' Passos no padrao do redesign: numero ciano sobre #1A1F29.
         n.font = appFont(20, "bold")
-        n.color = "0x00D7FFFF"
+        n.color = "0x7FB2FFFF"
         t = m.top.findNode("stepText" + i.ToStr())
         t.font = appFont(24, "regular")
-        t.color = "0xF4F8FFFF"
+        t.color = "0xEEF2F8FF"
     end for
     ' Codigo numa linha so, menor (redesign).
     m.deviceCode.font = appFont(36, "bold")
     m.deviceCode.color = "0xFFFFFFFF"
     m.portalCaption.font = appFont(19, "bold")
-    m.portalCaption.color = "0x8E9AAEFF"
+    m.portalCaption.color = "0x8C97A8FF"
     codeLabel = m.top.findNode("codeLabel")
     codeLabel.font = appFont(16, "bold")
-    codeLabel.color = "0x8E9AAEFF"
+    codeLabel.color = "0x8C97A8FF"
     qrCaption = m.top.findNode("qrCaption")
     qrCaption.font = appFont(20, "regular")
-    qrCaption.color = "0xB8C4D6FF"
+    qrCaption.color = "0xB8C1CEFF"
     m.portal.font = appFont(26, "bold")
-    m.portal.color = "0x00D7FFFF"
+    m.portal.color = "0x7FB2FFFF"
     m.serverCodeButtonText.font = appFont(24, "bold")
-    m.serverCodeButtonText.color = "0x070B14FF"
+    m.serverCodeButtonText.color = "0x080B11FF"
     m.checkButton = m.top.findNode("checkButton")
     m.helpButton = m.top.findNode("helpButton")
     for each id in ["checkButtonText", "helpButtonText"]
         label = m.top.findNode(id)
         label.font = appFont(20, "semibold")
-        label.color = "0xF4F8FFFF"
+        label.color = "0xEEF2F8FF"
     end for
     m.actionIndex = 0
     ' Idioma: pilula no topo e janela de escolha (Automatico, Portugues, English).
@@ -88,10 +88,10 @@ sub init()
     end for
     title = m.top.findNode("languageTitle")
     title.font = appFont(34, "bold")
-    title.color = "0xF4F8FFFF"
+    title.color = "0xEEF2F8FF"
     text = m.top.findNode("languageText")
     text.font = appFont(20, "regular")
-    text.color = "0x9AA6BDFF"
+    text.color = "0x8C97A8FF"
     hint = m.top.findNode("languageHint")
     hint.font = appFont(18, "regular")
     hint.color = "0x7F8BA3FF"
@@ -99,21 +99,21 @@ sub init()
     layoutLanguagePill()
     layoutActivationActions()
     m.status.font = appFont(20, "regular")
-    m.status.color = "0xB8C4D6FF"
+    m.status.color = "0xB8C1CEFF"
     m.homeStatus.font = appFont(40, "bold")
     m.clockTime.font = appFont(44, "semibold")
-    m.clockTime.color = "0xF4F8FFFF"
+    m.clockTime.color = "0xEEF2F8FF"
     m.clockDate.font = appFont(20, "regular")
-    m.clockDate.color = "0x8894A8FF"
+    m.clockDate.color = "0x8C97A8FF"
     m.appVersion.font = appFont(18, "regular")
-    m.appVersion.color = "0x8E9AAEFF"
+    m.appVersion.color = "0x8C97A8FF"
     appInfo = CreateObject("roAppInfo")
     versionName = appInfo.GetValue("version_name")
     if versionName = "" then versionName = appInfo.GetValue("major_version") + "." + appInfo.GetValue("minor_version") + ".0"
     m.appVersion.text = "ELVANOQ · Roku · Versão " + versionName
     m.expiredOverlay = m.top.findNode("expiredOverlay")
     ' Lista (e nao AA): chaves de AA literal viram minusculas e o findNode diferencia maiusculas.
-    styles = [["expiredTitle", 44, "bold", "0xF4F8FFFF"], ["expiredMessage", 24, "regular", "0xB8C4D6FF"], ["expiredCaption", 18, "bold", "0x8894A8FF"], ["expiredCode", 44, "bold", "0xFFFFFFFF"], ["expiredInfo", 20, "regular", "0x8894A8FF"], ["expiredButton", 24, "semibold", "0x070B14FF"], ["expiredFooter", 18, "regular", "0x8894A8FF"]]
+    styles = [["expiredTitle", 44, "bold", "0xEEF2F8FF"], ["expiredMessage", 24, "regular", "0xB8C1CEFF"], ["expiredCaption", 18, "bold", "0x8C97A8FF"], ["expiredCode", 44, "bold", "0xFFFFFFFF"], ["expiredInfo", 20, "regular", "0x8C97A8FF"], ["expiredButton", 24, "semibold", "0x080B11FF"], ["expiredFooter", 18, "regular", "0x8C97A8FF"]]
     for each style in styles
         label = m.top.findNode(style[0])
         label.font = appFont(style[1], style[2])
@@ -560,13 +560,13 @@ sub layoutActivationActions()
     inner.height = 76
     m.serverCodeButton.color = "0x00000000"
     if m.actionIndex = 0 then
-        inner.color = "0xF4F8FFFF"
-        m.serverCodeButtonText.color = "0x070B14FF"
-        icon.blendColor = "0x070B14FF"
+        inner.color = "0xEEF2F8FF"
+        m.serverCodeButtonText.color = "0x080B11FF"
+        icon.blendColor = "0x080B11FF"
     else
-        inner.color = "0x0E1524EB"
-        m.serverCodeButtonText.color = "0xF4F8FFFF"
-        icon.blendColor = "0xF4F8FFFF"
+        inner.color = "0x10151FEB"
+        m.serverCodeButtonText.color = "0xEEF2F8FF"
+        icon.blendColor = "0xEEF2F8FF"
     end if
     checkWidth = 170
     helpWidth = 117
@@ -588,13 +588,13 @@ sub layoutShortcut(prefix as String, x as Integer, textWidth as Integer, focused
     label.horizAlign = "left"
     icon = m.top.findNode(prefix + "Icon")
     if focused then
-        button.color = "0xF4F8FFFF"
-        label.color = "0x070B14FF"
-        icon.blendColor = "0x070B14FF"
+        button.color = "0xEEF2F8FF"
+        label.color = "0x080B11FF"
+        icon.blendColor = "0x080B11FF"
     else
-        button.color = "0x0E1524EB"
-        label.color = "0xF4F8FFFF"
-        icon.blendColor = "0x00D7FFFF"
+        button.color = "0x10151FEB"
+        label.color = "0xEEF2F8FF"
+        icon.blendColor = "0x7FB2FFFF"
     end if
 end sub
 
@@ -1107,7 +1107,7 @@ sub renderActivationQr()
                 block.translation = [start * moduleSize, r * moduleSize]
                 block.width = (c - start) * moduleSize
                 block.height = moduleSize
-                block.color = "0x070B14FF"
+                block.color = "0x080B11FF"
             else
                 c = c + 1
             end if
@@ -1119,7 +1119,7 @@ end sub
 sub setStatusTone(tone as String)
     if m.statusDot = invalid then return
     if tone = "error" then
-        m.statusDot.blendColor = "0xFF5C72FF"
+        m.statusDot.blendColor = "0xFF5A5FFF"
         m.status.color = "0xFFB3BEFF"
         m.statusPulse.control = "stop"
         m.statusDot.opacity = 1.0
@@ -1128,11 +1128,11 @@ sub setStatusTone(tone as String)
     if tone = "waiting" then
         m.statusDot.blendColor = "0xFFB547FF"
     else if tone = "active" then
-        m.statusDot.blendColor = "0x2EE59DFF"
+        m.statusDot.blendColor = "0x5EE0A8FF"
     else
-        m.statusDot.blendColor = "0x00D7FFFF"
+        m.statusDot.blendColor = "0x7FB2FFFF"
     end if
-    m.status.color = "0xF4F8FFFF"
+    m.status.color = "0xEEF2F8FF"
     m.statusPulse.control = "start"
 end sub
 
@@ -1292,15 +1292,15 @@ sub layoutLanguagePill()
     m.languagePill.translation = [1824 - clockWidth - 36 - width, 79]
     focused = m.actionIndex = 3
     if focused then
-        m.languagePillBg.color = "0xF4F8FFFF"
-        m.languageLabel.color = "0x070B14FF"
-        m.top.findNode("languageGlobe").blendColor = "0x070B14FF"
-        m.top.findNode("languageChevron").blendColor = "0x070B14FF"
+        m.languagePillBg.color = "0xEEF2F8FF"
+        m.languageLabel.color = "0x080B11FF"
+        m.top.findNode("languageGlobe").blendColor = "0x080B11FF"
+        m.top.findNode("languageChevron").blendColor = "0x080B11FF"
     else
-        m.languagePillBg.color = "0x0E1524EB"
-        m.languageLabel.color = "0xF4F8FFFF"
-        m.top.findNode("languageGlobe").blendColor = "0x00D7FFFF"
-        m.top.findNode("languageChevron").blendColor = "0xF4F8FFFF"
+        m.languagePillBg.color = "0x10151FEB"
+        m.languageLabel.color = "0xEEF2F8FF"
+        m.top.findNode("languageGlobe").blendColor = "0x7FB2FFFF"
+        m.top.findNode("languageChevron").blendColor = "0xEEF2F8FF"
     end if
 end sub
 
@@ -1341,15 +1341,15 @@ sub renderLanguagePicker()
         subLabel = m.top.findNode("languageOptionSub" + i.ToStr())
         check = m.top.findNode("languageOptionCheck" + i.ToStr())
         if focused then
-            option.color = "0xF4F8FFFF"
-            label.color = "0x070B14FF"
+            option.color = "0xEEF2F8FF"
+            label.color = "0x080B11FF"
             subLabel.color = "0x4A5568FF"
-            check.blendColor = "0x070B14FF"
+            check.blendColor = "0x080B11FF"
         else
             option.color = "0x00000000"
-            label.color = "0xF4F8FFFF"
-            subLabel.color = "0x9AA6BDFF"
-            check.blendColor = "0x00D7FFFF"
+            label.color = "0xEEF2F8FF"
+            subLabel.color = "0x8C97A8FF"
+            check.blendColor = "0x7FB2FFFF"
         end if
     end for
 end sub

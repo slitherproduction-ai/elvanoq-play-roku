@@ -7,11 +7,11 @@ sub init()
     m.items = m.top.findNode("items")
     m.rows = 12
     m.title.font = appFont(40, "bold")
-    m.title.color = "0xF4F8FFFF"
+    m.title.color = "0xEEF2F8FF"
     m.items.font = appFont(24, "regular")
-    m.items.color = "0x8894A8FF"
+    m.items.color = "0x8C97A8FF"
     m.top.findNode("hint").font = appFont(20, "regular")
-    m.top.findNode("hint").color = "0x8894A8FF"
+    m.top.findNode("hint").color = "0x8C97A8FF"
     m.tabLabels = []
     for index = 0 to 3
         label = m.top.findNode("tab" + safeTrim(str(index)))
@@ -26,9 +26,9 @@ sub init()
         titleLabel = m.top.findNode("rowTitle" + suffix)
         metaLabel = m.top.findNode("rowMeta" + suffix)
         titleLabel.font = appFont(24, "medium")
-        titleLabel.color = "0xF4F8FFFF"
+        titleLabel.color = "0xEEF2F8FF"
         metaLabel.font = appFont(20, "regular")
-        metaLabel.color = "0x8894A8FF"
+        metaLabel.color = "0x8C97A8FF"
         m.rowTitles.push(titleLabel)
         m.rowMetas.push(metaLabel)
     end for
@@ -78,9 +78,9 @@ sub refresh()
     m.tabFocus.translation = [64 + (m.selectedTab * 216), 146]
     for index = 0 to 3
         if index = m.selectedTab then
-            m.tabLabels[index].color = "0xF4F8FFFF"
+            m.tabLabels[index].color = "0xEEF2F8FF"
         else
-            m.tabLabels[index].color = "0x8894A8FF"
+            m.tabLabels[index].color = "0x8C97A8FF"
         end if
     end for
     collection = collections[m.selectedTab]
@@ -128,9 +128,9 @@ sub updateItemFocus()
     m.itemFocus.visible = true
     for row = 0 to m.rows - 1
         if row = visibleIndex then
-            m.rowMetas[row].color = "0xD6DEEBFF"
+            m.rowMetas[row].color = "0xD3D9E2FF"
         else
-            m.rowMetas[row].color = "0x8894A8FF"
+            m.rowMetas[row].color = "0x8C97A8FF"
         end if
     end for
     m.itemFocus.translation = [76, 256 + (visibleIndex * 62)]

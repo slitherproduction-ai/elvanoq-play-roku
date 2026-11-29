@@ -12,7 +12,7 @@ sub init()
         m.rows.push(label)
     end for
     m.rowFocus = m.top.findNode("rowFocus")
-    styles = [["eyebrow", 18, "bold", "0x00D7FFFF"], ["channelTitle", 40, "bold", "0xF4F8FFFF"], ["windowLabel", 20, "regular", "0x8894A8FF"], ["emptyState", 24, "regular", "0xB8C4D6FF"], ["footer", 18, "regular", "0x8894A8FF"]]
+    styles = [["eyebrow", 18, "bold", "0x7FB2FFFF"], ["channelTitle", 40, "bold", "0xEEF2F8FF"], ["windowLabel", 20, "regular", "0x8C97A8FF"], ["emptyState", 24, "regular", "0xB8C1CEFF"], ["footer", 18, "regular", "0x8C97A8FF"]]
     for each style in styles
         label = m.top.findNode(style[0])
         label.font = appFont(style[1], style[2])
@@ -64,7 +64,7 @@ sub render()
             if index = m.selected then
                 label.color = "0xFFFFFFFF"
             else
-                label.color = "0xC9D3E3FF"
+                label.color = "0xB8C1CEFF"
             end if
         else
             label.text = ""
