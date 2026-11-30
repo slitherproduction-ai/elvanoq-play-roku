@@ -3,9 +3,9 @@
 sub init()
     i18nAttach(m.top)
     ' Menu do canvas: Listas, Reproducao, Controle parental, Categorias visiveis, Idioma e Sobre.
-    m.railKeys = ["lists", "playback", "parental", "visible", "language", "about"]
-    m.railText = ["Listas", "Reprodução", "Controle parental", "Categorias visíveis", "Idioma", "Sobre o aplicativo"]
-    m.railIcons = ["pkg:/images/icon_list.png", "pkg:/images/canvas/icon_play.png", "pkg:/images/icon_lock.png", "pkg:/images/icon_grid.png", "pkg:/images/icon_language.png", "pkg:/images/icon_info.png"]
+    m.railKeys = ["lists", "playback", "smartConnection", "parental", "visible", "language", "about"]
+    m.railText = ["Listas", "Reprodução", "Smart Connection", "Controle parental", "Categorias visíveis", "Idioma", "Sobre o aplicativo"]
+    m.railIcons = ["pkg:/images/icon_list.png", "pkg:/images/canvas/icon_play.png", "pkg:/images/icon_refresh.png", "pkg:/images/icon_lock.png", "pkg:/images/icon_grid.png", "pkg:/images/icon_language.png", "pkg:/images/icon_info.png"]
     ' Idioma trocado: refaz valores e detalhes desta tela.
     m.global.observeField("language", "onSettingsLanguage")
     m.selected = 0
@@ -297,22 +297,25 @@ sub renderContent()
         created = addLine(0, 237, 1149)
         created.color = "0xEEF2F812"
         addOptionRow(238, "Juntar qualidades", "", "", joinValue, inContent and m.contentIndex = 1)
-        addLabel("Conexão", 0, 345, 600, 28, 20, "regular", "0x8C97A8FF")
-        addOptionRow(381, "DNS seguro", "Se a internet não encontrar o servidor, a TV descobre o endereço pelo Google, pela Cloudflare ou pelo Portal.", dnsModeLabel(dnsModePreference()), -1, inContent and m.contentIndex = 2)
+    else if key = "smartConnection" then
+        addLabel("Smart Connection", 0, 0, 1000, 44, 35, "bold", "0xEEF2F8FF")
+        addLabel("DNS e estabilidade da conexão direta", 0, 50, 1100, 28, 20, "regular", "0x8C97A8FF")
+        addLabel("Conexão", 0, 104, 600, 28, 20, "regular", "0x8C97A8FF")
+        addOptionRow(140, "DNS seguro", "Se a internet não encontrar o servidor, a TV descobre o endereço pelo Google, pela Cloudflare ou pelo Portal.", dnsModeLabel(dnsModePreference()), -1, inContent and m.contentIndex = 0)
         ' Botoes de modo (a Roku tem Automatico e Desligado).
         x = 0
         for each mode in ["auto", "google", "cloudflare", "off"]
             label = dnsModeLabel(mode)
             width = 40 + textWidth(label, 20, "semibold")
-            chip = addBox(x, 494, width, 49, "0x00000000", 12)
+            chip = addBox(x, 253, width, 49, "0x00000000", 12)
             if dnsModePreference() = mode then
                 chip.color = "0xEEF2F81F"
                 chip.borderColor = "0xEEF2F880"
-                created = addLabel(label, x, 494, width, 49, 20, "semibold", "0xEEF2F8FF")
+                created = addLabel(label, x, 253, width, 49, 20, "semibold", "0xEEF2F8FF")
                 created.horizAlign = "center"
             else
                 chip.borderColor = "0xEEF2F829"
-                created = addLabel(label, x, 494, width, 49, 20, "regular", "0xB8C1CEFF")
+                created = addLabel(label, x, 253, width, 49, 20, "regular", "0xB8C1CEFF")
                 created.horizAlign = "center"
             end if
             x = x + width + 12
@@ -378,7 +381,7 @@ function playlistMetadataForSettings() as Object
 end function
 
 function contentCount() as Integer
-    if m.railKeys[m.selected] = "playback" then return 3
+    if m.railKeys[m.selected] = "playback" then return 2
     return 1
 end function
 
@@ -462,8 +465,10 @@ sub activateContent()
     if key = "lists" then
         activateRow("account")
     else if key = "playback" then
-        actions = ["format", "join", "dns"]
+        actions = ["format", "join"]
         activateRow(actions[m.contentIndex])
+    else if key = "smartConnection" then
+        activateRow("dns")
     else if key = "about" then
         openPage("about")
     else
