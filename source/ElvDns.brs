@@ -161,3 +161,14 @@ sub ElvDns_Forget(url as String)
     section.Delete("h:" + parts.host)
     section.Flush()
 end sub
+
+' Clear only DNS entries: account, license and playlists use other sections.
+sub ElvDns_SetMode(mode as String)
+    if mode <> "auto" and mode <> "google" and mode <> "cloudflare" and mode <> "off" then return
+    section = ElvDns_Section()
+    for each key in section.GetKeyList()
+        if left(key, 2) = "h:" then section.Delete(key)
+    end for
+    section.Write("mode", mode)
+    section.Flush()
+end sub

@@ -53,7 +53,7 @@ sub runTask()
                 year = safeTrim(info.releasedate)
                 if year = "" then year = safeTrim(info.release_date)
                 if len(year) >= 4 then result.year = left(year, 4)
-                result.durationSecs = Int(val(safeTrim(info.duration_secs)))
+                result.durationSecs = vodDurationSeconds(info)
             end if
         else
             transfer.AsyncCancel()
@@ -75,4 +75,24 @@ function firstImage(value)
     candidate = safeTrim(value)
     if left(lcase(candidate), 4) = "http" then return candidate
     return ""
+end function
+
+' Xtream providers return seconds or an HH:MM:SS duration string.
+function vodDurationSeconds(info as Object) as Integer
+    seconds = Int(val(safeTrim(info.duration_secs)))
+    if seconds > 0 then return seconds
+    duration = safeTrim(info.duration)
+    parts = duration.Split(":")
+    if parts.count() = 2 or parts.count() = 3 then
+        total = 0
+        for each part in parts
+            if not CreateObject("roRegex", "^[0-9]+$", "").IsMatch(part) then return 0
+            total = total * 60 + part.ToInt()
+        end for
+        return total
+    end if
+    minutes = val(safeTrim(info.duration_minutes))
+    if minutes <= 0 then minutes = val(safeTrim(info.runtime))
+    if minutes > 0 then return Int(minutes * 60)
+    return 0
 end function

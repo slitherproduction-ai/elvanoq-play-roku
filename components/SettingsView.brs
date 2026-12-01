@@ -3,9 +3,9 @@
 sub init()
     i18nAttach(m.top)
     ' Menu do canvas: Listas, Reproducao, Controle parental, Categorias visiveis, Idioma e Sobre.
-    m.railKeys = ["lists", "playback", "parental", "visible", "language", "about"]
-    m.railText = ["Listas", "Reprodução", "Controle parental", "Categorias visíveis", "Idioma", "Sobre o aplicativo"]
-    m.railIcons = ["pkg:/images/icon_list.png", "pkg:/images/canvas/icon_play.png", "pkg:/images/icon_lock.png", "pkg:/images/icon_grid.png", "pkg:/images/icon_language.png", "pkg:/images/icon_info.png"]
+    m.railKeys = ["lists", "playback", "connection", "parental", "visible", "language", "about"]
+    m.railText = ["Listas", "Reprodução", "Smart Connection", "Controle parental", "Categorias visíveis", "Idioma", "Sobre o aplicativo"]
+    m.railIcons = ["pkg:/images/icon_list.png", "pkg:/images/canvas/icon_play.png", "pkg:/images/icon_broadcast.png", "pkg:/images/icon_lock.png", "pkg:/images/icon_grid.png", "pkg:/images/icon_language.png", "pkg:/images/icon_info.png"]
     ' Idioma trocado: refaz valores e detalhes desta tela.
     m.global.observeField("language", "onSettingsLanguage")
     m.selected = 0
@@ -64,7 +64,7 @@ sub styleAboutPage()
     end for
     history = appHistory()
     m.top.findNode("aboutVersion").text = "Versão " + appVersionText()
-    m.top.findNode("aboutDate").text = "Lançada em novembro de 2026"
+    m.top.findNode("aboutDate").text = "Lançada em dezembro de 2026"
     if history.count() > 0 then
         m.top.findNode("newsTitle").text = history[0][1]
         m.top.findNode("newsText").text = ""
@@ -100,6 +100,7 @@ end sub
 ' Historico exibido em Sobre (o mesmo do CHANGELOG.md).
 function appHistory() as Object
     return [
+        ["1.1.21", "Smart Connection e detalhes dos filmes.", "Área de conexão com seleção direta e restauração do DNS; mais formatos de duração e foco preservado ao voltar aos catálogos."],
         ["1.1.20", "Visual novo, o mesmo em todas as TVs.", "Início, TV ao Vivo, Player, Detalhes e Ajustes redesenhados: textos mais calmos e foco discreto."],
         ["1.1.19", "Player ao vivo: OK em Fonte abre a lista de qualidades, e o foco continua no botão depois da troca."],
         ["1.1.18", "DNS seguro: se a sua internet não encontrar o servidor da lista, a Roku descobre o endereço pelo Google, pela Cloudflare ou pelo Portal e conecta mesmo assim."],
@@ -297,26 +298,18 @@ sub renderContent()
         created = addLine(0, 237, 1149)
         created.color = "0xEEF2F812"
         addOptionRow(238, "Juntar qualidades", "", "", joinValue, inContent and m.contentIndex = 1)
-        addLabel("Conexão", 0, 345, 600, 28, 20, "regular", "0x8C97A8FF")
-        addOptionRow(381, "DNS seguro", "Se a internet não encontrar o servidor, a TV descobre o endereço pelo Google, pela Cloudflare ou pelo Portal.", dnsModeLabel(dnsModePreference()), -1, inContent and m.contentIndex = 2)
-        ' Botoes de modo (a Roku tem Automatico e Desligado).
-        x = 0
-        for each mode in ["auto", "google", "cloudflare", "off"]
-            label = dnsModeLabel(mode)
-            width = 40 + textWidth(label, 20, "semibold")
-            chip = addBox(x, 494, width, 49, "0x00000000", 12)
-            if dnsModePreference() = mode then
-                chip.color = "0xEEF2F81F"
-                chip.borderColor = "0xEEF2F880"
-                created = addLabel(label, x, 494, width, 49, 20, "semibold", "0xEEF2F8FF")
-                created.horizAlign = "center"
-            else
-                chip.borderColor = "0xEEF2F829"
-                created = addLabel(label, x, 494, width, 49, 20, "regular", "0xB8C1CEFF")
-                created.horizAlign = "center"
-            end if
-            x = x + width + 12
+    else if key = "connection" then
+        addLabel("Smart Connection", 0, 0, 1100, 44, 35, "bold", "0xEEF2F8FF")
+        addLabel("Ajuda a encontrar o servidor sem alterar o DNS da TV.", 0, 50, 1100, 28, 20, "regular", "0x8C97A8FF")
+        modes = ["auto", "google", "cloudflare", "off"]
+        hints = ["Prioriza a conexão normal; usa alternativas se o DNS falhar.", "Usa Google como alternativa quando o DNS falhar.", "Usa Cloudflare como alternativa quando o DNS falhar.", "Usa apenas a resolução normal da TV."]
+        for index = 0 to 3
+            value = ""
+            if dnsModePreference() = modes[index] then value = "Selecionado"
+            addOptionRow(115 + index * 105, dnsModeLabel(modes[index]), hints[index], value, -1, inContent and m.contentIndex = index)
         end for
+        addOptionRow(550, "Restaurar configurações padrão", "Limpa o cache DNS e retorna ao modo automático.", "", -1, inContent and m.contentIndex = 4)
+        addLabel("A conexão com a lista continua saindo desta Roku.", 0, 675, 1100, 30, 20, "regular", "0x8C97A8FF")
     else if key = "parental" then
         renderSimpleContent("Controle parental", "Crie um PIN e escolha as categorias e títulos protegidos. Categorias adultas são protegidas automaticamente.", safeTrim(str(protectedCategoryTotal(m.top.categories))) + " categorias protegidas", "Abrir", inContent)
     else if key = "visible" then
@@ -378,7 +371,8 @@ function playlistMetadataForSettings() as Object
 end function
 
 function contentCount() as Integer
-    if m.railKeys[m.selected] = "playback" then return 3
+    if m.railKeys[m.selected] = "playback" then return 2
+    if m.railKeys[m.selected] = "connection" then return 5
     return 1
 end function
 
@@ -462,8 +456,12 @@ sub activateContent()
     if key = "lists" then
         activateRow("account")
     else if key = "playback" then
-        actions = ["format", "join", "dns"]
+        actions = ["format", "join"]
         activateRow(actions[m.contentIndex])
+    else if key = "connection" then
+        modes = ["auto", "google", "cloudflare", "off", "auto"]
+        if m.contentIndex = 4 or dnsModePreference() <> modes[m.contentIndex] then ElvDns_SetMode(modes[m.contentIndex])
+        renderHub()
     else if key = "about" then
         openPage("about")
     else
@@ -484,18 +482,6 @@ sub activateRow(key as String)
         openPage("parental")
     else if key = "visible" then
         openPage("visible")
-    else if key = "dns" then
-        ' DNS seguro: OK passa por Automatico, Google, Cloudflare e Desligado (registro ElvDns/mode).
-        modes = ["auto", "google", "cloudflare", "off"]
-        current = dnsModePreference()
-        nextValue = "auto"
-        for index = 0 to modes.count() - 1
-            if modes[index] = current then nextValue = modes[(index + 1) mod modes.count()]
-        end for
-        section = ElvDns_Section()
-        section.Write("mode", nextValue)
-        section.Flush()
-        renderHub()
     else if key = "join" then
         saveJoinQualities(not joinQualitiesEnabled())
         m.top.hiddenChanged = true
