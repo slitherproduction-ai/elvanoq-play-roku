@@ -1,5 +1,14 @@
 # Changelog — ELVANOQ Play Roku
 
+## 1.1.21 (build 21)
+
+- Smart Connection em Ajustes, com ícone de rede, seleção direta de Automático/Google/Cloudflare/Desligado e restauração do padrão.
+- Trocar o modo limpa os IPs DNS antigos; preserva login, licença e listas.
+- Duração dos filmes aceita duration_secs, HH:MM:SS, MM:SS, duration_minutes e runtime.
+- Ao fechar detalhes, restaura o indicador de foco do catálogo sem reconstruir a grade.
+- Mantidos o painel de qualidades existente e o fallback DNS limitado a HTTP após falha de resolução.
+
+
 ## 1.1.20 (build 20)
 
 - **DNS seguro com os 4 modos** (igual às TVs web e ao Android): Automático (Google → Cloudflare → Portal), Google, Cloudflare ou Desligado; em Ajustes › Reprodução, OK passa pelos modos e os botões mostram o escolhido.

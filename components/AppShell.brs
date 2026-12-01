@@ -979,7 +979,7 @@ sub onDetailClosed()
     if m.detailView.closeRequested <> true then return
     m.detailView.visible = false
     m.detailView.closeRequested = false
-    m.top.setFocus(true)
+    showContentFocus()
 end sub
 
 sub onPlayRequested()
