@@ -4,6 +4,7 @@
 
 - **Igual ao Android 2.17.88/2.17.89:** TV ao Vivo, Filmes e Séries com o mesmo fundo do catálogo (azul no canto superior esquerdo, `images/canvas/catalog_bg.jpg`, o mesmo degradê das TVs web); as máscaras dos cantos dos pôsteres acompanham a cor do fundo.
 - **Identidade EP** (as mesmas imagens do Samsung MSX / LG MSX): ícones do canal, splash novo (imagem de 02/12/2026), logos e o símbolo do Bem-vindo de volta.
+- **Canal abre mais rápido**: o player guarda uma cópia local da fila de canais em vez de ler o campo `liveQueue` a cada uso (cada leitura copiava a lista inteira — milhares de canais em "Todas" — várias vezes por abertura e a cada atualização de posição). A troca de canal por ▲/▼ também não copia mais a lista para fora e de volta.
 - Duração dos filmes também lida de `movie_data` e com os mesmos formatos do Android: "01:45:00", "01:45" (horas:minutos), "105", "105 min" e "1h 45min".
 
 

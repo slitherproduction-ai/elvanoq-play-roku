@@ -1,6 +1,7 @@
 sub init()
     i18nAttach(m.top)
     m.localState = loadLocalState()
+    m.liveQueue = []
     m.epg = {}
     m.sectionEyebrow = m.top.findNode("sectionEyebrow")
     m.sectionTitle = m.top.findNode("sectionTitle")
@@ -312,6 +313,7 @@ end function
 sub playCatalogItem(item as Object, resumePosition as Integer)
     if item = invalid or item.stream_url = invalid or item.stream_url = "" then return
     clearEpisodeQueue()
+    m.liveQueue = []
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.contentTitle = item.title
@@ -874,10 +876,14 @@ sub onLivePlayRequested()
     playLiveItem(item, request.channels, request.index)
 end sub
 
-sub playLiveItem(item as Object, channels as Object, index as Integer)
+sub playLiveItem(item as Object, channels as Dynamic, index as Integer)
     if item = invalid or item.stream_url = invalid or item.stream_url = "" then return
     clearEpisodeQueue()
-    m.playerView.liveQueue = channels
+    ' Troca de canal no player (invalid): a fila ja esta la, nao copia de novo.
+    if channels <> invalid then
+        m.liveQueue = channels
+        m.playerView.liveQueue = channels
+    end if
     m.playerView.liveIndex = index
     m.playerView.liveGuide = liveGuideFor(item)
     m.playerView.contentTitle = item.title
@@ -895,7 +901,7 @@ end sub
 sub onPlayerChannelRequested()
     request = m.playerView.channelRequested
     if request = invalid or request.item = invalid then return
-    playLiveItem(request.item, m.playerView.liveQueue, request.index)
+    playLiveItem(request.item, invalid, request.index)
 end sub
 
 sub onPlayerFavoriteRequested()
@@ -995,6 +1001,7 @@ sub onTrailerRequested()
     if trailer.id = invalid or trailer.category = invalid then return
     if isParentallyBlockedItem(trailer.category, trailer.id) then return
     clearEpisodeQueue()
+    m.liveQueue = []
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.contentTitle = trailer.title
@@ -1020,6 +1027,7 @@ sub onEpisodeRequested()
         m.episodeQueue = [episode]
     end if
     m.episodeQueueIndex = 0
+    m.liveQueue = []
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.contentTitle = episode.title
@@ -1047,6 +1055,7 @@ sub onNextEpisodeRequested()
     if episode.parentId = invalid or episode.category = invalid then return
     if isParentallyBlockedItem(episode.category, episode.parentId) then return
     m.episodeQueueIndex = nextIndex
+    m.liveQueue = []
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.contentTitle = episode.title
@@ -1083,7 +1092,7 @@ sub onPlayerClosed()
     ' Android 2.17.29: ao sair do ao vivo, a lista volta com o canal que estava
     ' tocando selecionado (inclusive depois de canal +/-) e a previa continua nele.
     liveItem = invalid
-    queue = m.playerView.liveQueue
+    queue = m.liveQueue
     if queue <> invalid and queue.count() > 0 and m.playerView.liveIndex < queue.count() then liveItem = queue[m.playerView.liveIndex]
     clearEpisodeQueue()
     m.playerView.visible = false
@@ -1486,6 +1495,7 @@ sub onCatchupProgrammeSelected()
     if urls.count() = 0 then return
     m.catchupView.visible = false
     clearEpisodeQueue()
+    m.liveQueue = []
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.liveGuide = invalid
