@@ -1,5 +1,11 @@
 # Changelog — ELVANOQ Play Roku
 
+## 1.1.22 (build 22)
+
+- **Igual ao Android 2.17.88/2.17.89:** TV ao Vivo, Filmes e Séries com o mesmo fundo do catálogo (azul no canto superior esquerdo, `images/canvas/catalog_bg.jpg`, o mesmo degradê das TVs web); as máscaras dos cantos dos pôsteres acompanham a cor do fundo.
+- Duração dos filmes também lida de `movie_data` e com os mesmos formatos do Android: "01:45:00", "01:45" (horas:minutos), "105", "105 min" e "1h 45min".
+
+
 ## 1.1.21 (build 21)
 
 - Smart Connection em Ajustes, com ícone de rede, seleção direta de Automático/Google/Cloudflare/Desligado e restauração do padrão.
