@@ -18,7 +18,8 @@
   <script type="text/brightscript" uri="pkg:/source/FocusFrame.brs" />
   <script type="text/brightscript" uri="pkg:/source/TextUtils.brs" />
   <children>
-    <Rectangle width="1920" height="1080" color="0x080B11FF" />
+    <!-- Fundo do catalogo igual a TV ao Vivo, Filmes e Series (Android 2.17.88). -->
+    <Poster width="1920" height="1080" uri="pkg:/images/canvas/catalog_bg.jpg" />
     <Label id="title" translation="[64,64]" width="700" height="52" />
     <Label id="countLabel" translation="[64,118]" width="900" height="28" />
     <Label id="description" translation="[1044,118]" width="800" height="28" horizAlign="right" />
@@ -62,18 +63,18 @@
     <RoundRect id="gridFocus" width="212" height="312" color="0xEEF2F8D9" visible="false"  radius="16" stroke="2" />
     <PosterGrid id="grid" translation="[504,300]" basePosterSize="[200,300]" itemSpacing="[28,36]" numColumns="6" numRows="2" drawFocusFeedback="false" posterDisplayMode="scaleToZoom" vertFocusAnimationStyle="floatingFocus" />
     <!-- Cantos arredondados dos posteres (mascara na cor do fundo) -->
-    <RoundRect translation="[504,300]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[732,300]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[960,300]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[1188,300]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[1416,300]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[1644,300]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[504,636]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[732,636]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[960,636]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[1188,636]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[1416,636]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
-    <RoundRect translation="[1644,636]" width="200" height="300" color="0x080B11FF" radius="12" mask="true" />
+    <RoundRect translation="[504,300]" width="200" height="300" color="0x0B1427FF" radius="12" mask="true" />
+    <RoundRect translation="[732,300]" width="200" height="300" color="0x0B1222FF" radius="12" mask="true" />
+    <RoundRect translation="[960,300]" width="200" height="300" color="0x0A101EFF" radius="12" mask="true" />
+    <RoundRect translation="[1188,300]" width="200" height="300" color="0x090E1AFF" radius="12" mask="true" />
+    <RoundRect translation="[1416,300]" width="200" height="300" color="0x080C17FF" radius="12" mask="true" />
+    <RoundRect translation="[1644,300]" width="200" height="300" color="0x080C16FF" radius="12" mask="true" />
+    <RoundRect translation="[504,636]" width="200" height="300" color="0x0A101EFF" radius="12" mask="true" />
+    <RoundRect translation="[732,636]" width="200" height="300" color="0x080E1AFF" radius="12" mask="true" />
+    <RoundRect translation="[960,636]" width="200" height="300" color="0x080C16FF" radius="12" mask="true" />
+    <RoundRect translation="[1188,636]" width="200" height="300" color="0x080C16FF" radius="12" mask="true" />
+    <RoundRect translation="[1416,636]" width="200" height="300" color="0x070B14FF" radius="12" mask="true" />
+    <RoundRect translation="[1644,636]" width="200" height="300" color="0x070B14FF" radius="12" mask="true" />
     <Label id="selectedTitle" translation="[504,206]" width="1340" height="48" />
     <Label id="selectedMeta" translation="[504,256]" width="1000" height="30" />
     <Label id="filterLabel" translation="[1344,180]" width="500" height="30" horizAlign="right" />

@@ -33,7 +33,8 @@
   <script type="text/brightscript" uri="pkg:/source/ServerClock.brs" />
   <script type="text/brightscript" uri="pkg:/source/ChannelGroups.brs" />
   <children>
-    <Rectangle width="1920" height="1080" color="0x080B11FF" />
+    <!-- Fundo do catalogo igual a Filmes e Series (Android 2.17.88). -->
+    <Poster width="1920" height="1080" uri="pkg:/images/canvas/catalog_bg.jpg" />
     <!-- Canvas AoVivoTV (1324x745 x1,45): tres colunas com divisorias, relogio no canto. -->
     <Label id="title" translation="[64,64]" text="TV ao Vivo" width="1" height="1" visible="false" />
     <Label id="subtitle" translation="[64,118]" text="" width="1" height="1" visible="false" />

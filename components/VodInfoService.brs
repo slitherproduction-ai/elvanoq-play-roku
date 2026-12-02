@@ -54,6 +54,8 @@ sub runTask()
                 if year = "" then year = safeTrim(info.release_date)
                 if len(year) >= 4 then result.year = left(year, 4)
                 result.durationSecs = vodDurationSeconds(info)
+                ' Alguns paineis mandam a duracao so em movie_data (Android 2.17.88).
+                if result.durationSecs = 0 and json.movie_data <> invalid and type(json.movie_data) = "roAssociativeArray" then result.durationSecs = vodDurationSeconds(json.movie_data)
             end if
         else
             transfer.AsyncCancel()
@@ -77,20 +79,26 @@ function firstImage(value)
     return ""
 end function
 
-' Xtream providers return seconds or an HH:MM:SS duration string.
+' Duracao do painel, igual ao Android 2.17.88 (features/details/duration.ts):
+' duration_secs; ou "01:45:00", "01:45" (horas:minutos), "105", "105 min",
+' "1h 45min"; ou duration_minutes / runtime.
 function vodDurationSeconds(info as Object) as Integer
     seconds = Int(val(safeTrim(info.duration_secs)))
     if seconds > 0 then return seconds
-    duration = safeTrim(info.duration)
-    parts = duration.Split(":")
-    if parts.count() = 2 or parts.count() = 3 then
-        total = 0
-        for each part in parts
-            if not CreateObject("roRegex", "^[0-9]+$", "").IsMatch(part) then return 0
-            total = total * 60 + part.ToInt()
-        end for
-        return total
+    duration = lcase(safeTrim(info.duration))
+    clock = CreateObject("roRegex", "^([0-9]+):([0-5][0-9])(:([0-5][0-9]))?$", "")
+    found = clock.Match(duration)
+    if found.count() > 2 then return (found[1].ToInt() * 60 + found[2].ToInt()) * 60
+    hours = CreateObject("roRegex", "^([0-9]+)\s*h(\s*([0-9]+)\s*(min)?)?$", "")
+    found = hours.Match(duration)
+    if found.count() > 1 then
+        mins = 0
+        if found.count() > 3 and found[3] <> "" then mins = found[3].ToInt()
+        return (found[1].ToInt() * 60 + mins) * 60
     end if
+    plain = CreateObject("roRegex", "^([0-9]+)\s*(min|minutos|minuto)?$", "")
+    found = plain.Match(duration)
+    if found.count() > 1 and found[1].ToInt() > 0 then return found[1].ToInt() * 60
     minutes = val(safeTrim(info.duration_minutes))
     if minutes <= 0 then minutes = val(safeTrim(info.runtime))
     if minutes > 0 then return Int(minutes * 60)
