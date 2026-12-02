@@ -3,6 +3,7 @@
 ## 1.1.22 (build 22)
 
 - **Igual ao Android 2.17.88/2.17.89:** TV ao Vivo, Filmes e Séries com o mesmo fundo do catálogo (azul no canto superior esquerdo, `images/canvas/catalog_bg.jpg`, o mesmo degradê das TVs web); as máscaras dos cantos dos pôsteres acompanham a cor do fundo.
+- **Identidade EP** (as mesmas imagens do Samsung MSX / LG MSX): ícones do canal, splash novo (imagem de 02/12/2026), logos e o símbolo do Bem-vindo de volta.
 - Duração dos filmes também lida de `movie_data` e com os mesmos formatos do Android: "01:45:00", "01:45" (horas:minutos), "105", "105 min" e "1h 45min".
 
 
