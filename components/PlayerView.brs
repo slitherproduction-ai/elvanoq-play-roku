@@ -162,6 +162,10 @@ sub init()
     m.seekTarget = -1
     m.seekPresses = 0
     m.seekDirection = 0
+    ' Copia local da fila de canais: ler m.top.liveQueue copia a lista inteira
+    ' a cada acesso (campo de interface), e isLivePlayback()/hasSources() sao
+    ' chamados varias vezes por abertura e a cada atualizacao de posicao.
+    m.top.observeField("liveQueue", "onLiveQueueChanged")
     m.top.observeField("streamUrl", "onStreamChanged")
     m.top.observeField("contentTitle", "onTitleChanged")
     m.selectedControl = 1
@@ -664,22 +668,28 @@ function handleKey(event as Object) as Boolean
     return onKeyEvent(event.key, event.press)
 end function
 
+sub onLiveQueueChanged()
+    queue = m.top.liveQueue
+    if queue = invalid then queue = []
+    m.liveQueue = queue
+end sub
+
 function isLivePlayback() as Boolean
-    if m.top.liveQueue = invalid then return false
-    return m.top.liveQueue.count() > 0
+    if m.liveQueue = invalid then return false
+    return m.liveQueue.count() > 0
 end function
 
 sub switchLiveChannel(delta as Integer)
     if not isLivePlayback() then return
     nextIndex = m.top.liveIndex + delta
     if nextIndex < 0 then nextIndex = 0
-    if nextIndex > m.top.liveQueue.count() - 1 then nextIndex = m.top.liveQueue.count() - 1
+    if nextIndex > m.liveQueue.count() - 1 then nextIndex = m.liveQueue.count() - 1
     if nextIndex = m.top.liveIndex then
         m.hint.text = "Não há outro canal nesta direção."
         showOsd()
         return
     end if
-    nextChannel = m.top.liveQueue[nextIndex]
+    nextChannel = m.liveQueue[nextIndex]
     if nextChannel = invalid then return
     m.top.channelRequested = { item: nextChannel, index: nextIndex }
 end sub
@@ -889,7 +899,7 @@ sub renderNowPlaying()
         m.measure.text = m.liveWord.text
         x = 100 + Int(m.measure.boundingRect().width) + 14
         parts = []
-        if m.top.liveQueue <> invalid and m.top.liveQueue.count() > 0 and m.top.liveIndex >= 0 then parts.push((m.top.liveIndex + 1).ToStr())
+        if m.liveQueue <> invalid and m.liveQueue.count() > 0 and m.top.liveIndex >= 0 then parts.push((m.top.liveIndex + 1).ToStr())
         if category <> "" then parts.push(category)
         m.nowPlayingLabel.text = joinParts(parts)
         m.nowPlayingLabel.translation = [x, 721]
@@ -1387,7 +1397,7 @@ function tryLowerQualityChannel() as Boolean
     if not isLivePlayback() then return false
     ' Linha agrupada (ChannelGroups): as outras qualidades estao nas fontes.
     if hasSources() then return tryLowerQualitySource()
-    queue = m.top.liveQueue
+    queue = m.liveQueue
     if queue = invalid or queue.count() < 2 then return false
     if m.qualityTried = invalid then m.qualityTried = {}
     current = queue[m.top.liveIndex]
@@ -1417,7 +1427,7 @@ end function
 
 ' ---------- Fontes do mesmo canal (ChannelGroups, Android 2.17.75) ----------
 function currentSources() as Dynamic
-    queue = m.top.liveQueue
+    queue = m.liveQueue
     if queue = invalid or m.top.liveIndex < 0 or m.top.liveIndex >= queue.count() then return invalid
     row = queue[m.top.liveIndex]
     if row = invalid or row.sources = invalid or row.sources.count() < 2 then return invalid
