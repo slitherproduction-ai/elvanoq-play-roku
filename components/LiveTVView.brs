@@ -655,6 +655,10 @@ sub openSelected()
     request = { item: selected, channels: m.visibleChannels, index: m.selectedIndex }
     hadPreview = (m.preview.content <> invalid)
     stopPreview()
+    ' Com 2 ou mais conexoes livres na lista, previa e tela cheia cabem juntas:
+    ' abre na hora, sem a espera de 1,2 s (listas de 1 tela continuam esperando).
+    freeConnections = CreateObject("roRegistrySection", "ELVANOQPlay").Read("free_connections")
+    if freeConnections <> "" and freeConnections.ToInt() >= 2 then hadPreview = false
     ' Com a previa tocando, o servidor ainda conta aquela conexao por um instante;
     ' em listas com 1 conexao o tela cheia ficava em "Carregando" (Samsung/LG 1.1.6).
     ' Espera a TV soltar a previa antes de abrir o canal.
