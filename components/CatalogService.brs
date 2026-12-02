@@ -34,6 +34,8 @@ sub runTask()
     ' Listas Xtream sao carregadas pela API, categoria por categoria: baixar o M3U
     ' inteiro estoura a memoria da Roku (EXIT_CHANNEL_MEM_LIMIT_FG).
     credentials = xtreamCredentials(m.top.playlist)
+    ' Conexoes livres desconhecidas ate a conta Xtream responder (M3U: 0).
+    saveFreeConnections(0)
     if credentials <> invalid then
         loadXtreamCatalog(credentials, result)
         result.epgUrl = getPlaylistEpgUrl(m.top.playlist)
@@ -112,6 +114,15 @@ sub runTask()
 end sub
 
 ' ---------- Xtream Codes (player_api.php) ----------
+
+' Conexoes livres na lista (max_connections - active_cons) ao carregar o catalogo.
+' Com 2 ou mais, a TV ao Vivo abre a tela cheia sem esperar a previa soltar a conexao.
+sub saveFreeConnections(free as Integer)
+    if free < 0 then free = 0
+    section = CreateObject("roRegistrySection", "ELVANOQPlay")
+    section.Write("free_connections", free.ToStr())
+    section.Flush()
+end sub
 
 function xtreamCredentials(playlist)
     if playlist = invalid or type(playlist) <> "roAssociativeArray" then return invalid
@@ -334,6 +345,9 @@ sub loadXtreamCatalog(credentials, result)
         result.message = problem
         return
     end if
+    maxConnections = Int(val(safeTrim(account.user_info.max_connections)))
+    activeConnections = Int(val(safeTrim(account.user_info.active_cons)))
+    if maxConnections > 0 then saveFreeConnections(maxConnections - activeConnections)
     timestampNow = invalid
     if account.server_info <> invalid then timestampNow = account.server_info.timestamp_now
     liveExtension = "ts"
