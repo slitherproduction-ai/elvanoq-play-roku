@@ -46,6 +46,7 @@ sub init()
     m.seriesView.observeField("categoryRequested", "onBrowseCategoryRequested")
     m.liveTVView.observeField("categoryRequested", "onLiveCategoryRequested")
     m.liveTVView.observeField("searchRequested", "onLiveSearchRequested")
+    m.liveTVView.observeField("prebufferRequest", "onLivePrebufferRequest")
     m.searchView.observeField("searchRequested", "onSearchRequested")
     m.moviesView.observeField("searchRequested", "onBrowseSearchRequested")
     m.seriesView.observeField("searchRequested", "onBrowseSearchRequested")
@@ -876,6 +877,12 @@ sub onLivePlayRequested()
     playLiveItem(item, request.channels, request.index)
 end sub
 
+' TV ao Vivo pediu para o player bufferizar o canal em foco (ou cancelar).
+sub onLivePrebufferRequest()
+    if m.playerView.visible then return
+    m.playerView.prebufferUrl = m.liveTVView.prebufferRequest
+end sub
+
 sub playLiveItem(item as Object, channels as Dynamic, index as Integer)
     if item = invalid or item.stream_url = invalid or item.stream_url = "" then return
     clearEpisodeQueue()
@@ -1134,7 +1141,10 @@ sub showSection()
     m.searchView.visible = isSearch
     m.libraryView.visible = m.selectedIndex = 5
     m.settingsView.visible = isSettings
-    if not isLive then m.liveTVView.callFunc("stopPreview")
+    if not isLive then
+        m.liveTVView.callFunc("stopPreview")
+        m.liveTVView.callFunc("cancelPrebuffer")
+    end if
     m.sectionEyebrow.visible = false
     m.sectionTitle.visible = false
     m.sectionDescription.visible = false

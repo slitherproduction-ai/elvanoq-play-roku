@@ -166,6 +166,10 @@ sub init()
     ' a cada acesso (campo de interface), e isLivePlayback()/hasSources() sao
     ' chamados varias vezes por abertura e a cada atualizacao de posicao.
     m.top.observeField("liveQueue", "onLiveQueueChanged")
+    m.prebuffering = false
+    m.prebufferFailed = false
+    m.prebufferSource = ""
+    m.top.observeField("prebufferUrl", "onPrebufferUrl")
     m.top.observeField("streamUrl", "onStreamChanged")
     m.top.observeField("contentTitle", "onTitleChanged")
     m.selectedControl = 1
@@ -179,6 +183,8 @@ end sub
 
 sub onStreamChanged()
     if m.top.streamUrl = "" then return
+    reusePrebuffer = m.prebuffering and not m.prebufferFailed and m.prebufferSource = m.top.streamUrl
+    m.prebuffering = false
     closeSourcePanel()
     cancelNextEpisode(false)
     m.skipIntroAvailable = m.top.skipIntroEnd > 0
@@ -250,6 +256,22 @@ sub onStreamChanged()
         ' Ao vivo: escolha manual (HLS/TS) ou o formato que ja abriu nesta lista.
         url = preferredLiveUrl(url)
     end if
+    if reusePrebuffer and isLivePlayback() and m.catchupIndex < 0 and m.prebufferContent <> invalid then
+        ' Canal ja bufferizado enquanto o foco estava nele: so da play.
+        content = m.prebufferContent
+        content.title = m.top.contentTitle
+        m.prebufferContent = invalid
+        m.resumeNotice = false
+        m.currentContent = content
+        showOpeningCover()
+        m.video.control = "play"
+        m.stallTimer.control = "start"
+        armOpenTimeout()
+        m.hint.text = "Voltar · Lista de canais"
+        renderLiveGuide()
+        return
+    end if
+    m.prebufferContent = invalid
     content = CreateObject("roSGNode", "ContentNode")
     ' DNS seguro: servidor que precisou do IP abre pelo IP (com o Host original).
     ElvDns_ApplyToContent(content, url)
@@ -356,6 +378,11 @@ end function
 
 sub onVideoState()
     state = m.video.state
+    ' Prebuffer: o player nao esta na tela; erro so descarta o buffer.
+    if m.prebuffering then
+        if state = "error" then m.prebufferFailed = true
+        return
+    end if
     if state = "playing" or state = "error" or state = "finished" or state = "stopped" then hideOpeningCover()
     if m.video.state = "error" then print "ELVANOQ video error code="; m.video.errorCode; " retry="; m.liveRetries
     telOnVideoState(state)
@@ -667,6 +694,33 @@ end sub
 function handleKey(event as Object) as Boolean
     return onKeyEvent(event.key, event.press)
 end function
+
+' Prebuffer (player ainda escondido): conecta e bufferiza o canal em foco
+' na TV ao Vivo. No OK do mesmo canal, onStreamChanged so da play.
+sub onPrebufferUrl()
+    if m.top.visible then return
+    url = m.top.prebufferUrl
+    if url = "" then
+        if m.prebuffering then
+            m.prebuffering = false
+            m.video.control = "stop"
+            m.video.content = invalid
+        end if
+        return
+    end if
+    liveUrl = preferredLiveUrl(url)
+    content = CreateObject("roSGNode", "ContentNode")
+    ElvDns_ApplyToContent(content, liveUrl)
+    streamFormat = streamFormatForUrl(liveUrl)
+    if streamFormat <> "" then content.streamFormat = streamFormat
+    content.live = true
+    m.prebufferSource = url
+    m.prebufferContent = content
+    m.prebufferFailed = false
+    m.prebuffering = true
+    m.video.content = content
+    m.video.control = "prebuffer"
+end sub
 
 sub onLiveQueueChanged()
     queue = m.top.liveQueue
