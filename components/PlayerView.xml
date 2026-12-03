@@ -13,6 +13,8 @@
     <field id="nextEpisode" type="assocarray" />
     <field id="nextEpisodeRequested" type="assocarray" alwaysNotify="true" />
     <field id="liveQueue" type="array" />
+    <!-- URL do canal em foco na TV ao Vivo para bufferizar antes do OK. -->
+    <field id="prebufferUrl" type="string" alwaysNotify="true" />
     <field id="liveIndex" type="integer" value="0" />
     <field id="liveGuide" type="assocarray" />
     <field id="catchupUrls" type="array" />

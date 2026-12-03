@@ -6,6 +6,8 @@
     <field id="epgUpdate" type="assocarray" alwaysNotify="true" />
     <field id="categoryRequested" type="assocarray" alwaysNotify="true" />
     <field id="searchRequested" type="assocarray" alwaysNotify="true" />
+    <!-- Canal em foco para o player ja bufferizar (vazio = cancelar). -->
+    <field id="prebufferRequest" type="string" alwaysNotify="true" />
     <function name="moveChannel" />
     <function name="moveFocus" />
     <function name="activateRight" />
@@ -20,6 +22,7 @@
     <function name="selectedChannel" />
     <function name="setSearchText" />
     <function name="returnToChannel" />
+    <function name="cancelPrebuffer" />
   </interface>
   <script type="text/brightscript" uri="pkg:/components/LiveTVView.brs" />
   <script type="text/brightscript" uri="pkg:/source/I18n.brs" />
@@ -218,5 +221,7 @@
     <Label id="archiveHint" translation="[1230,852]" width="626" height="56" horizAlign="center" vertAlign="center" text="Replay ou Voltar rápido   •   Rever programas" visible="false" />
     <Label id="emptyState" translation="[496,420]" width="660" height="60" wrap="true" horizAlign="center" visible="false" />
     <Timer id="previewReleaseTimer" duration="1.2" repeat="false" />
+    <Timer id="prebufferTimer" duration="0.8" repeat="false" />
+    <Timer id="previewStartTimer" duration="1.2" repeat="false" />
   </children>
 </component>

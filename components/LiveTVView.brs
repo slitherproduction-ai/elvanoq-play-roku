@@ -3,6 +3,13 @@ sub init()
     m.preview = m.top.findNode("preview")
     m.previewReleaseTimer = m.top.findNode("previewReleaseTimer")
     m.previewReleaseTimer.observeField("fire", "onPreviewReleased")
+    ' Prebuffer: foco parado num canal por 0,8 s -> o player ja conecta e
+    ' bufferiza; no OK so da play (como a previa emprestada do Android).
+    m.prebufferTimer = m.top.findNode("prebufferTimer")
+    m.prebufferTimer.observeField("fire", "onPrebufferTimer")
+    m.previewStartTimer = m.top.findNode("previewStartTimer")
+    m.previewStartTimer.observeField("fire", "onPreviewStartTimer")
+    m.prebufferId = ""
     m.pendingOpen = invalid
     m.channelFocus = m.top.findNode("channelFocus")
     m.categoryFocus = m.top.findNode("categoryFocus")
@@ -463,6 +470,33 @@ sub moveChannel(delta as Integer)
     else
         updateSelection()
     end if
+    schedulePrebuffer()
+end sub
+
+sub schedulePrebuffer()
+    m.prebufferTimer.control = "stop"
+    if m.focusColumn <> "channels" or m.searchFocus then return
+    m.prebufferTimer.control = "start"
+end sub
+
+sub onPrebufferTimer()
+    if m.top.visible <> true or m.focusColumn <> "channels" or m.searchFocus then return
+    ' Com a previa tocando, ela ja ocupa a conexao: nao bufferiza outro canal.
+    if m.preview.content <> invalid or m.visibleChannels.count() = 0 then return
+    selected = m.visibleChannels[m.selectedIndex]
+    if selected.sources <> invalid and selected.sources.count() > 0 then selected = selected.sources[0]
+    if selected.stream_url = invalid or selected.stream_url = "" then return
+    if isParentallyBlockedItem(selected.category, selected.id) then return
+    if m.prebufferId = selected.id then return
+    m.prebufferId = selected.id
+    m.top.prebufferRequest = selected.stream_url
+end sub
+
+sub cancelPrebuffer()
+    m.prebufferTimer.control = "stop"
+    if m.prebufferId = "" then return
+    m.prebufferId = ""
+    m.top.prebufferRequest = ""
 end sub
 
 sub moveCategory(delta as Integer)
@@ -485,6 +519,7 @@ sub moveFocus(column as String)
     if column <> "categories" and column <> "channels" then return
     m.focusColumn = column
     updateFocus()
+    if column = "channels" then schedulePrebuffer()
 end sub
 
 sub activateRight()
@@ -635,6 +670,31 @@ sub playSelected()
         m.previewHint.text = "Conteúdo protegido. Valide o PIN em Ajustes para continuar."
         return
     end if
+    ' A previa usa outro Video: solta o prebuffer do player antes. Em lista sem
+    ' 2 conexoes livres, espera o servidor liberar (mesmos 1,2 s do OK).
+    hadPrebuffer = m.prebufferId <> ""
+    cancelPrebuffer()
+    if hadPrebuffer and freeConnections() < 2 then
+        m.previewHint.text = "Carregando prévia…"
+        m.previewStartTimer.control = "stop"
+        m.previewStartTimer.control = "start"
+        return
+    end if
+    startPreview(selected)
+end sub
+
+sub onPreviewStartTimer()
+    if m.top.visible <> true or m.visibleChannels.count() = 0 then return
+    startPreview(m.visibleChannels[m.selectedIndex])
+end sub
+
+function freeConnections() as Integer
+    value = CreateObject("roRegistrySection", "ELVANOQPlay").Read("free_connections")
+    if value = "" then return 0
+    return value.ToInt()
+end function
+
+sub startPreview(selected as Object)
     content = CreateObject("roSGNode", "ContentNode")
     previewUrl = preferredLiveUrl(selected.stream_url)
     content.url = previewUrl
@@ -659,8 +719,10 @@ sub openSelected()
     stopPreview()
     ' Com 2 ou mais conexoes livres na lista, previa e tela cheia cabem juntas:
     ' abre na hora, sem a espera de 1,2 s (listas de 1 tela continuam esperando).
-    freeConnections = CreateObject("roRegistrySection", "ELVANOQPlay").Read("free_connections")
-    if freeConnections <> "" and freeConnections.ToInt() >= 2 then hadPreview = false
+    if freeConnections() >= 2 then hadPreview = false
+    ' O player ja esta com este canal no buffer: o prebuffer segue para o OK.
+    m.prebufferTimer.control = "stop"
+    m.prebufferId = ""
     ' Com a previa tocando, o servidor ainda conta aquela conexao por um instante;
     ' em listas com 1 conexao o tela cheia ficava em "Carregando" (Samsung/LG 1.1.6).
     ' Espera a TV soltar a previa antes de abrir o canal.
