@@ -6,6 +6,7 @@
 - **Identidade EP** (as mesmas imagens do Samsung MSX / LG MSX): ícones do canal, splash novo (imagem de 02/12/2026), logos e o símbolo do Bem-vindo de volta.
 - **Canal abre mais rápido**: o player guarda uma cópia local da fila de canais em vez de ler o campo `liveQueue` a cada uso (cada leitura copiava a lista inteira — milhares de canais em "Todas" — várias vezes por abertura e a cada atualização de posição). A troca de canal por ▲/▼ também não copia mais a lista para fora e de volta.
 - **Da prévia para a tela cheia sem espera** quando a lista tem 2 ou mais conexões livres (`max_connections − active_cons` da conta Xtream, guardado ao carregar o catálogo). Listas de 1 tela, ou com a outra tela em uso, continuam com a espera de 1,2 s.
+- **Favoritos com troca de qualidade**: favoritar um canal agrupado (FHD/HD/SD…) salva todas as qualidades, não só a primeira; nos Favoritos o canal continua agrupado e o player mostra a troca. Favoritos antigos, salvos só com o FHD, recebem as outras qualidades do mesmo canal quando "Juntar qualidades" está ligado (listas carregadas por categoria só a partir do próximo favorito).
 - Duração dos filmes também lida de `movie_data` e com os mesmos formatos do Android: "01:45:00", "01:45" (horas:minutos), "105", "105 min" e "1h 45min".
 
 

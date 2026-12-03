@@ -293,10 +293,12 @@ sub applyCategory()
     end if
     m.categoryChannels = []
     selectedCategory = m.categories[m.selectedCategoryIndex]
+    favoriteGroups = {}
+    if selectedCategory = "Favoritos" then favoriteGroups = favoriteGroupKeys()
     for each channel in m.allChannels
         if selectedCategory = "Todas" or channel.category = selectedCategory then
             m.categoryChannels.push(channel)
-        else if selectedCategory = "Favoritos" and isFavorite(channel.id) then
+        else if selectedCategory = "Favoritos" and (isFavorite(channel.id) or favoriteGroups.DoesExist(channelGroupId(channel))) then
             m.categoryChannels.push(channel)
         end if
     end for
@@ -702,7 +704,18 @@ sub toggleFavorite()
             renderGuide()
             return
         end if
-        selected = selected.sources[0]
+        ' Salva todas as qualidades: nos Favoritos o canal continua agrupado
+        ' e o player mostra a troca de qualidade.
+        for each source in selected.sources
+            if m.lazy then m.favoriteChannels.push(source)
+            favorite = {}
+            favorite.Append(source)
+            favorite.kind = "live"
+            m.localState.favorites = upsertLocalItem(m.localState.favorites, favorite)
+        end for
+        saveLocalState(m.localState)
+        renderGuide()
+        return
     end if
     if isFavorite(selected.id) then
         m.localState.favorites = removeLocalItem(m.localState.favorites, selected.id)
@@ -735,6 +748,31 @@ sub toggleFavorite()
     end if
     renderGuide()
 end sub
+
+' Favoritos salvos antes da 1.1.22 guardavam so a primeira qualidade (FHD).
+' Com "Juntar qualidades" ligado, as outras fontes do mesmo canal (mesma
+' categoria e mesmo nome sem a qualidade) entram junto nos Favoritos.
+function favoriteGroupKeys() as Object
+    keys = {}
+    if not joinQualitiesEnabled() then return keys
+    for each channel in m.allChannels
+        if isFavorite(channel.id) then
+            groupId = channelGroupId(channel)
+            if groupId <> "" then keys[groupId] = true
+        end if
+    end for
+    return keys
+end function
+
+function channelGroupId(channel as Object) as String
+    key = channel.gk
+    if key = invalid then
+        key = channelGroupKey(channel.title)
+        channel.gk = key
+    end if
+    if key = "" then return ""
+    return safeTrim(channel.category) + "|" + key
+end function
 
 function isRowFavorite(row as Object) as Boolean
     if row.sources = invalid then return isFavorite(row.id)
