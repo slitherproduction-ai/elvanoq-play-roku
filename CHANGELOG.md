@@ -1,5 +1,9 @@
 # Changelog — ELVANOQ Play Roku
 
+## 1.1.23 (build 23)
+
+- **Lista vencida:** quando o servidor não devolve o JSON do Xtream (corpo vazio, "null", texto como "Account expired" ou avisos do PHP antes do JSON), o canal não mostra mais "A resposta não é uma lista". Lê o JSON mesmo com lixo em volta, reconhece o texto de conta vencida/bloqueada e testa o servidor com um usuário falso (`xtreamServerAnswers`): se ele responder como Xtream, mostra **"A lista venceu ou foi bloqueada"**. Endereço errado continua "A resposta não é uma lista".
+
 ## 1.1.22 (build 22)
 
 - **Igual ao Android 2.17.88/2.17.89:** TV ao Vivo, Filmes e Séries com o mesmo fundo do catálogo (azul no canto superior esquerdo, `images/canvas/catalog_bg.jpg`, o mesmo degradê das TVs web); as máscaras dos cantos dos pôsteres acompanham a cor do fundo.
