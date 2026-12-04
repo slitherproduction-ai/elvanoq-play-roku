@@ -30,6 +30,9 @@ function listProblem(raw as Dynamic) as Object
         if expired.count() > 1 and expired[1] <> "" then text = "A conta desta lista venceu em " + expired[1] + "."
         return { kind: "expired", title: "A lista venceu", message: text, advice: "Fale com a sua revenda para renovar. Depois, é só tentar de novo.", checks: [internetOk, serverOk, listProblemCheck("Conta", "Vencida", "fail")], primary: "retry" }
     end if
+    if Instr(1, lower, "não está ativa no servidor") > 0 then
+        return { kind: "inactive", title: "A lista venceu ou foi bloqueada", message: "O servidor da lista respondeu, mas não liberou esta conta. Isso acontece quando a lista vence ou é bloqueada pela revenda.", advice: "Fale com a sua revenda para renovar. Depois, é só tentar de novo.", checks: [internetOk, serverOk, listProblemCheck("Conta", "Não liberada", "fail")], primary: "retry" }
+    end if
     if Instr(1, lower, "bloqueada no servidor") > 0 then
         return { kind: "blockedAccount", title: "A lista está bloqueada", message: "O servidor respondeu, mas a conta desta lista está bloqueada ou desativada.", advice: "Fale com a sua revenda.", checks: [internetOk, serverOk, listProblemCheck("Conta", "Bloqueada", "fail")], primary: "retry" }
     end if

@@ -219,9 +219,11 @@ function xtreamApiOnce(credentials, action, categoryId)
     end if
     m.lastXtreamCode = event.GetResponseCode()
     noteServerDateHeader(event)
+    m.lastXtreamBody = ""
     if event.GetResponseCode() < 200 or event.GetResponseCode() >= 300 then return invalid
     body = event.GetString()
     if body = invalid or body = "" then return invalid
+    if action = "" then m.lastXtreamBody = Left(body, 1000)
     return ParseJson(body)
 end function
 
@@ -311,6 +313,50 @@ function xtreamAccountProblem(info as Object) as String
     return ""
 end function
 
+function xtreamTrim(text) as String
+    if text = invalid then return ""
+    return CreateObject("roRegex", "^\s+|\s+$", "").ReplaceAll(text, "")
+end function
+
+function xtreamEmptyish(text) as Boolean
+    return CreateObject("roRegex", "^(null|false|0|\[\]|\{\})?$", "i").IsMatch(text)
+end function
+
+' JSON da conta no meio do texto (avisos do PHP antes dele).
+function xtreamJsonInside(text)
+    a = Instr(1, text, "{")
+    if a <= 1 then return invalid
+    b = 0
+    i = Len(text)
+    while i > a and b = 0
+        if Mid(text, i, 1) = "}" then b = i
+        i = i - 1
+    end while
+    if b = 0 then return invalid
+    value = ParseJson(Mid(text, a, b - a + 1))
+    if type(value) <> "roAssociativeArray" or value.user_info = invalid then return invalid
+    return value
+end function
+
+function xtreamTextProblem(text) as String
+    if text = "" or Len(text) > 1000 or Left(text, 1) = "<" then return ""
+    if CreateObject("roRegex", "expir|vencid|venceu", "i").IsMatch(text) then return "A lista venceu. Fale com a sua revenda para renovar."
+    if CreateObject("roRegex", "banned|blocked|disabled|bloquead|desativad", "i").IsMatch(text) then return "A lista está bloqueada no servidor. Fale com a sua revenda."
+    return ""
+end function
+
+' Teste com usuario falso: se o servidor responde como Xtream, o endereco
+' esta certo e e a conta que nao foi liberada (vencida ou bloqueada).
+function xtreamServerAnswers(credentials, ownText) as Boolean
+    fake = { host: credentials.host, userEscaped: "elvanoq-verifica", passEscaped: "elvanoq-verifica" }
+    probe = xtreamApiOnce(fake, "", "")
+    probeCode = m.lastXtreamCode
+    probeText = xtreamTrim(m.lastXtreamBody)
+    if type(probe) = "roAssociativeArray" and (probe.user_info <> invalid or probe.auth <> invalid) then return true
+    if xtreamJsonInside(probeText) <> invalid then return true
+    return probeCode >= 200 and probeCode < 300 and xtreamEmptyish(ownText) and xtreamEmptyish(probeText)
+end function
+
 sub loadXtreamCatalog(credentials, result)
     m.clockSamples = []
     account = xtreamApi(credentials, "", "")
@@ -324,9 +370,27 @@ sub loadXtreamCatalog(credentials, result)
         result.message = "O servidor da lista está fora do ar ou sobrecarregado (HTTP " + safeTrim(str(code)) + "). Tente novamente em alguns minutos."
         return
     end if
-    if account = invalid and code >= 200 and code < 300 then
-        result.message = "O servidor respondeu algo que não é uma lista. Confira o endereço do servidor."
-        return
+    ' Lista vencida em paineis que nao devolvem o JSON do Xtream (corpo vazio,
+    ' "null", texto "Account expired" ou avisos do PHP antes do JSON).
+    if code >= 200 and code < 300 and (account = invalid or type(account) <> "roAssociativeArray" or account.user_info = invalid) then
+        ownText = xtreamTrim(m.lastXtreamBody)
+        wasObject = type(account) = "roAssociativeArray" and not xtreamEmptyish(ownText)
+        account = xtreamJsonInside(ownText)
+        if account = invalid then
+            known = xtreamTextProblem(ownText)
+            if known <> "" then
+                result.message = known
+                return
+            end if
+            if wasObject then
+                result.message = "Não foi possível conectar ao servidor da lista."
+            else if xtreamServerAnswers(credentials, ownText) then
+                result.message = "A lista não está ativa no servidor: ela venceu ou foi bloqueada. Fale com a sua revenda para renovar."
+            else
+                result.message = "O servidor respondeu algo que não é uma lista. Confira o endereço do servidor."
+            end if
+            return
+        end if
     end if
     ' Sem resposta HTTP: diz se e bloqueio de DNS, endereco errado, servidor fora do ar ou sem internet.
     if account = invalid and code <= 0 then
