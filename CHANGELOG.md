@@ -2,6 +2,11 @@
 
 ## 1.1.23 (build 23)
 
+### Correção — tela preta ao abrir pela prévia (teste físico 05/12)
+
+- Na TV, OK com a prévia tocando deixava a tela toda preta (o canal não aparecia) e o Voltar também ficava preto: a Roku não redesenha o `Video` quando ele muda de tamanho **tocando**. Agora o vídeo da prévia **para antes** de voltar ao tamanho da tela e abre o canal em tela cheia em seguida (no mesmo `Video`, um decodificador só). Lista sem 2 conexões livres: espera 1,2 s o servidor soltar a conexão da prévia ("Abrindo canal…"). O Voltar não encolhe mais o vídeo tocando: fecha o player e a TV ao Vivo abre a prévia de novo no canal.
+- O primeiro Voltar continua fechando os controles quando eles estão na tela (como no Android); com a tela limpa, um Voltar sai do canal.
+
 ### Revisão de desempenho (mesma versão)
 
 - **Canal abre mais rápido**: a fila de canais (milhares em "Todas") era copiada 3 a 4 vezes a cada OK antes de o canal começar a abrir. Agora a TV ao Vivo manda só a versão da lista (`queueKey`) e a fila (`channelQueue`) só vai de novo ao player quando a lista visível muda.
