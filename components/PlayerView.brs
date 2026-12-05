@@ -106,6 +106,15 @@ sub init()
     m.zapKeys = m.top.findNode("zapKeys")
     m.zapHint.font = appFont(22, "regular")
     m.zapHint.color = "0xB8C1CEFF"
+    m.favKeyHint = m.top.findNode("favKeyHint")
+    m.favKeyHeart = m.top.findNode("favKeyHeart")
+    m.favKeyLabel = m.top.findNode("favKeyLabel")
+    m.favKeyLabel.font = appFont(22, "semibold")
+    m.favKeyLabel.color = "0xEEF2F8FF"
+    favKeyText = m.top.findNode("favKeyText")
+    favKeyText.font = appFont(36, "bold")
+    favKeyText.color = "0xBFD7FFFF"
+    m.top.observeField("liveFavorite", "renderFavoriteKey")
     m.sourcePanelBg = m.top.findNode("sourcePanelBg")
     m.sourcePanelTitle = m.top.findNode("sourcePanelTitle")
     m.sourcePanelTitle.font = appFont(20, "medium")
@@ -733,8 +742,9 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         return true
     end if
     if key = "options" and isLivePlayback() then
+        wasFavorite = m.top.liveFavorite = true
         m.top.favoriteRequested = { id: m.top.contentId, title: m.top.contentTitle, category: m.top.contentCategory }
-        m.hint.text = "Favorito atualizado."
+        if wasFavorite then m.hint.text = "Removido dos favoritos" else m.hint.text = "Adicionado aos favoritos"
         showOsd()
         return true
     end if
@@ -952,6 +962,23 @@ sub switchLiveChannel(delta as Integer)
     m.zapTimer.control = "start"
 end sub
 
+' "[*] ♡ Favoritar" ao lado de "Trocar de canal" (coracao cheio quando ja e favorito).
+sub renderFavoriteKey()
+    if m.favKeyHint = invalid then return
+    m.measure.font = m.zapHint.font
+    m.measure.text = m.zapHint.text
+    m.favKeyHint.translation = [139 + Int(m.measure.boundingRect().width) + 40, 958]
+    if m.top.liveFavorite = true then
+        m.favKeyHeart.uri = "pkg:/images/canvas/icon_heart_white.png"
+        m.favKeyHeart.blendColor = "0xFF5A5FFF"
+        m.favKeyLabel.text = "Tirar dos favoritos"
+    else
+        m.favKeyHeart.uri = "pkg:/images/canvas/icon_heart_outline.png"
+        m.favKeyHeart.blendColor = "0xEEF2F8FF"
+        m.favKeyLabel.text = "Favoritar"
+    end if
+end sub
+
 sub onZapTimer()
     index = m.zapIndex
     m.zapIndex = -1
@@ -1086,6 +1113,8 @@ sub applyLiveLayout()
     m.zapHint.visible = live and shown
     m.zapKeys.visible = live and shown
     m.zapArrows.visible = live and shown
+    m.favKeyHint.visible = live and shown
+    if live and shown then renderFavoriteKey()
     for index = 0 to 5
         label = m.controlLabels[index]
         pill = m.pillBackgrounds[index]
@@ -1236,6 +1265,7 @@ sub hideOsd()
     for each pill in m.pillBackgrounds
         pill.visible = false
     end for
+    if m.favKeyHint <> invalid then m.favKeyHint.visible = false
     if m.zapHint <> invalid then
         m.zapHint.visible = false
         m.zapKeys.visible = false

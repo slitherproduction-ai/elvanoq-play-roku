@@ -27,6 +27,8 @@
     <field id="favoriteRequested" type="assocarray" alwaysNotify="true" />
     <field id="closeRequested" type="boolean" alwaysNotify="true" />
     <field id="deviceCode" type="string" value="" />
+    <!-- Canal ao vivo atual esta nos favoritos (o AppShell atualiza depois do *). -->
+    <field id="liveFavorite" type="boolean" value="false" />
     <function name="handleKey" />
     <function name="stopPlayback" />
     <function name="shrinkToPreview" />
@@ -128,6 +130,13 @@
     <RoundRect id="zapKeys" translation="[81,958]" width="44" height="64" color="0x00000000" borderColor="0xEEF2F838" radius="12" visible="false" />
     <Label id="zapArrows" translation="[81,958]" width="44" height="64" text="▲&#10;▼" horizAlign="center" vertAlign="center" wrap="true" visible="false" />
     <Label id="zapHint" translation="[139,958]" width="400" height="64" vertAlign="center" text="Trocar de canal" visible="false" />
+    <!-- * favoritar no ao vivo, em destaque como a tecla da lista -->
+    <Group id="favKeyHint" translation="[360,958]" visible="false">
+      <RoundRect id="favKeyChip" translation="[0,10]" width="44" height="44" color="0x7FB2FF29" borderColor="0x7FB2FFB3" radius="22" />
+      <Label id="favKeyText" translation="[0,15]" width="44" height="44" text="*" horizAlign="center" vertAlign="center" />
+      <Poster id="favKeyHeart" translation="[56,22]" width="20" height="20" uri="pkg:/images/canvas/icon_heart_outline.png" />
+      <Label id="favKeyLabel" translation="[86,0]" width="320" height="64" vertAlign="center" text="Favoritar" />
+    </Group>
     <Label id="controls" translation="[1256,972]" width="600" height="30" horizAlign="right" />
 
     <!-- Lista de qualidade/fonte: OK em Fonte abre as opcoes acima do botao. -->

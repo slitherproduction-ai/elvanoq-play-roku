@@ -144,6 +144,27 @@ sub init()
     m.epgNext.color = "0x8C97A8FF"
     m.previewTitle.font = appFont(28, "bold")
     m.previewHint.font = appFont(20, "regular")
+    ' Teclas OK e * em destaque embaixo da previa.
+    m.keyHints = m.top.findNode("keyHints")
+    m.okChipText = m.top.findNode("okChipText")
+    m.okChipText.font = appFont(17, "bold")
+    m.okChipText.color = "0xEEF2F8FF"
+    m.okHintText = m.top.findNode("okHintText")
+    m.okHintText.font = appFont(21, "regular")
+    m.okHintText.color = "0xB8C1CEFF"
+    m.favChip = m.top.findNode("favChip")
+    m.favChipText = m.top.findNode("favChipText")
+    m.favChipText.font = appFont(34, "bold")
+    m.favChipText.color = "0xBFD7FFFF"
+    m.favHintHeart = m.top.findNode("favHintHeart")
+    m.favHintText = m.top.findNode("favHintText")
+    m.favHintText.font = appFont(21, "semibold")
+    m.favToastTimer = CreateObject("roSGNode", "Timer")
+    m.favToastTimer.duration = 2.2
+    m.favToastTimer.repeat = false
+    m.favToastTimer.observeField("fire", "onFavToastTimer")
+    m.favToast = false
+    m.favToastText = ""
     m.epgNow.font = appFont(22, "regular")
     m.epgNext.font = appFont(20, "regular")
     m.previewMeta = m.top.findNode("previewMeta")
@@ -419,6 +440,7 @@ sub renderGuide()
             m.channelInitials[index].visible = false
         end for
         updateFocus()
+        m.keyHints.visible = false
         m.previewTitle.text = ""
         m.previewMeta.text = ""
         m.liveBadge.visible = false
@@ -509,6 +531,7 @@ sub moveChannel(delta as Integer)
     ' Saiu do canal da previa: solta a conexao ja, para o servidor liberar
     ' antes da proxima previa (listas de 1 tela recusavam o canal seguinte).
     if nextIndex <> m.selectedIndex then
+        m.favToast = false
         cancelPrebuffer()
         if m.previewUrl <> "" then stopPreview()
     end if
@@ -634,9 +657,8 @@ sub updateSelection()
     end if
     m.liveBadge.visible = true
     placePreviewMeta(selected)
-    favoriteHint = ""
-    if isRowFavorite(selected) then favoriteHint = " · Favorito"
-    m.previewHint.text = "OK tela cheia · * favorito" + favoriteHint
+    m.previewHint.text = ""
+    renderKeyHints(selected)
     hasArchive = channelHasArchive(selected)
     m.archiveBadge.visible = hasArchive
     m.archiveHint.visible = hasArchive
@@ -739,6 +761,53 @@ sub onShortEpgResult(event as Object)
     end if
 end sub
 
+' "[OK] Tela cheia   [*] ♡ Favoritar este canal" (ou "Tirar dos favoritos").
+' Depois do *, o texto confirma por 2 s o que aconteceu.
+sub renderKeyHints(selected as Dynamic)
+    if selected = invalid then
+        m.keyHints.visible = false
+        return
+    end if
+    m.keyHints.visible = true
+    m.okHintText.text = "Tela cheia"
+    m.measure.font = m.okHintText.font
+    m.measure.text = m.okHintText.text
+    favX = 68 + Int(m.measure.boundingRect().width) + 34
+    m.favChip.translation = [favX, 0]
+    m.favChipText.translation = [favX, 4]
+    m.favHintHeart.translation = [favX + 52, 10]
+    m.favHintText.translation = [favX + 82, 0]
+    m.favHintText.width = 626 - favX - 82
+    favorite = isRowFavorite(selected)
+    if favorite then
+        m.favHintHeart.uri = "pkg:/images/canvas/icon_heart_white.png"
+        m.favHintHeart.blendColor = "0xFF5A5FFF"
+    else
+        m.favHintHeart.uri = "pkg:/images/canvas/icon_heart_outline.png"
+        m.favHintHeart.blendColor = "0xEEF2F8FF"
+    end if
+    if m.favToast then
+        m.favHintText.text = m.favToastText
+        m.favHintText.color = "0x7FB2FFFF"
+    else
+        if favorite then m.favHintText.text = "Tirar dos favoritos" else m.favHintText.text = "Favoritar este canal"
+        m.favHintText.color = "0xEEF2F8FF"
+    end if
+end sub
+
+' Confirmacao do * (o texto aparece no lugar da dica por 2 s).
+sub startFavoriteToast(added as Boolean)
+    m.favToast = true
+    if added then m.favToastText = "Adicionado aos favoritos" else m.favToastText = "Removido dos favoritos"
+    m.favToastTimer.control = "stop"
+    m.favToastTimer.control = "start"
+end sub
+
+sub onFavToastTimer()
+    m.favToast = false
+    if m.visibleChannels.count() > 0 and m.selectedIndex < m.visibleChannels.count() then renderKeyHints(m.visibleChannels[m.selectedIndex])
+end sub
+
 sub onPlayerSet()
     m.player = m.top.player
     if m.player <> invalid then m.player.observeField("previewState", "onPreviewState")
@@ -758,7 +827,7 @@ sub onPreviewState()
     else if state = "buffering" then
         m.previewHint.text = "Carregando prévia…"
     else if state = "playing" then
-        m.previewHint.text = "Prévia em execução  •  OK para assistir em tela cheia"
+        m.previewHint.text = ""
     end if
 end sub
 
@@ -902,6 +971,7 @@ sub toggleFavorite()
             end for
             saveLocalState(m.localState)
             rebuildFavoriteIds()
+            startFavoriteToast(false)
             renderGuide()
             return
         end if
@@ -916,9 +986,11 @@ sub toggleFavorite()
         end for
         saveLocalState(m.localState)
         rebuildFavoriteIds()
+        startFavoriteToast(true)
         renderGuide()
         return
     end if
+    added = not isFavorite(selected.id)
     if isFavorite(selected.id) then
         m.localState.favorites = removeLocalItem(m.localState.favorites, selected.id)
         if m.lazy then
@@ -937,6 +1009,7 @@ sub toggleFavorite()
     end if
     saveLocalState(m.localState)
     rebuildFavoriteIds()
+    startFavoriteToast(added)
     ' Na categoria Favoritos, remover um canal atualiza a lista.
     if m.categories[m.selectedCategoryIndex] = "Favoritos" then
         keepIndex = m.selectedIndex
@@ -1312,6 +1385,9 @@ end sub
 sub returnToChannel(payload as Object)
     if payload = invalid or payload.id = invalid then return
     if m.visibleChannels = invalid then return
+    ' O * do player pode ter mudado os favoritos: coracoes e dica atualizados.
+    m.localState = loadLocalState()
+    rebuildFavoriteIds()
     for index = 0 to m.visibleChannels.count() - 1
         if channelRowHasId(m.visibleChannels[index], payload.id) then
             m.selectedIndex = index
@@ -1327,7 +1403,7 @@ sub returnToChannel(payload as Object)
                 m.prebufferTimer.control = "stop"
                 m.prebufferId = ""
                 m.previewUrl = payload.previewUrl
-                m.previewHint.text = "Prévia em execução  •  OK para assistir em tela cheia"
+                m.previewHint.text = ""
             else
                 playSelected()
             end if

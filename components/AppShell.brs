@@ -970,9 +970,27 @@ sub playLiveItem(item as Object, channels as Dynamic, index as Integer)
     m.playerView.nextEpisode = invalid
     m.playerView.skipIntroEnd = 0
     m.playerView.coverUrl = playerCoverFor(item)
+    m.playerView.liveFavorite = isLiveFavorite(item)
     m.playerView.streamUrl = item.stream_url
     m.playerView.visible = true
 end sub
+
+' Canal (ou alguma fonte da linha agrupada) nos favoritos.
+function isLiveFavorite(item as Dynamic) as Boolean
+    if item = invalid then return false
+    ids = {}
+    ids.SetModeCaseSensitive()
+    for each saved in loadLocalState().favorites
+        if saved.id <> invalid then ids[saved.id] = true
+    end for
+    if item.id <> invalid and ids.DoesExist(item.id) then return true
+    if item.sources <> invalid then
+        for each source in item.sources
+            if source.id <> invalid and ids.DoesExist(source.id) then return true
+        end for
+    end if
+    return false
+end function
 
 sub onPlayerChannelRequested()
     request = m.playerView.channelRequested
@@ -983,16 +1001,45 @@ end sub
 sub onPlayerFavoriteRequested()
     request = m.playerView.favoriteRequested
     if request = invalid or request.id = invalid then return
+    ' Linha agrupada (FHD/HD/SD): o * do player vale para todas as fontes, como na lista.
+    row = invalid
+    if m.liveQueue <> invalid and m.playerView.liveIndex >= 0 and m.playerView.liveIndex < m.liveQueue.count() then row = m.liveQueue[m.playerView.liveIndex]
+    if row <> invalid and row.sources <> invalid and row.sources.count() > 1 then
+        inRow = false
+        for each source in row.sources
+            if source.id = request.id then inRow = true
+        end for
+        if inRow then
+            wasFavorite = isLiveFavorite(row)
+            state = loadLocalState()
+            for each source in row.sources
+                if wasFavorite then
+                    state.favorites = removeLocalItem(state.favorites, source.id)
+                else
+                    favorite = {}
+                    favorite.Append(source)
+                    favorite.kind = "live"
+                    state.favorites = upsertLocalItem(state.favorites, favorite)
+                end if
+            end for
+            saveLocalState(state)
+            m.localState = state
+            m.playerView.liveFavorite = not wasFavorite
+            return
+        end if
+    end if
     item = resolveCatalogItem(request)
     if item = invalid then return
     state = loadLocalState()
     for each favorite in state.favorites
         if favorite.id = item.id then
             removeFavorite(item.id)
+            m.playerView.liveFavorite = false
             return
         end if
     end for
     saveFavorite(item)
+    m.playerView.liveFavorite = true
 end sub
 
 sub onSearchKeyboardSelected()
