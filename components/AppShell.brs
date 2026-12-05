@@ -22,6 +22,8 @@ sub init()
     m.settingsView.observeField("hiddenChanged", "onHiddenCategoriesChanged")
     m.detailView = m.top.findNode("detailView")
     m.playerView = m.top.findNode("playerView")
+    ' A previa da TV ao Vivo toca no Video do player.
+    m.liveTVView.player = m.playerView
     ' Diagnostico anonimo de reproducao: o player envia junto o codigo da TV.
     m.playerView.deviceCode = m.top.deviceCode
     m.top.observeField("deviceCode", "onDeviceCodeChanged")
@@ -87,7 +89,8 @@ end sub
 function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
     if m.problemDialog <> invalid then return m.problemDialog.callFunc("handleKey", { key: key })
-    if m.playerView.visible then return m.playerView.callFunc("handleKey", { key: key, press: press })
+    ' Player em modo previa (quadro da TV ao Vivo): as teclas seguem para a lista.
+    if m.playerView.visible and m.playerView.previewActive <> true then return m.playerView.callFunc("handleKey", { key: key, press: press })
     if m.detailView.visible then return m.detailView.callFunc("handleKey", { key: key, press: press })
     if m.catchupView.visible then return isTrue(m.catchupView.callFunc("handleKey", { key: key, press: press }))
     if handleContentKey(key, press) then return true
@@ -1171,13 +1174,21 @@ sub onPlayerClosed()
     queue = m.liveQueue
     if queue <> invalid and queue.count() > 0 and m.playerView.liveIndex < queue.count() then liveItem = queue[m.playerView.liveIndex]
     clearEpisodeQueue()
-    m.playerView.visible = false
+    ' Ao vivo aberto pela TV ao Vivo: o video encolhe para a previa e continua
+    ' tocando (sem fechar e reabrir a conexao). Fora dela, para como antes.
+    previewUrl = ""
+    if liveItem <> invalid and m.selectedIndex = 1 then previewUrl = m.playerView.callFunc("shrinkToPreview")
+    if previewUrl = invalid then previewUrl = ""
+    if previewUrl = "" then
+        m.playerView.callFunc("stopPlayback")
+        m.playerView.visible = false
+    end if
     ' Zera a URL: sem isso, reabrir o mesmo canal/titulo nao dispara onStreamChanged
     m.playerView.streamUrl = ""
     m.playerView.closeRequested = false
     if m.selectedIndex = 0 then m.homeView.callFunc("setActive", true)
     m.top.setFocus(true)
-    if liveItem <> invalid and m.selectedIndex = 1 then m.liveTVView.callFunc("returnToChannel", { id: liveItem.id })
+    if liveItem <> invalid and m.selectedIndex = 1 then m.liveTVView.callFunc("returnToChannel", { id: liveItem.id, previewUrl: previewUrl })
 end sub
 
 sub stopPlayback()

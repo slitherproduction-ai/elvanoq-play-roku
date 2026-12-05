@@ -1,6 +1,8 @@
 sub init()
     i18nAttach(m.top)
-    m.preview = m.top.findNode("preview")
+    ' A previa toca no Video do player (m.player), no quadro da previa.
+    m.player = invalid
+    m.previewUrl = ""
     m.previewReleaseTimer = m.top.findNode("previewReleaseTimer")
     m.previewReleaseTimer.observeField("fire", "onPreviewReleased")
     ' Prebuffer: foco parado num canal por 0,8 s -> o player ja conecta e
@@ -46,7 +48,6 @@ sub init()
     m.epgTimer.duration = 0.7
     m.epgTimer.repeat = false
     m.epgTimer.observeField("fire", "onEpgTimer")
-    m.preview.observeField("state", "onPreviewState")
     m.categoryLabels = []
     m.channelLabels = []
     m.channelLogos = []
@@ -521,7 +522,7 @@ end sub
 sub onPrebufferTimer()
     if m.top.visible <> true or m.focusColumn <> "channels" or m.searchFocus then return
     ' Com a previa tocando, ela ja ocupa a conexao: nao bufferiza outro canal.
-    if m.preview.content <> invalid or m.visibleChannels.count() = 0 then return
+    if m.previewUrl <> "" or m.visibleChannels.count() = 0 then return
     selected = m.visibleChannels[m.selectedIndex]
     if selected.sources <> invalid and selected.sources.count() > 0 then selected = selected.sources[0]
     if selected.stream_url = invalid or selected.stream_url = "" then return
@@ -723,12 +724,26 @@ sub onShortEpgResult(event as Object)
     end if
 end sub
 
+sub onPlayerSet()
+    m.player = m.top.player
+    if m.player <> invalid then m.player.observeField("previewState", "onPreviewState")
+end sub
+
 sub onPreviewState()
-    state = m.preview.state
-    if state = "error" then
-        m.previewHint.text = "Prévia falhou (código " + safeTrim(str(m.preview.errorCode)) + "). OK para tentar em tela cheia."
+    if m.player = invalid then return
+    state = m.player.previewState
+    if state = "stopped" then
+        ' Virou tela cheia ou foi parada pelo app.
+        m.previewUrl = ""
+        return
+    end if
+    if m.previewUrl = "" then return
+    if left(state, 6) = "error:" then
+        m.previewHint.text = "Prévia falhou (código " + mid(state, 7) + "). OK para tentar em tela cheia."
     else if state = "buffering" then
         m.previewHint.text = "Carregando prévia…"
+    else if state = "playing" then
+        m.previewHint.text = "Prévia em execução  •  OK para assistir em tela cheia"
     end if
 end sub
 
@@ -750,16 +765,10 @@ sub playSelected()
         m.previewHint.text = "Conteúdo protegido. Valide o PIN em Ajustes para continuar."
         return
     end if
-    ' A previa usa outro Video: solta o prebuffer do player antes. Em lista sem
-    ' 2 conexoes livres, espera o servidor liberar (mesmos 1,2 s do OK).
-    hadPrebuffer = m.prebufferId <> ""
-    cancelPrebuffer()
-    if hadPrebuffer and freeConnections() < 2 then
-        m.previewHint.text = "Carregando prévia…"
-        m.previewStartTimer.control = "stop"
-        m.previewStartTimer.control = "start"
-        return
-    end if
+    ' A previa usa o mesmo Video do prebuffer: o player aproveita a conexao ja
+    ' aberta deste canal (sem soltar e esperar o servidor).
+    m.prebufferTimer.control = "stop"
+    m.prebufferId = ""
     startPreview(selected)
 end sub
 
@@ -775,17 +784,11 @@ function freeConnections() as Integer
 end function
 
 sub startPreview(selected as Object)
-    content = CreateObject("roSGNode", "ContentNode")
-    previewUrl = preferredLiveUrl(selected.stream_url)
-    ' DNS seguro: a previa abre pelo IP como o player (antes ia sempre pelo nome).
-    ElvDns_ApplyToContent(content, previewUrl)
-    content.title = selected.title
-    previewFormat = streamFormatForUrl(previewUrl)
-    if previewFormat <> "" then content.streamFormat = previewFormat
-    content.live = true
-    m.preview.content = content
-    m.preview.control = "play"
-    m.previewHint.text = "Prévia em execução  •  OK para assistir em tela cheia"
+    if m.player = invalid or selected = invalid or selected.stream_url = invalid or selected.stream_url = "" then return
+    ' O player monta o conteudo (formato lembrado e DNS seguro, como na tela cheia).
+    m.previewUrl = selected.stream_url
+    m.player.previewUrl = selected.stream_url
+    m.previewHint.text = "Carregando prévia…"
 end sub
 
 sub openSelected()
@@ -802,7 +805,19 @@ sub openSelected()
         m.sentQueueVersion = m.queueVersion
     end if
     request = { item: selected, index: m.selectedIndex, queueKey: m.queueVersion }
-    hadPreview = (m.preview.content <> invalid)
+    ' Previa deste mesmo canal tocando: o player so amplia o video (sem nova
+    ' conexao e sem a espera de 1,2 s das listas de 1 tela).
+    previewItem = rowItemForUrl(selected, m.previewUrl)
+    if previewItem <> invalid then
+        ' Linha agrupada: abre a fonte que a previa ja esta tocando.
+        request.item = previewItem
+        m.previewUrl = ""
+        m.prebufferTimer.control = "stop"
+        m.prebufferId = ""
+        m.top.playRequested = request
+        return
+    end if
+    hadPreview = (m.previewUrl <> "")
     stopPreview()
     ' Com 2 ou mais conexoes livres na lista, previa e tela cheia cabem juntas:
     ' abre na hora, sem a espera de 1,2 s (listas de 1 tela continuam esperando).
@@ -822,6 +837,17 @@ sub openSelected()
     m.previewHint.text = "Abrindo em tela cheia…"
     m.previewReleaseTimer.control = "start"
 end sub
+
+' A linha (ou uma das fontes dela) com esta URL, ou invalid.
+function rowItemForUrl(row as Dynamic, url as String) as Dynamic
+    if row = invalid or url = "" then return invalid
+    if row.stream_url <> invalid and row.stream_url = url then return row
+    if row.sources = invalid then return invalid
+    for each source in row.sources
+        if source.stream_url <> invalid and source.stream_url = url then return source
+    end for
+    return invalid
+end function
 
 sub onPreviewReleased()
     request = m.pendingOpen
@@ -953,8 +979,9 @@ end function
 
 ' Para e descarrega a fonte: muitos Roku decodificam um video por vez.
 sub stopPreview()
-    m.preview.control = "stop"
-    m.preview.content = invalid
+    m.previewUrl = ""
+    ' O player so para se estiver em modo previa (a tela cheia nao e afetada).
+    if m.player <> invalid then m.player.previewUrl = ""
 end sub
 
 function focusColumnName() as String
@@ -1263,10 +1290,19 @@ sub returnToChannel(payload as Object)
             m.searchFocus = false
             m.focusColumn = "channels"
             renderGuide()
-            playSelected()
+            if payload.previewUrl <> invalid and payload.previewUrl <> "" then
+                ' O video da tela cheia ja encolheu para a previa e segue tocando.
+                m.prebufferTimer.control = "stop"
+                m.prebufferId = ""
+                m.previewUrl = payload.previewUrl
+                m.previewHint.text = "Prévia em execução  •  OK para assistir em tela cheia"
+            else
+                playSelected()
+            end if
             return
         end if
     end for
+    if payload.previewUrl <> invalid and payload.previewUrl <> "" then stopPreview()
 end sub
 
 ' Canal em destaque (para o "rever programas" aberto pelo AppShell).

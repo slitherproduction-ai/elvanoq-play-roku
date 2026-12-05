@@ -100,7 +100,7 @@ end sub
 ' Historico exibido em Sobre (o mesmo do CHANGELOG.md).
 function appHistory() as Object
     return [
-        ["1.1.23", "Canais abrem mais rápido e lista vencida é reconhecida.", "Troca de canal sem abrir cada toque, guia que acompanha o horário, prévia com o DNS seguro e TV ao Vivo mais leve em listas grandes."],
+        ["1.1.23", "Canais abrem mais rápido e lista vencida é reconhecida.", "Prévia vira tela cheia sem recarregar, troca de canal sem abrir cada toque, guia que acompanha o horário, prévia com o DNS seguro e TV ao Vivo mais leve em listas grandes."],
         ["1.1.22", "Canal abre quase na hora e identidade EP.", "O canal em foco já vai carregando; favoritos guardam todas as qualidades."],
         ["1.1.21", "Smart Connection e detalhes dos filmes.", "Área de conexão com seleção direta e restauração do DNS; mais formatos de duração e foco preservado ao voltar aos catálogos."],
         ["1.1.20", "Visual novo, o mesmo em todas as TVs.", "Início, TV ao Vivo, Player, Detalhes e Ajustes redesenhados: textos mais calmos e foco discreto."],

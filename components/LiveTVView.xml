@@ -11,6 +11,8 @@
     <!-- Fila de canais para o player: so e regravada quando a lista visivel muda
          (playRequested leva so a versao, queueKey). -->
     <field id="channelQueue" type="array" />
+    <!-- Player que toca a previa no quadro acima (definido pelo AppShell). -->
+    <field id="player" type="node" onChange="onPlayerSet" />
     <function name="moveChannel" />
     <function name="moveFocus" />
     <function name="activateRight" />
@@ -192,7 +194,7 @@
 
     <!-- Previa 16:9 de 626x352 com selo Ao vivo, titulo + numero, tempos, guia com AGORA -->
     <RoundRect translation="[1230,104]" width="626" height="352" color="0x000000FF" radius="16" />
-    <Video id="preview" translation="[1230,104]" width="626" height="352" enableUI="false" />
+    <!-- A previa toca no Video do player (PlayerView), posicionado sobre este quadro. -->
     <Group id="liveBadge" visible="false">
       <RoundRect translation="[1247,121]" width="112" height="32" color="0x080B11B3" radius="10" />
       <RoundRect translation="[1260,133]" width="9" height="9" color="0xFF5A5FFF" radius="4" />

@@ -171,6 +171,16 @@ sub init()
     m.prebufferSource = ""
     m.prebufferClock = CreateObject("roTimespan")
     m.top.observeField("prebufferUrl", "onPrebufferUrl")
+    ' Previa da TV ao Vivo neste mesmo Video (no quadro 626x352 da previa).
+    m.backdrop = m.top.findNode("backdrop")
+    m.previewBadge = m.top.findNode("previewBadge")
+    badgeText = m.top.findNode("previewBadgeText")
+    badgeText.font = appFont(19, "bold")
+    badgeText.color = "0xEEF2F8FF"
+    m.previewing = false
+    m.previewSource = ""
+    m.previewContent = invalid
+    m.top.observeField("previewUrl", "onPreviewUrl")
     ' Troca de canal por ▲/▼: os toques seguidos se acumulam e so o canal final
     ' abre (antes cada toque abria uma conexao, e listas de 1 tela recusavam).
     m.zapIndex = -1
@@ -196,6 +206,9 @@ sub onStreamChanged()
     ' Prebuffer de mais de 25 s: ao vivo ficaria atrasado em relacao a transmissao
     ' (ou o servidor ja derrubou a conexao parada e viria erro + reconexao). Abre do zero.
     reusePrebuffer = m.prebuffering and not m.prebufferFailed and m.prebufferSource = m.top.streamUrl and m.prebufferClock.TotalSeconds() <= 25
+    ' OK na TV ao Vivo com a previa deste canal tocando: o video so cresce.
+    promotePreview = m.previewing and m.previewSource = m.top.streamUrl and m.previewContent <> invalid and m.video.state <> "error" and m.video.state <> "stopped" and m.video.state <> "finished"
+    if m.previewing then exitPreviewLayout()
     m.prebuffering = false
     closeSourcePanel()
     cancelNextEpisode(false)
@@ -244,6 +257,34 @@ sub onStreamChanged()
         showOsd()
         return
     end if
+    if promotePreview and isLivePlayback() then
+        content = m.previewContent
+        content.title = m.top.contentTitle
+        m.previewContent = invalid
+        m.previewSource = ""
+        m.catchupIndex = -1
+        m.catchupList = []
+        m.resumeNotice = false
+        m.currentContent = content
+        hideOpeningCover()
+        m.hint.text = "Voltar · Lista de canais"
+        if m.video.state = "playing" then
+            ' Ja tocando: o estado nao muda, entao marca aqui o que o "playing" marcaria.
+            m.hasPlayed = true
+            telOnPlaying()
+            rememberWorkingLiveFormat(content.url)
+            m.controlLabels[1].text = "Pausar"
+        else
+            if m.video.state = "paused" then m.video.control = "resume"
+            armOpenTimeout()
+        end if
+        m.stallTimer.control = "start"
+        renderLiveGuide()
+        showOsd()
+        return
+    end if
+    m.previewContent = invalid
+    m.previewSource = ""
     ' TV sem H.265: pula direto para HD/SD quando o canal e sabidamente HEVC,
     ' em vez de esperar o erro -5 (economiza alguns segundos por canal).
     if isLivePlayback() and m.hevcSupported <> true and shouldSkipHevcVariant(m.top.contentTitle) then
@@ -416,6 +457,15 @@ sub onVideoState()
     ' Prebuffer: o player nao esta na tela; erro so descarta o buffer.
     if m.prebuffering then
         if state = "error" then m.prebufferFailed = true
+        return
+    end if
+    ' Previa: so informa a TV ao Vivo (sem reconexoes nem telas de erro).
+    if m.previewing then
+        if state = "error" then
+            m.top.previewState = "error:" + safeTrim(str(m.video.errorCode))
+        else
+            m.top.previewState = state
+        end if
         return
     end if
     if state = "playing" or state = "error" or state = "finished" or state = "stopped" then hideOpeningCover()
@@ -625,7 +675,9 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     end if
     if key = "back" then
         persistProgress(false)
-        stopPlayback()
+        ' Ao vivo: o AppShell tenta encolher o video para a previa da TV ao Vivo
+        ' (shrinkToPreview); se nao der, ele mesmo para a reproducao.
+        if not (isLivePlayback() and m.catchupIndex < 0) then stopPlayback()
         m.top.closeRequested = true
         return true
     end if
@@ -759,6 +811,101 @@ sub onPrebufferUrl()
     m.prebufferClock.Mark()
     m.video.content = content
     m.video.control = "prebuffer"
+end sub
+
+' ---------- Previa da TV ao Vivo neste Video ----------
+' A TV ao Vivo pede a previa aqui (previewUrl). O mesmo Video toca no quadro da
+' previa; no OK (streamUrl igual) ele so cresce para a tela cheia e no Voltar
+' encolhe de volta (shrinkToPreview), sem fechar e abrir outra conexao. Antes
+' eram dois Video: listas de 1 tela esperavam 1,2 s o servidor soltar a previa.
+sub onPreviewUrl()
+    url = m.top.previewUrl
+    if url = "" then
+        if not m.previewing then return
+        m.video.control = "stop"
+        m.video.content = invalid
+        exitPreviewLayout()
+        m.previewSource = ""
+        m.previewContent = invalid
+        m.top.visible = false
+        return
+    end if
+    ' Tela cheia em uso (nao previa): nao mexe.
+    if m.top.visible and not m.previewing then return
+    if m.previewing and m.previewSource = url and m.video.state <> "error" and m.video.state <> "stopped" then return
+    m.zapTimer.control = "stop"
+    m.zapIndex = -1
+    m.retryTimer.control = "stop"
+    m.stallTimer.control = "stop"
+    m.openTimer.control = "stop"
+    ' Canal ja bufferizado pelo prebuffer: aproveita a mesma conexao.
+    reuse = m.prebuffering and not m.prebufferFailed and m.prebufferSource = url and m.prebufferContent <> invalid and m.prebufferClock.TotalSeconds() <= 25
+    m.prebuffering = false
+    if reuse then
+        content = m.prebufferContent
+    else
+        liveUrl = preferredLiveUrl(url)
+        content = CreateObject("roSGNode", "ContentNode")
+        ElvDns_ApplyToContent(content, liveUrl)
+        streamFormat = streamFormatForUrl(liveUrl)
+        if streamFormat <> "" then content.streamFormat = streamFormat
+        content.live = true
+    end if
+    m.prebufferContent = invalid
+    m.previewSource = url
+    m.previewContent = content
+    enterPreviewLayout()
+    if not reuse then m.video.content = content
+    m.video.control = "play"
+    m.top.previewState = "buffering"
+end sub
+
+' Volta da tela cheia do ao vivo para a TV ao Vivo: o video encolhe e segue
+' tocando como previa. Devolve a URL do canal, ou "" se nao da (erro, rever...).
+function shrinkToPreview(params = invalid as Dynamic) as String
+    if not isLivePlayback() or m.catchupIndex >= 0 or m.errorPanel.visible then return ""
+    state = m.video.state
+    if state <> "playing" and state <> "buffering" and state <> "paused" then return ""
+    if m.currentContent = invalid or m.top.streamUrl = "" then return ""
+    m.zapTimer.control = "stop"
+    m.zapIndex = -1
+    m.retryTimer.control = "stop"
+    m.stallTimer.control = "stop"
+    m.openTimer.control = "stop"
+    m.seekTimer.control = "stop"
+    closeSourcePanel()
+    hideOpeningCover()
+    m.previewSource = m.top.streamUrl
+    m.previewContent = m.currentContent
+    enterPreviewLayout()
+    if state = "paused" then m.video.control = "resume"
+    m.top.previewState = state
+    return m.previewSource
+end function
+
+sub enterPreviewLayout()
+    m.previewing = true
+    hideOsd()
+    hidePlayerError()
+    m.backdrop.visible = false
+    m.video.translation = [1230, 104]
+    m.video.width = 626
+    m.video.height = 352
+    m.previewBadge.visible = true
+    m.top.previewActive = true
+    m.top.visible = true
+end sub
+
+sub exitPreviewLayout()
+    m.previewing = false
+    m.previewBadge.visible = false
+    m.video.translation = [0, 0]
+    m.video.width = 1920
+    m.video.height = 1080
+    m.backdrop.visible = true
+    m.top.previewActive = false
+    ' A TV ao Vivo deixa de contar com a previa (virou tela cheia ou parou).
+    m.top.previewState = "stopped"
 end sub
 
 sub onLiveQueueChanged()
@@ -1431,6 +1578,11 @@ sub onRetryTimer()
 end sub
 
 sub stopPlayback()
+    if m.previewing then
+        exitPreviewLayout()
+        m.previewSource = ""
+        m.previewContent = invalid
+    end if
     m.zapTimer.control = "stop"
     m.zapIndex = -1
     m.retryTimer.control = "stop"

@@ -15,6 +15,11 @@
     <field id="liveQueue" type="array" />
     <!-- URL do canal em foco na TV ao Vivo para bufferizar antes do OK. -->
     <field id="prebufferUrl" type="string" alwaysNotify="true" />
+    <!-- Previa da TV ao Vivo tocada por este mesmo Video, no quadro da previa:
+         no OK o video so cresce para a tela cheia, sem nova conexao. -->
+    <field id="previewUrl" type="string" alwaysNotify="true" />
+    <field id="previewState" type="string" alwaysNotify="true" />
+    <field id="previewActive" type="boolean" value="false" />
     <field id="liveIndex" type="integer" value="0" />
     <field id="liveGuide" type="assocarray" />
     <field id="catchupUrls" type="array" />
@@ -24,6 +29,7 @@
     <field id="deviceCode" type="string" value="" />
     <function name="handleKey" />
     <function name="stopPlayback" />
+    <function name="shrinkToPreview" />
   </interface>
   <script type="text/brightscript" uri="pkg:/components/PlayerView.brs" />
   <script type="text/brightscript" uri="pkg:/source/ElvDns.brs" />
@@ -38,7 +44,7 @@
   <script type="text/brightscript" uri="pkg:/source/ImageSize.brs" />
   <script type="text/brightscript" uri="pkg:/source/ChannelGroups.brs" />
   <children>
-    <Rectangle width="1920" height="1080" color="0x000000FF" />
+    <Rectangle id="backdrop" width="1920" height="1080" color="0x000000FF" />
     <Video id="video" width="1920" height="1080" enableUI="false" />
     <Timer id="osdTimer" duration="5" repeat="false" />
     <Timer id="nextEpisodeTimer" duration="6" repeat="false" />
@@ -166,5 +172,11 @@
     <Rectangle id="trackPanel" width="1" height="1" color="0x00000000" visible="false" />
     <Label id="trackPanelTitle" width="1" height="1" visible="false" />
     <Label id="trackPanelValue" width="1" height="1" visible="false" />
+    <!-- Selo "Ao vivo" sobre o video no quadro da previa (o da TV ao Vivo fica atras do video). -->
+    <Group id="previewBadge" translation="[1247,121]" visible="false">
+      <RoundRect width="112" height="32" color="0x080B11B3" radius="10" />
+      <RoundRect translation="[13,12]" width="9" height="9" color="0xFF5A5FFF" radius="4" />
+      <Label id="previewBadgeText" translation="[30,0]" text="Ao vivo" width="80" height="32" vertAlign="center" />
+    </Group>
   </children>
 </component>
