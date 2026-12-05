@@ -34,6 +34,7 @@
   <script type="text/brightscript" uri="pkg:/source/StreamFormat.brs" />
   <script type="text/brightscript" uri="pkg:/source/LocalState.brs" />
   <script type="text/brightscript" uri="pkg:/source/ListPrefs.brs" />
+  <script type="text/brightscript" uri="pkg:/source/ServerClock.brs" />
   <script type="text/brightscript" uri="pkg:/source/ImageSize.brs" />
   <script type="text/brightscript" uri="pkg:/source/ChannelGroups.brs" />
   <children>

@@ -169,7 +169,15 @@ sub init()
     m.prebuffering = false
     m.prebufferFailed = false
     m.prebufferSource = ""
+    m.prebufferClock = CreateObject("roTimespan")
     m.top.observeField("prebufferUrl", "onPrebufferUrl")
+    ' Troca de canal por ▲/▼: os toques seguidos se acumulam e so o canal final
+    ' abre (antes cada toque abria uma conexao, e listas de 1 tela recusavam).
+    m.zapIndex = -1
+    m.zapTimer = CreateObject("roSGNode", "Timer")
+    m.zapTimer.duration = 0.4
+    m.zapTimer.repeat = false
+    m.zapTimer.observeField("fire", "onZapTimer")
     m.top.observeField("streamUrl", "onStreamChanged")
     m.top.observeField("contentTitle", "onTitleChanged")
     m.selectedControl = 1
@@ -183,7 +191,11 @@ end sub
 
 sub onStreamChanged()
     if m.top.streamUrl = "" then return
-    reusePrebuffer = m.prebuffering and not m.prebufferFailed and m.prebufferSource = m.top.streamUrl
+    m.zapIndex = -1
+    m.zapTimer.control = "stop"
+    ' Prebuffer de mais de 25 s: ao vivo ficaria atrasado em relacao a transmissao
+    ' (ou o servidor ja derrubou a conexao parada e viria erro + reconexao). Abre do zero.
+    reusePrebuffer = m.prebuffering and not m.prebufferFailed and m.prebufferSource = m.top.streamUrl and m.prebufferClock.TotalSeconds() <= 25
     m.prebuffering = false
     closeSourcePanel()
     cancelNextEpisode(false)
@@ -304,15 +316,38 @@ sub onStreamChanged()
     end if
 end sub
 
+' Programa no ar agora e o seguinte. O guia chega na abertura do canal: quando
+' o programa atual acaba, o "a seguir" vira o atual (antes a barra ficava cheia
+' e o titulo velho ate trocar de canal).
+function liveGuideNow() as Object
+    out = {}
+    guide = m.top.liveGuide
+    if guide = invalid then return out
+    current = guide.now
+    upcoming = guide.next
+    if type(current) <> "roAssociativeArray" then return out
+    nowSec = serverNowSeconds()
+    if current.stopSec <> invalid and current.stopSec > 0 and current.stopSec <= nowSec then
+        if type(upcoming) = "roAssociativeArray" and (upcoming.stopSec = invalid or upcoming.stopSec = 0 or upcoming.stopSec > nowSec) then
+            out["now"] = upcoming
+        end if
+        return out
+    end if
+    out["now"] = current
+    if type(upcoming) = "roAssociativeArray" then out["next"] = upcoming
+    return out
+end function
+
 sub renderLiveGuide()
-    if not isLivePlayback() or m.top.liveGuide = invalid or m.top.liveGuide.now = invalid then
+    guideNow = liveGuideNow()
+    if not isLivePlayback() or guideNow.now = invalid or m.zapIndex >= 0 then
         m.liveGuideLabel.visible = false
         m.liveNextLabel.visible = false
         return
     end if
     nowTitle = ""
-    if type(m.top.liveGuide.now) = "roAssociativeArray" and m.top.liveGuide.now.title <> invalid then nowTitle = m.top.liveGuide.now.title
-    nextText = programmeText(m.top.liveGuide.next)
+    if guideNow.now.title <> invalid then nowTitle = guideNow.now.title
+    nextText = programmeText(guideNow.next)
     if nowTitle = "" and nextText = "" then
         m.liveGuideLabel.visible = false
         m.liveNextLabel.visible = false
@@ -427,7 +462,10 @@ sub onVideoState()
         m.hint.text = "Reconectando ao canal… (" + safeTrim(str(m.liveRetries)) + "/3)"
         showOsd()
         ' Espera crescente (3, 6 e 9 s): uma queda curta de internet volta sozinha.
+        ' Canal que ainda nao abriu: a 1a nova tentativa sai em 1,5 s (em geral e o
+        ' servidor soltando a conexao anterior, nao queda de internet).
         m.retryTimer.duration = 3 * m.liveRetries
+        if m.liveRetries = 1 and m.hasPlayed <> true then m.retryTimer.duration = 1.5
         m.retryTimer.control = "start"
         return
     end if
@@ -718,6 +756,7 @@ sub onPrebufferUrl()
     m.prebufferContent = content
     m.prebufferFailed = false
     m.prebuffering = true
+    m.prebufferClock.Mark()
     m.video.content = content
     m.video.control = "prebuffer"
 end sub
@@ -735,18 +774,51 @@ end function
 
 sub switchLiveChannel(delta as Integer)
     if not isLivePlayback() then return
-    nextIndex = m.top.liveIndex + delta
+    base = m.top.liveIndex
+    if m.zapIndex >= 0 then base = m.zapIndex
+    nextIndex = base + delta
     if nextIndex < 0 then nextIndex = 0
     if nextIndex > m.liveQueue.count() - 1 then nextIndex = m.liveQueue.count() - 1
-    if nextIndex = m.top.liveIndex then
+    if nextIndex = base then
         m.hint.text = "Não há outro canal nesta direção."
         showOsd()
         return
     end if
     nextChannel = m.liveQueue[nextIndex]
     if nextChannel = invalid then return
-    m.top.channelRequested = { item: nextChannel, index: nextIndex }
+    m.zapTimer.control = "stop"
+    if nextIndex = m.top.liveIndex then
+        ' Voltou ao canal que ja esta tocando: nada a abrir.
+        m.zapIndex = -1
+        m.title.text = m.top.contentTitle
+        m.hint.text = "Voltar · Lista de canais"
+        showOsd()
+        return
+    end if
+    m.zapIndex = nextIndex
+    title = nextChannel.title
+    if nextChannel.group_title <> invalid then title = nextChannel.group_title
+    if title = invalid then title = ""
+    showOsd()
+    m.title.text = title
+    m.hint.text = "Abrindo canal…"
+    m.zapTimer.control = "start"
 end sub
+
+sub onZapTimer()
+    index = m.zapIndex
+    m.zapIndex = -1
+    if index < 0 or not isLivePlayback() or index >= m.liveQueue.count() then return
+    nextChannel = m.liveQueue[index]
+    if nextChannel = invalid then return
+    m.top.channelRequested = { item: nextChannel, index: index }
+end sub
+
+' Numero mostrado no OSD: o canal escolhido no ▲/▼ enquanto ele ainda nao abriu.
+function displayLiveIndex() as Integer
+    if m.zapIndex <> invalid and m.zapIndex >= 0 then return m.zapIndex
+    return m.top.liveIndex
+end function
 
 sub showOsd()
     m.osdBackground.visible = true
@@ -953,7 +1025,7 @@ sub renderNowPlaying()
         m.measure.text = m.liveWord.text
         x = 100 + Int(m.measure.boundingRect().width) + 14
         parts = []
-        if m.liveQueue <> invalid and m.liveQueue.count() > 0 and m.top.liveIndex >= 0 then parts.push((m.top.liveIndex + 1).ToStr())
+        if m.liveQueue <> invalid and m.liveQueue.count() > 0 and displayLiveIndex() >= 0 then parts.push((displayLiveIndex() + 1).ToStr())
         if category <> "" then parts.push(category)
         m.nowPlayingLabel.text = joinParts(parts)
         m.nowPlayingLabel.translation = [x, 721]
@@ -1194,9 +1266,9 @@ end sub
 
 ' Ao vivo: inicio e fim do programa, "N min restantes" e a barra do programa.
 sub updateLiveTimes()
-    guide = m.top.liveGuide
-    programme = invalid
-    if guide <> invalid and type(guide.now) = "roAssociativeArray" then programme = guide.now
+    guideNow = liveGuideNow()
+    programme = guideNow.now
+    if m.zapIndex >= 0 then programme = invalid
     if programme = invalid or programme.startSec = invalid or programme.stopSec = invalid or programme.stopSec <= programme.startSec then
         m.timelineProgress.width = 0
         m.timeLabel.text = ""
@@ -1204,7 +1276,7 @@ sub updateLiveTimes()
         m.trackStatus.text = ""
         return
     end if
-    now = CreateObject("roDateTime").AsSeconds()
+    now = serverNowSeconds()
     total = programme.stopSec - programme.startSec
     elapsed = now - programme.startSec
     if elapsed < 0 then elapsed = 0
@@ -1359,6 +1431,8 @@ sub onRetryTimer()
 end sub
 
 sub stopPlayback()
+    m.zapTimer.control = "stop"
+    m.zapIndex = -1
     m.retryTimer.control = "stop"
     m.stallTimer.control = "stop"
     m.openTimer.control = "stop"

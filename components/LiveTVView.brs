@@ -31,8 +31,17 @@ sub init()
     m.categoryOffset = 0
     m.focusColumn = "channels"
     m.localState = loadLocalState()
+    rebuildFavoriteIds()
+    ' Versao da lista visivel: a fila so vai de novo ao player quando ela muda.
+    m.queueVersion = 0
+    m.sentQueueVersion = -1
+    m.channelsByCategory = {}
     m.epg = {}
     m.epgRequested = {}
+    ' Tasks do guia em andamento (referencia guardada ate o resultado) e
+    ' horario para tentar de novo um canal cujo guia falhou.
+    m.epgTasks = {}
+    m.epgRetryAt = {}
     m.epgTimer = CreateObject("roSGNode", "Timer")
     m.epgTimer.duration = 0.7
     m.epgTimer.repeat = false
@@ -196,14 +205,39 @@ end sub
 sub setCatalog(payload as Object)
     if payload = invalid or type(payload) <> "roAssociativeArray" then return
     m.localState = loadLocalState()
+    rebuildFavoriteIds()
     if payload.lazy = true then
         setLazyCatalog(payload)
         return
     end if
+    ' Lista M3U sem mudanca desde a ultima entrada: mantem categoria e canal
+    ' (como nas listas Xtream) e so atualiza os favoritos.
+    if payload.sameCatalog = true then
+        if m.lazy <> true and m.categories.count() > m.selectedCategoryIndex and m.categories[m.selectedCategoryIndex] = "Favoritos" then
+            applyCategory()
+        else
+            renderGuide()
+        end if
+        return
+    end if
+    if payload.items = invalid then payload.items = []
     m.lazy = false
     m.allChannels = []
+    ' Canais por categoria montados uma vez: trocar de categoria nao percorre a lista inteira.
+    m.channelsByCategory = {}
+    m.channelsByCategory.SetModeCaseSensitive()
     for each item in payload.items
-        if item.type = invalid or item.type = "live" then m.allChannels.push(item)
+        if item.type = invalid or item.type = "live" then
+            m.allChannels.push(item)
+            key = ""
+            if item.category <> invalid then key = item.category
+            bucket = m.channelsByCategory[key]
+            if bucket = invalid then
+                bucket = []
+                m.channelsByCategory[key] = bucket
+            end if
+            bucket.push(item)
+        end if
     end for
     m.allCategories = ["Todas", "Favoritos"]
     m.allCategoryIds = ["", ""]
@@ -299,16 +333,18 @@ sub applyCategory()
         return
     end if
     m.categoryChannels = []
-    selectedCategory = m.categories[m.selectedCategoryIndex]
-    favoriteGroups = {}
-    if selectedCategory = "Favoritos" then favoriteGroups = favoriteGroupKeys()
-    for each channel in m.allChannels
-        if selectedCategory = "Todas" or channel.category = selectedCategory then
-            m.categoryChannels.push(channel)
-        else if selectedCategory = "Favoritos" and (isFavorite(channel.id) or favoriteGroups.DoesExist(channelGroupId(channel))) then
-            m.categoryChannels.push(channel)
-        end if
-    end for
+    selectedCategory = ""
+    if m.selectedCategoryIndex < m.categories.count() then selectedCategory = m.categories[m.selectedCategoryIndex]
+    if selectedCategory = "Todas" then
+        m.categoryChannels = m.allChannels
+    else if selectedCategory = "Favoritos" then
+        favoriteGroups = favoriteGroupKeys()
+        for each channel in m.allChannels
+            if isFavorite(channel.id) or favoriteGroups.DoesExist(channelGroupId(channel)) then m.categoryChannels.push(channel)
+        end for
+    else if m.channelsByCategory <> invalid and m.channelsByCategory.DoesExist(selectedCategory) then
+        m.categoryChannels = m.channelsByCategory[selectedCategory]
+    end if
     filterChannels()
     m.selectedIndex = 0
     m.channelOffset = 0
@@ -460,6 +496,9 @@ sub moveChannel(delta as Integer)
     nextIndex = m.selectedIndex + delta
     if nextIndex < 0 then nextIndex = 0
     if nextIndex > m.visibleChannels.count() - 1 then nextIndex = m.visibleChannels.count() - 1
+    ' Saiu do canal bufferizado: solta a conexao ja, para o servidor liberar
+    ' antes do proximo prebuffer (listas de 1 tela recusavam o canal seguinte).
+    if nextIndex <> m.selectedIndex then cancelPrebuffer()
     m.selectedIndex = nextIndex
     if m.selectedIndex < m.channelOffset then
         m.channelOffset = m.selectedIndex
@@ -512,6 +551,7 @@ sub moveCategory(delta as Integer)
         m.categoryOffset = m.selectedCategoryIndex - (m.rows - 1)
     end if
     stopPreview()
+    cancelPrebuffer()
     applyCategory()
 end sub
 
@@ -585,6 +625,7 @@ sub updateSelection()
     m.archiveBadge.visible = hasArchive
     m.archiveHint.visible = hasArchive
     epgId = epgKeyFor(selected)
+    refreshEpgEntry(epgId)
     if epgId <> "" and m.epg[epgId] <> invalid and m.epg[epgId].count() > 0 then
         m.epgNow.text = "Agora: " + programmeLabel(m.epg[epgId][0])
         updateEpgProgress(m.epg[epgId][0])
@@ -609,6 +650,36 @@ sub updateSelection()
     end if
 end sub
 
+' Guia ja baixado do canal: tira os programas que acabaram e, quando sobra
+' pouco (ou o pedido anterior falhou ha mais de 2 min), pede de novo.
+sub refreshEpgEntry(key as String)
+    if key = "" or m.epg[key] = invalid then return
+    if m.epgTasks.DoesExist(key) then return
+    ' Guia por canal (get_short_epg) pode ser pedido de novo; o XMLTV completo so e podado.
+    fetched = (m.epgRequested[key] = true)
+    list = m.epg[key]
+    retryAt = invalid
+    if fetched then retryAt = m.epgRetryAt[key]
+    if retryAt <> invalid then
+        if serverNowSeconds() < retryAt then return
+        m.epgRetryAt.Delete(key)
+        m.epg.Delete(key)
+        m.epgRequested[key] = false
+        return
+    end if
+    if list.count() = 0 then return
+    current = liveProgrammesNow(list)
+    if current.count() = list.count() then return
+    m.epg[key] = current
+    if fetched and current.count() < 2 then
+        ' Mostra o que restou e busca a programacao seguinte.
+        m.epgRequested[key] = false
+        if current.count() = 0 then m.epg.Delete(key)
+        m.epgTimer.control = "stop"
+        m.epgTimer.control = "start"
+    end if
+end sub
+
 sub onEpgTimer()
     if m.visibleChannels = invalid or m.visibleChannels.count() = 0 then return
     selected = m.visibleChannels[m.selectedIndex]
@@ -624,7 +695,9 @@ sub onEpgTimer()
     task.streamId = safeTrim(selected.stream_id)
     task.epgKey = key
     task.observeField("result", "onShortEpgResult")
-    m.epgTasks = task
+    ' Uma referencia por canal ate o resultado: antes so a ultima ficava guardada
+    ' e o guia de um canal anterior podia nunca chegar ("Carregando guia..." fixo).
+    m.epgTasks[key] = task
     task.control = "RUN"
 end sub
 
@@ -632,8 +705,15 @@ sub onShortEpgResult(event as Object)
     task = event.getRoSGNode()
     result = task.result
     key = task.epgKey
+    m.epgTasks.Delete(key)
     programmes = []
-    if result <> invalid and result.ok = true and result.entries <> invalid and result.entries[key] <> invalid then programmes = result.entries[key]
+    if result <> invalid and result.ok = true and result.entries <> invalid and result.entries[key] <> invalid then
+        programmes = result.entries[key]
+        m.epgRetryAt.Delete(key)
+    else
+        ' Falha (rede ou servidor): tenta de novo daqui a 2 min, nao para sempre "sem guia".
+        m.epgRetryAt[key] = serverNowSeconds() + 120
+    end if
     m.epg[key] = programmes
     update = {}
     update[key] = programmes
@@ -697,7 +777,8 @@ end function
 sub startPreview(selected as Object)
     content = CreateObject("roSGNode", "ContentNode")
     previewUrl = preferredLiveUrl(selected.stream_url)
-    content.url = previewUrl
+    ' DNS seguro: a previa abre pelo IP como o player (antes ia sempre pelo nome).
+    ElvDns_ApplyToContent(content, previewUrl)
     content.title = selected.title
     previewFormat = streamFormatForUrl(previewUrl)
     if previewFormat <> "" then content.streamFormat = previewFormat
@@ -714,7 +795,13 @@ sub openSelected()
         m.previewHint.text = "Conteúdo protegido. Valide o PIN em Ajustes para continuar."
         return
     end if
-    request = { item: selected, channels: m.visibleChannels, index: m.selectedIndex }
+    ' A fila (milhares de canais em "Todas") era copiada 3 a 4 vezes a cada OK
+    ' antes de o canal comecar a abrir. Agora so vai quando a lista mudou.
+    if m.sentQueueVersion <> m.queueVersion then
+        m.top.channelQueue = m.visibleChannels
+        m.sentQueueVersion = m.queueVersion
+    end if
+    request = { item: selected, index: m.selectedIndex, queueKey: m.queueVersion }
     hadPreview = (m.preview.content <> invalid)
     stopPreview()
     ' Com 2 ou mais conexoes livres na lista, previa e tela cheia cabem juntas:
@@ -746,6 +833,7 @@ end sub
 sub toggleFavorite()
     if m.searchFocus or m.visibleChannels.count() = 0 then return
     m.localState = loadLocalState()
+    rebuildFavoriteIds()
     selected = m.visibleChannels[m.selectedIndex]
     ' Linha agrupada: favorita se alguma fonte for; desmarcar tira todas.
     if selected.sources <> invalid then
@@ -763,6 +851,7 @@ sub toggleFavorite()
                 end if
             end for
             saveLocalState(m.localState)
+            rebuildFavoriteIds()
             renderGuide()
             return
         end if
@@ -776,6 +865,7 @@ sub toggleFavorite()
             m.localState.favorites = upsertLocalItem(m.localState.favorites, favorite)
         end for
         saveLocalState(m.localState)
+        rebuildFavoriteIds()
         renderGuide()
         return
     end if
@@ -796,6 +886,7 @@ sub toggleFavorite()
         m.localState.favorites = upsertLocalItem(m.localState.favorites, favorite)
     end if
     saveLocalState(m.localState)
+    rebuildFavoriteIds()
     ' Na categoria Favoritos, remover um canal atualiza a lista.
     if m.categories[m.selectedCategoryIndex] = "Favoritos" then
         keepIndex = m.selectedIndex
@@ -844,11 +935,20 @@ function isRowFavorite(row as Object) as Boolean
     return false
 end function
 
-function isFavorite(itemId as String) as Boolean
+' Ids dos favoritos num assocarray: isFavorite era uma volta na lista inteira
+' por canal (Favoritos de uma lista M3U grande = canais x favoritos comparacoes).
+sub rebuildFavoriteIds()
+    m.favoriteIds = {}
+    m.favoriteIds.SetModeCaseSensitive()
+    if m.localState = invalid or m.localState.favorites = invalid then return
     for each item in m.localState.favorites
-        if item.id = itemId then return true
+        if item.id <> invalid then m.favoriteIds[item.id] = true
     end for
-    return false
+end sub
+
+function isFavorite(itemId as Dynamic) as Boolean
+    if itemId = invalid or m.favoriteIds = invalid then return false
+    return m.favoriteIds.DoesExist(itemId)
 end function
 
 ' Para e descarrega a fonte: muitos Roku decodificam um video por vez.
@@ -904,6 +1004,7 @@ sub setSearchText(payload as Object)
             m.selectedCategoryIndex = 0
             m.categoryChannels = []
             m.visibleChannels = []
+            m.queueVersion = m.queueVersion + 1
             renderGuide()
         end if
     else
@@ -951,6 +1052,7 @@ end function
 
 ' Canais da categoria aberta filtrados pelo nome ou pelo programa atual.
 sub filterChannels()
+    m.queueVersion = m.queueVersion + 1
     if m.channelQuery = "" then
         m.visibleChannels = groupChannelRows(m.categoryChannels)
         return

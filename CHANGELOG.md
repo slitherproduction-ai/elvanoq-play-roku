@@ -2,6 +2,18 @@
 
 ## 1.1.23 (build 23)
 
+### Revisão de desempenho (mesma versão)
+
+- **Canal abre mais rápido**: a fila de canais (milhares em "Todas") era copiada 3 a 4 vezes a cada OK antes de o canal começar a abrir. Agora a TV ao Vivo manda só a versão da lista (`queueKey`) e a fila (`channelQueue`) só vai de novo ao player quando a lista visível muda.
+- **Prebuffer**: ao sair do canal bufferizado a conexão é solta na hora (listas de 1 tela recusavam o canal seguinte); trocar de categoria também cancela. Prebuffer com mais de 25 s não é reaproveitado (o ao vivo ficaria atrasado ou viria erro + reconexão).
+- **Troca de canal por ▲/▼ sem abrir cada toque**: os toques se acumulam e só o canal final abre (0,4 s depois do último). O OSD já mostra número e nome do canal escolhido.
+- **1ª reconexão em 1,5 s** quando o canal ainda não abriu (antes 3 s).
+- **Prévia com DNS seguro**: a prévia abre pelo IP como o player (antes ia sempre pelo nome).
+- **Guia**: programas que já acabaram saem do "Agora" e do player (o "a seguir" vira o atual; barra e restante pela hora do servidor); com pouco guia sobrando, busca de novo. Guia que falhou tenta de novo depois de 2 min (antes ficava "sem programação" até reabrir o app). Cada pedido de guia guarda sua referência até o resultado (antes só o último; o de um canal anterior podia nunca chegar).
+- **TV ao Vivo mais leve (listas M3U)**: favoritos num índice (antes canais × favoritos comparações), canais indexados por categoria (trocar de categoria não percorre a lista inteira) e a lista não é recopiada para a seção a cada entrada — a TV ao Vivo volta na mesma categoria e canal, como nas listas Xtream.
+- **Listas Xtream**: as três listas de categorias são baixadas ao mesmo tempo na abertura; a primeira categoria da TV ao Vivo é pré-carregada (sem favoritos), e pedidos repetidos da mesma categoria não abrem um segundo download.
+- Sobre: entradas da 1.1.22 e 1.1.23 no histórico do app (faltavam).
+
 - **Lista vencida:** quando o servidor não devolve o JSON do Xtream (corpo vazio, "null", texto como "Account expired" ou avisos do PHP antes do JSON), o canal não mostra mais "A resposta não é uma lista". Lê o JSON mesmo com lixo em volta, reconhece o texto de conta vencida/bloqueada e testa o servidor com um usuário falso (`xtreamServerAnswers`): se ele responder como Xtream, mostra **"A lista venceu ou foi bloqueada"**. Endereço errado continua "A resposta não é uma lista".
 
 ## 1.1.22 (build 22)

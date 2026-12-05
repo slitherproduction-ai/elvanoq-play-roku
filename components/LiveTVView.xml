@@ -8,6 +8,9 @@
     <field id="searchRequested" type="assocarray" alwaysNotify="true" />
     <!-- Canal em foco para o player ja bufferizar (vazio = cancelar). -->
     <field id="prebufferRequest" type="string" alwaysNotify="true" />
+    <!-- Fila de canais para o player: so e regravada quando a lista visivel muda
+         (playRequested leva so a versao, queueKey). -->
+    <field id="channelQueue" type="array" />
     <function name="moveChannel" />
     <function name="moveFocus" />
     <function name="activateRight" />
@@ -35,6 +38,7 @@
   <script type="text/brightscript" uri="pkg:/source/LocalState.brs" />
   <script type="text/brightscript" uri="pkg:/source/ServerClock.brs" />
   <script type="text/brightscript" uri="pkg:/source/ChannelGroups.brs" />
+  <script type="text/brightscript" uri="pkg:/source/ElvDns.brs" />
   <children>
     <!-- Fundo do catalogo igual a Filmes e Series (Android 2.17.88). -->
     <Poster width="1920" height="1080" uri="pkg:/images/canvas/catalog_bg.jpg" />

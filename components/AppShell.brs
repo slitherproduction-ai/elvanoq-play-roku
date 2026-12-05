@@ -2,6 +2,10 @@ sub init()
     i18nAttach(m.top)
     m.localState = loadLocalState()
     m.liveQueue = []
+    m.liveQueueKey = -1
+    ' Catalogo M3U: versao enviada a cada secao (so reenvia quando muda).
+    m.catalogVersion = 0
+    m.pushedCatalog = {}
     m.epg = {}
     m.sectionEyebrow = m.top.findNode("sectionEyebrow")
     m.sectionTitle = m.top.findNode("sectionTitle")
@@ -315,6 +319,7 @@ sub playCatalogItem(item as Object, resumePosition as Integer)
     if item = invalid or item.stream_url = invalid or item.stream_url = "" then return
     clearEpisodeQueue()
     m.liveQueue = []
+    m.liveQueueKey = -1
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.contentTitle = item.title
@@ -525,6 +530,9 @@ sub requestCategory(view as Object, kind as String, categoryId as String, catego
         return
     end if
     if m.xtream = invalid then return
+    if m.categoryTasks = invalid then m.categoryTasks = {}
+    ' Ja esta baixando (pre-carga ou ida e volta rapida): espera o mesmo pedido.
+    if m.categoryTasks.DoesExist(key) then return
     service = CreateObject("roSGNode", "CatalogService")
     service.mode = "category"
     service.kind = kind
@@ -532,7 +540,29 @@ sub requestCategory(view as Object, kind as String, categoryId as String, catego
     service.categoryName = categoryName
     service.xtream = m.xtream
     service.observeField("result", "onCategoryResult")
+    m.categoryTasks[key] = service
+    service.control = "RUN"
+end sub
+
+' Lista Xtream: baixa ja a categoria que a TV ao Vivo abre primeiro (a 1a visivel,
+' quando nao ha favoritos), para os canais aparecerem na hora ao entrar.
+sub prefetchFirstLiveCategory()
+    if not m.lazy or m.xtream = invalid then return
+    if savedCatalogItems("live").count() > 0 then return
+    categories = visibleCategoryList(m.liveCategories, "live")
+    if categories = invalid or categories.count() = 0 then return
+    first = categories[0]
+    key = "live:" + first.id
+    if m.categoryCache.DoesExist(key) then return
     if m.categoryTasks = invalid then m.categoryTasks = {}
+    if m.categoryTasks.DoesExist(key) then return
+    service = CreateObject("roSGNode", "CatalogService")
+    service.mode = "category"
+    service.kind = "live"
+    service.categoryId = first.id
+    service.categoryName = first.name
+    service.xtream = m.xtream
+    service.observeField("result", "onCategoryResult")
     m.categoryTasks[key] = service
     service.control = "RUN"
 end sub
@@ -756,7 +786,24 @@ end function
 
 sub onHiddenCategoriesChanged()
     m.hiddenFilter = invalid
+    bumpCatalogVersion()
 end sub
+
+' Catalogo M3U mudou (nova lista ou categorias ocultas): as secoes recebem de novo.
+sub bumpCatalogVersion()
+    m.catalogVersion = m.catalogVersion + 1
+    m.pushedCatalog = {}
+end sub
+
+' Lista M3U: a secao ja tem esta versao do catalogo? (copiar milhares de itens
+' para a secao a cada entrada travava a navegacao e voltava ao 1o canal).
+function catalogAlreadyPushed(section as Integer) as Boolean
+    key = section.ToStr()
+    pushed = m.pushedCatalog[key]
+    if pushed <> invalid and pushed = m.catalogVersion then return true
+    m.pushedCatalog[key] = m.catalogVersion
+    return false
+end function
 
 function hiddenFilter() as Object
     if m.hiddenFilter <> invalid then return m.hiddenFilter
@@ -861,7 +908,13 @@ sub pushSectionCatalog()
         if m.selectedIndex = 3 then m.seriesView.callFunc("setCatalog", { lazy: true, categories: visibleCategoryList(m.seriesCategories, "series") })
         if m.selectedIndex = 4 then m.searchView.callFunc("setCatalog", { lazy: true, items: [] })
     else
-        if m.selectedIndex >= 1 and m.selectedIndex <= 4 then visible = visibleItems(m.catalog)
+        if m.selectedIndex < 1 or m.selectedIndex > 4 then return
+        if catalogAlreadyPushed(m.selectedIndex) then
+            ' Mesma lista: a TV ao Vivo so atualiza favoritos e mantem a posicao.
+            if m.selectedIndex = 1 then m.liveTVView.callFunc("setCatalog", { sameCatalog: true })
+            return
+        end if
+        visible = visibleItems(m.catalog)
         if m.selectedIndex = 1 then m.liveTVView.callFunc("setCatalog", { items: visible, categories: visibleCategoryNames(m.categories) })
         if m.selectedIndex = 2 then m.moviesView.callFunc("setCatalog", { items: visible })
         if m.selectedIndex = 3 then m.seriesView.callFunc("setCatalog", { items: visible })
@@ -874,7 +927,19 @@ sub onLivePlayRequested()
     if request = invalid or request.item = invalid then return
     item = request.item
     if item = invalid or item.stream_url = invalid or item.stream_url = "" then return
-    playLiveItem(item, request.channels, request.index)
+    ' A fila so e lida (e copiada para o player) quando a lista da TV ao Vivo mudou.
+    channels = request.channels
+    key = request.queueKey
+    if key <> invalid then
+        if key = m.liveQueueKey and m.liveQueue <> invalid and m.liveQueue.count() > 0 then
+            channels = invalid
+        else
+            channels = m.liveTVView.channelQueue
+            if channels = invalid then channels = [item]
+        end if
+    end if
+    playLiveItem(item, channels, request.index)
+    if key <> invalid then m.liveQueueKey = key
 end sub
 
 ' TV ao Vivo pediu para o player bufferizar o canal em foco (ou cancelar).
@@ -890,6 +955,7 @@ sub playLiveItem(item as Object, channels as Dynamic, index as Integer)
     if channels <> invalid then
         m.liveQueue = channels
         m.playerView.liveQueue = channels
+        m.liveQueueKey = -1
     end if
     m.playerView.liveIndex = index
     m.playerView.liveGuide = liveGuideFor(item)
@@ -1009,6 +1075,7 @@ sub onTrailerRequested()
     if isParentallyBlockedItem(trailer.category, trailer.id) then return
     clearEpisodeQueue()
     m.liveQueue = []
+    m.liveQueueKey = -1
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.contentTitle = trailer.title
@@ -1035,6 +1102,7 @@ sub onEpisodeRequested()
     end if
     m.episodeQueueIndex = 0
     m.liveQueue = []
+    m.liveQueueKey = -1
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.contentTitle = episode.title
@@ -1063,6 +1131,7 @@ sub onNextEpisodeRequested()
     if isParentallyBlockedItem(episode.category, episode.parentId) then return
     m.episodeQueueIndex = nextIndex
     m.liveQueue = []
+    m.liveQueueKey = -1
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.contentTitle = episode.title
@@ -1236,6 +1305,7 @@ sub onCatalogResult()
     ' Hora do servidor para o guia quando o relogio do aparelho esta errado (ServerClock).
     if result.clockOffset <> invalid then m.global.clockOffset = result.clockOffset
     m.hiddenFilter = invalid
+    bumpCatalogVersion()
     m.categoryCache = {}
     m.categoryCacheOrder = []
     m.searchItems = []
@@ -1248,6 +1318,7 @@ sub onCatalogResult()
         m.seedItems = result.channels
         rebuildCatalogPool()
         startRecentTitles()
+        prefetchFirstLiveCategory()
     else
         m.xtream = invalid
         m.seedItems = invalid
@@ -1313,8 +1384,9 @@ function liveGuideFor(item as Object) as Object
     key = epgKeyFor(item)
     if key = "" then return guide
     if m.epg = invalid or m.epg[key] = invalid then return guide
-    programmes = m.epg[key]
-    if programmes = invalid or programmes.count() = 0 then return guide
+    ' So programas que ainda nao acabaram (o guia fica na memoria por horas).
+    programmes = liveProgrammesNow(m.epg[key])
+    if programmes.count() = 0 then return guide
     guide.now = programmes[0]
     if programmes.count() > 1 then guide.next = programmes[1]
     return guide
@@ -1506,6 +1578,7 @@ sub onCatchupProgrammeSelected()
     m.catchupView.visible = false
     clearEpisodeQueue()
     m.liveQueue = []
+    m.liveQueueKey = -1
     m.playerView.liveQueue = []
     m.playerView.liveIndex = 0
     m.playerView.liveGuide = invalid
