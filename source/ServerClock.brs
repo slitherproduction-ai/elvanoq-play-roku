@@ -52,3 +52,19 @@ function computeClockOffset(headerOffsets as Object, timestampNow as Dynamic, re
     if hours <> 0 and abs(hours) <= 14 and abs(candidate - hours * 3600) < 120 then return 0
     return candidate
 end function
+
+' Programas do guia que ainda nao terminaram (pela hora do servidor). O guia
+' de cada canal e baixado uma vez; sem isto, depois de algumas horas o "Agora"
+' mostrava um programa que ja tinha acabado.
+function liveProgrammesNow(list as Dynamic) as Object
+    out = []
+    if type(list) <> "roArray" then return out
+    now = serverNowSeconds()
+    for each programme in list
+        if type(programme) = "roAssociativeArray" then
+            stopSec = programme.stopSec
+            if stopSec = invalid or stopSec = 0 or stopSec > now then out.push(programme)
+        end if
+    end for
+    return out
+end function

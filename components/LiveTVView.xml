@@ -8,6 +8,11 @@
     <field id="searchRequested" type="assocarray" alwaysNotify="true" />
     <!-- Canal em foco para o player ja bufferizar (vazio = cancelar). -->
     <field id="prebufferRequest" type="string" alwaysNotify="true" />
+    <!-- Fila de canais para o player: so e regravada quando a lista visivel muda
+         (playRequested leva so a versao, queueKey). -->
+    <field id="channelQueue" type="array" />
+    <!-- Player que toca a previa no quadro acima (definido pelo AppShell). -->
+    <field id="player" type="node" onChange="onPlayerSet" />
     <function name="moveChannel" />
     <function name="moveFocus" />
     <function name="activateRight" />
@@ -35,6 +40,7 @@
   <script type="text/brightscript" uri="pkg:/source/LocalState.brs" />
   <script type="text/brightscript" uri="pkg:/source/ServerClock.brs" />
   <script type="text/brightscript" uri="pkg:/source/ChannelGroups.brs" />
+  <script type="text/brightscript" uri="pkg:/source/ElvDns.brs" />
   <children>
     <!-- Fundo do catalogo igual a Filmes e Series (Android 2.17.88). -->
     <Poster width="1920" height="1080" uri="pkg:/images/canvas/catalog_bg.jpg" />
@@ -188,7 +194,7 @@
 
     <!-- Previa 16:9 de 626x352 com selo Ao vivo, titulo + numero, tempos, guia com AGORA -->
     <RoundRect translation="[1230,104]" width="626" height="352" color="0x000000FF" radius="16" />
-    <Video id="preview" translation="[1230,104]" width="626" height="352" enableUI="false" />
+    <!-- A previa toca no Video do player (PlayerView), posicionado sobre este quadro. -->
     <Group id="liveBadge" visible="false">
       <RoundRect translation="[1247,121]" width="112" height="32" color="0x080B11B3" radius="10" />
       <RoundRect translation="[1260,133]" width="9" height="9" color="0xFF5A5FFF" radius="4" />
@@ -216,7 +222,17 @@
     <Label id="guideTime3" translation="[1230,743]" width="80" height="27" vertAlign="center" />
     <Label id="guideName3" translation="[1320,743]" width="410" height="27" vertAlign="center" />
     <Label id="guideNowTag" translation="[1746,592]" text="AGORA" width="96" height="27" horizAlign="right" vertAlign="center" visible="false" />
-    <Label id="previewHint" translation="[1230,803]" text="→ prévia · OK tela cheia · * favorito" width="626" height="28" />
+    <!-- Teclas em destaque: OK tela cheia e * favoritar (o * gerava duvida so em texto). -->
+    <Group id="keyHints" translation="[1230,798]">
+      <RoundRect id="okChip" width="56" height="40" color="0x00000000" borderColor="0xEEF2F859" radius="10" />
+      <Label id="okChipText" width="56" height="40" text="OK" horizAlign="center" vertAlign="center" />
+      <Label id="okHintText" translation="[68,0]" width="150" height="40" text="Tela cheia" vertAlign="center" />
+      <RoundRect id="favChip" translation="[210,0]" width="40" height="40" color="0x7FB2FF29" borderColor="0x7FB2FFB3" radius="20" />
+      <Label id="favChipText" translation="[210,4]" width="40" height="40" text="*" horizAlign="center" vertAlign="center" />
+      <Poster id="favHintHeart" translation="[262,10]" width="20" height="20" uri="pkg:/images/canvas/icon_heart_outline.png" blendColor="0xEEF2F8FF" />
+      <Label id="favHintText" translation="[292,0]" width="334" height="40" text="Favoritar este canal" vertAlign="center" />
+    </Group>
+    <Label id="previewHint" translation="[1230,922]" text="" width="626" height="28" />
     <RoundRect id="archiveBadge" translation="[1230,852]" width="626" height="56" color="0x2F7BFF33" radius="14" borderColor="0x7FB2FF55" visible="false" />
     <Label id="archiveHint" translation="[1230,852]" width="626" height="56" horizAlign="center" vertAlign="center" text="Replay ou Voltar rápido   •   Rever programas" visible="false" />
     <Label id="emptyState" translation="[496,420]" width="660" height="60" wrap="true" horizAlign="center" visible="false" />

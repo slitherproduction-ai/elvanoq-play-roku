@@ -1,6 +1,8 @@
 sub init()
     i18nAttach(m.top)
-    m.preview = m.top.findNode("preview")
+    ' A previa toca no Video do player (m.player), no quadro da previa.
+    m.player = invalid
+    m.previewUrl = ""
     m.previewReleaseTimer = m.top.findNode("previewReleaseTimer")
     m.previewReleaseTimer.observeField("fire", "onPreviewReleased")
     ' Prebuffer: foco parado num canal por 0,8 s -> o player ja conecta e
@@ -31,13 +33,21 @@ sub init()
     m.categoryOffset = 0
     m.focusColumn = "channels"
     m.localState = loadLocalState()
+    rebuildFavoriteIds()
+    ' Versao da lista visivel: a fila so vai de novo ao player quando ela muda.
+    m.queueVersion = 0
+    m.sentQueueVersion = -1
+    m.channelsByCategory = {}
     m.epg = {}
     m.epgRequested = {}
+    ' Tasks do guia em andamento (referencia guardada ate o resultado) e
+    ' horario para tentar de novo um canal cujo guia falhou.
+    m.epgTasks = {}
+    m.epgRetryAt = {}
     m.epgTimer = CreateObject("roSGNode", "Timer")
     m.epgTimer.duration = 0.7
     m.epgTimer.repeat = false
     m.epgTimer.observeField("fire", "onEpgTimer")
-    m.preview.observeField("state", "onPreviewState")
     m.categoryLabels = []
     m.channelLabels = []
     m.channelLogos = []
@@ -134,6 +144,27 @@ sub init()
     m.epgNext.color = "0x8C97A8FF"
     m.previewTitle.font = appFont(28, "bold")
     m.previewHint.font = appFont(20, "regular")
+    ' Teclas OK e * em destaque embaixo da previa.
+    m.keyHints = m.top.findNode("keyHints")
+    m.okChipText = m.top.findNode("okChipText")
+    m.okChipText.font = appFont(17, "bold")
+    m.okChipText.color = "0xEEF2F8FF"
+    m.okHintText = m.top.findNode("okHintText")
+    m.okHintText.font = appFont(21, "regular")
+    m.okHintText.color = "0xB8C1CEFF"
+    m.favChip = m.top.findNode("favChip")
+    m.favChipText = m.top.findNode("favChipText")
+    m.favChipText.font = appFont(34, "bold")
+    m.favChipText.color = "0xBFD7FFFF"
+    m.favHintHeart = m.top.findNode("favHintHeart")
+    m.favHintText = m.top.findNode("favHintText")
+    m.favHintText.font = appFont(21, "semibold")
+    m.favToastTimer = CreateObject("roSGNode", "Timer")
+    m.favToastTimer.duration = 2.2
+    m.favToastTimer.repeat = false
+    m.favToastTimer.observeField("fire", "onFavToastTimer")
+    m.favToast = false
+    m.favToastText = ""
     m.epgNow.font = appFont(22, "regular")
     m.epgNext.font = appFont(20, "regular")
     m.previewMeta = m.top.findNode("previewMeta")
@@ -196,14 +227,40 @@ end sub
 sub setCatalog(payload as Object)
     if payload = invalid or type(payload) <> "roAssociativeArray" then return
     m.localState = loadLocalState()
+    rebuildFavoriteIds()
     if payload.lazy = true then
         setLazyCatalog(payload)
         return
     end if
+    ' Lista M3U sem mudanca desde a ultima entrada: mantem categoria e canal
+    ' (como nas listas Xtream) e so atualiza os favoritos.
+    if payload.sameCatalog = true then
+        if m.lazy <> true and m.categories.count() > m.selectedCategoryIndex and m.categories[m.selectedCategoryIndex] = "Favoritos" then
+            applyCategory()
+        else
+            renderGuide()
+            schedulePrebuffer()
+        end if
+        return
+    end if
+    if payload.items = invalid then payload.items = []
     m.lazy = false
     m.allChannels = []
+    ' Canais por categoria montados uma vez: trocar de categoria nao percorre a lista inteira.
+    m.channelsByCategory = {}
+    m.channelsByCategory.SetModeCaseSensitive()
     for each item in payload.items
-        if item.type = invalid or item.type = "live" then m.allChannels.push(item)
+        if item.type = invalid or item.type = "live" then
+            m.allChannels.push(item)
+            key = ""
+            if item.category <> invalid then key = item.category
+            bucket = m.channelsByCategory[key]
+            if bucket = invalid then
+                bucket = []
+                m.channelsByCategory[key] = bucket
+            end if
+            bucket.push(item)
+        end if
     end for
     m.allCategories = ["Todas", "Favoritos"]
     m.allCategoryIds = ["", ""]
@@ -233,7 +290,12 @@ sub setLazyCatalog(payload as Object)
     if categories.count() > 0 then signature = signature + ":" + categories[0].id + ":" + categories[categories.count() - 1].id
     if m.lazy and m.lazySignature = signature then
         ' Secao reaberta: mantem a posicao; so atualiza Favoritos se estiver nela.
-        if m.selectedCategoryIndex = 0 then applyCategory() else renderGuide()
+        if m.selectedCategoryIndex = 0 then
+            applyCategory()
+        else
+            renderGuide()
+            schedulePrebuffer()
+        end if
         return
     end if
     m.lazy = true
@@ -275,6 +337,7 @@ sub setCategoryItems(payload as Object)
     m.channelOffset = 0
     m.isLoading = false
     renderGuide()
+    schedulePrebuffer()
 end sub
 
 sub applyCategory()
@@ -296,23 +359,27 @@ sub applyCategory()
         end if
         filterChannels()
         renderGuide()
+        schedulePrebuffer()
         return
     end if
     m.categoryChannels = []
-    selectedCategory = m.categories[m.selectedCategoryIndex]
-    favoriteGroups = {}
-    if selectedCategory = "Favoritos" then favoriteGroups = favoriteGroupKeys()
-    for each channel in m.allChannels
-        if selectedCategory = "Todas" or channel.category = selectedCategory then
-            m.categoryChannels.push(channel)
-        else if selectedCategory = "Favoritos" and (isFavorite(channel.id) or favoriteGroups.DoesExist(channelGroupId(channel))) then
-            m.categoryChannels.push(channel)
-        end if
-    end for
+    selectedCategory = ""
+    if m.selectedCategoryIndex < m.categories.count() then selectedCategory = m.categories[m.selectedCategoryIndex]
+    if selectedCategory = "Todas" then
+        m.categoryChannels = m.allChannels
+    else if selectedCategory = "Favoritos" then
+        favoriteGroups = favoriteGroupKeys()
+        for each channel in m.allChannels
+            if isFavorite(channel.id) or favoriteGroups.DoesExist(channelGroupId(channel)) then m.categoryChannels.push(channel)
+        end for
+    else if m.channelsByCategory <> invalid and m.channelsByCategory.DoesExist(selectedCategory) then
+        m.categoryChannels = m.channelsByCategory[selectedCategory]
+    end if
     filterChannels()
     m.selectedIndex = 0
     m.channelOffset = 0
     renderGuide()
+    schedulePrebuffer()
 end sub
 
 sub renderGuide()
@@ -373,6 +440,7 @@ sub renderGuide()
             m.channelInitials[index].visible = false
         end for
         updateFocus()
+        m.keyHints.visible = false
         m.previewTitle.text = ""
         m.previewMeta.text = ""
         m.liveBadge.visible = false
@@ -460,6 +528,13 @@ sub moveChannel(delta as Integer)
     nextIndex = m.selectedIndex + delta
     if nextIndex < 0 then nextIndex = 0
     if nextIndex > m.visibleChannels.count() - 1 then nextIndex = m.visibleChannels.count() - 1
+    ' Saiu do canal da previa: solta a conexao ja, para o servidor liberar
+    ' antes da proxima previa (listas de 1 tela recusavam o canal seguinte).
+    if nextIndex <> m.selectedIndex then
+        m.favToast = false
+        cancelPrebuffer()
+        if m.previewUrl <> "" then stopPreview()
+    end if
     m.selectedIndex = nextIndex
     if m.selectedIndex < m.channelOffset then
         m.channelOffset = m.selectedIndex
@@ -479,17 +554,20 @@ sub schedulePrebuffer()
     m.prebufferTimer.control = "start"
 end sub
 
+' Previa automatica (como no Android): com o foco parado ~0,8 s num canal, a
+' previa ja comeca a tocar no quadro, sem apertar ->. Como e o mesmo video da
+' tela cheia, no OK ele so cresce (substitui o prebuffer escondido).
 sub onPrebufferTimer()
     if m.top.visible <> true or m.focusColumn <> "channels" or m.searchFocus then return
-    ' Com a previa tocando, ela ja ocupa a conexao: nao bufferiza outro canal.
-    if m.preview.content <> invalid or m.visibleChannels.count() = 0 then return
+    if m.visibleChannels.count() = 0 then return
+    ' Player em tela cheia (ou rever programa) por cima da lista: nada a fazer.
+    if m.player <> invalid and m.player.visible = true and m.player.previewActive <> true then return
     selected = m.visibleChannels[m.selectedIndex]
-    if selected.sources <> invalid and selected.sources.count() > 0 then selected = selected.sources[0]
+    ' Previa ja tocando neste canal (ou numa fonte dele): mantem.
+    if rowItemForUrl(selected, m.previewUrl) <> invalid then return
     if selected.stream_url = invalid or selected.stream_url = "" then return
     if isParentallyBlockedItem(selected.category, selected.id) then return
-    if m.prebufferId = selected.id then return
-    m.prebufferId = selected.id
-    m.top.prebufferRequest = selected.stream_url
+    startPreview(selected)
 end sub
 
 sub cancelPrebuffer()
@@ -512,6 +590,7 @@ sub moveCategory(delta as Integer)
         m.categoryOffset = m.selectedCategoryIndex - (m.rows - 1)
     end if
     stopPreview()
+    cancelPrebuffer()
     applyCategory()
 end sub
 
@@ -578,13 +657,13 @@ sub updateSelection()
     end if
     m.liveBadge.visible = true
     placePreviewMeta(selected)
-    favoriteHint = ""
-    if isRowFavorite(selected) then favoriteHint = " · Favorito"
-    m.previewHint.text = "→ prévia · OK tela cheia · * favorito" + favoriteHint
+    m.previewHint.text = ""
+    renderKeyHints(selected)
     hasArchive = channelHasArchive(selected)
     m.archiveBadge.visible = hasArchive
     m.archiveHint.visible = hasArchive
     epgId = epgKeyFor(selected)
+    refreshEpgEntry(epgId)
     if epgId <> "" and m.epg[epgId] <> invalid and m.epg[epgId].count() > 0 then
         m.epgNow.text = "Agora: " + programmeLabel(m.epg[epgId][0])
         updateEpgProgress(m.epg[epgId][0])
@@ -609,6 +688,36 @@ sub updateSelection()
     end if
 end sub
 
+' Guia ja baixado do canal: tira os programas que acabaram e, quando sobra
+' pouco (ou o pedido anterior falhou ha mais de 2 min), pede de novo.
+sub refreshEpgEntry(key as String)
+    if key = "" or m.epg[key] = invalid then return
+    if m.epgTasks.DoesExist(key) then return
+    ' Guia por canal (get_short_epg) pode ser pedido de novo; o XMLTV completo so e podado.
+    fetched = (m.epgRequested[key] = true)
+    list = m.epg[key]
+    retryAt = invalid
+    if fetched then retryAt = m.epgRetryAt[key]
+    if retryAt <> invalid then
+        if serverNowSeconds() < retryAt then return
+        m.epgRetryAt.Delete(key)
+        m.epg.Delete(key)
+        m.epgRequested[key] = false
+        return
+    end if
+    if list.count() = 0 then return
+    current = liveProgrammesNow(list)
+    if current.count() = list.count() then return
+    m.epg[key] = current
+    if fetched and current.count() < 2 then
+        ' Mostra o que restou e busca a programacao seguinte.
+        m.epgRequested[key] = false
+        if current.count() = 0 then m.epg.Delete(key)
+        m.epgTimer.control = "stop"
+        m.epgTimer.control = "start"
+    end if
+end sub
+
 sub onEpgTimer()
     if m.visibleChannels = invalid or m.visibleChannels.count() = 0 then return
     selected = m.visibleChannels[m.selectedIndex]
@@ -624,7 +733,9 @@ sub onEpgTimer()
     task.streamId = safeTrim(selected.stream_id)
     task.epgKey = key
     task.observeField("result", "onShortEpgResult")
-    m.epgTasks = task
+    ' Uma referencia por canal ate o resultado: antes so a ultima ficava guardada
+    ' e o guia de um canal anterior podia nunca chegar ("Carregando guia..." fixo).
+    m.epgTasks[key] = task
     task.control = "RUN"
 end sub
 
@@ -632,8 +743,15 @@ sub onShortEpgResult(event as Object)
     task = event.getRoSGNode()
     result = task.result
     key = task.epgKey
+    m.epgTasks.Delete(key)
     programmes = []
-    if result <> invalid and result.ok = true and result.entries <> invalid and result.entries[key] <> invalid then programmes = result.entries[key]
+    if result <> invalid and result.ok = true and result.entries <> invalid and result.entries[key] <> invalid then
+        programmes = result.entries[key]
+        m.epgRetryAt.Delete(key)
+    else
+        ' Falha (rede ou servidor): tenta de novo daqui a 2 min, nao para sempre "sem guia".
+        m.epgRetryAt[key] = serverNowSeconds() + 120
+    end if
     m.epg[key] = programmes
     update = {}
     update[key] = programmes
@@ -643,12 +761,73 @@ sub onShortEpgResult(event as Object)
     end if
 end sub
 
+' "[OK] Tela cheia   [*] ♡ Favoritar este canal" (ou "Tirar dos favoritos").
+' Depois do *, o texto confirma por 2 s o que aconteceu.
+sub renderKeyHints(selected as Dynamic)
+    if selected = invalid then
+        m.keyHints.visible = false
+        return
+    end if
+    m.keyHints.visible = true
+    m.okHintText.text = "Tela cheia"
+    m.measure.font = m.okHintText.font
+    m.measure.text = m.okHintText.text
+    favX = 68 + Int(m.measure.boundingRect().width) + 34
+    m.favChip.translation = [favX, 0]
+    m.favChipText.translation = [favX, 4]
+    m.favHintHeart.translation = [favX + 52, 10]
+    m.favHintText.translation = [favX + 82, 0]
+    m.favHintText.width = 626 - favX - 82
+    favorite = isRowFavorite(selected)
+    if favorite then
+        m.favHintHeart.uri = "pkg:/images/canvas/icon_heart_white.png"
+        m.favHintHeart.blendColor = "0xFF5A5FFF"
+    else
+        m.favHintHeart.uri = "pkg:/images/canvas/icon_heart_outline.png"
+        m.favHintHeart.blendColor = "0xEEF2F8FF"
+    end if
+    if m.favToast then
+        m.favHintText.text = m.favToastText
+        m.favHintText.color = "0x7FB2FFFF"
+    else
+        if favorite then m.favHintText.text = "Tirar dos favoritos" else m.favHintText.text = "Favoritar este canal"
+        m.favHintText.color = "0xEEF2F8FF"
+    end if
+end sub
+
+' Confirmacao do * (o texto aparece no lugar da dica por 2 s).
+sub startFavoriteToast(added as Boolean)
+    m.favToast = true
+    if added then m.favToastText = "Adicionado aos favoritos" else m.favToastText = "Removido dos favoritos"
+    m.favToastTimer.control = "stop"
+    m.favToastTimer.control = "start"
+end sub
+
+sub onFavToastTimer()
+    m.favToast = false
+    if m.visibleChannels.count() > 0 and m.selectedIndex < m.visibleChannels.count() then renderKeyHints(m.visibleChannels[m.selectedIndex])
+end sub
+
+sub onPlayerSet()
+    m.player = m.top.player
+    if m.player <> invalid then m.player.observeField("previewState", "onPreviewState")
+end sub
+
 sub onPreviewState()
-    state = m.preview.state
-    if state = "error" then
-        m.previewHint.text = "Prévia falhou (código " + safeTrim(str(m.preview.errorCode)) + "). OK para tentar em tela cheia."
+    if m.player = invalid then return
+    state = m.player.previewState
+    if state = "stopped" then
+        ' Virou tela cheia ou foi parada pelo app.
+        m.previewUrl = ""
+        return
+    end if
+    if m.previewUrl = "" then return
+    if left(state, 6) = "error:" then
+        m.previewHint.text = "Prévia falhou (código " + mid(state, 7) + "). OK para tentar em tela cheia."
     else if state = "buffering" then
         m.previewHint.text = "Carregando prévia…"
+    else if state = "playing" then
+        m.previewHint.text = ""
     end if
 end sub
 
@@ -670,16 +849,10 @@ sub playSelected()
         m.previewHint.text = "Conteúdo protegido. Valide o PIN em Ajustes para continuar."
         return
     end if
-    ' A previa usa outro Video: solta o prebuffer do player antes. Em lista sem
-    ' 2 conexoes livres, espera o servidor liberar (mesmos 1,2 s do OK).
-    hadPrebuffer = m.prebufferId <> ""
-    cancelPrebuffer()
-    if hadPrebuffer and freeConnections() < 2 then
-        m.previewHint.text = "Carregando prévia…"
-        m.previewStartTimer.control = "stop"
-        m.previewStartTimer.control = "start"
-        return
-    end if
+    ' A previa usa o mesmo Video do prebuffer: o player aproveita a conexao ja
+    ' aberta deste canal (sem soltar e esperar o servidor).
+    m.prebufferTimer.control = "stop"
+    m.prebufferId = ""
     startPreview(selected)
 end sub
 
@@ -695,16 +868,11 @@ function freeConnections() as Integer
 end function
 
 sub startPreview(selected as Object)
-    content = CreateObject("roSGNode", "ContentNode")
-    previewUrl = preferredLiveUrl(selected.stream_url)
-    content.url = previewUrl
-    content.title = selected.title
-    previewFormat = streamFormatForUrl(previewUrl)
-    if previewFormat <> "" then content.streamFormat = previewFormat
-    content.live = true
-    m.preview.content = content
-    m.preview.control = "play"
-    m.previewHint.text = "Prévia em execução  •  OK para assistir em tela cheia"
+    if m.player = invalid or selected = invalid or selected.stream_url = invalid or selected.stream_url = "" then return
+    ' O player monta o conteudo (formato lembrado e DNS seguro, como na tela cheia).
+    m.previewUrl = selected.stream_url
+    m.player.previewUrl = selected.stream_url
+    m.previewHint.text = "Carregando prévia…"
 end sub
 
 sub openSelected()
@@ -714,12 +882,38 @@ sub openSelected()
         m.previewHint.text = "Conteúdo protegido. Valide o PIN em Ajustes para continuar."
         return
     end if
-    request = { item: selected, channels: m.visibleChannels, index: m.selectedIndex }
-    hadPreview = (m.preview.content <> invalid)
+    ' A fila (milhares de canais em "Todas") era copiada 3 a 4 vezes a cada OK
+    ' antes de o canal comecar a abrir. Agora so vai quando a lista mudou.
+    if m.sentQueueVersion <> m.queueVersion then
+        m.top.channelQueue = m.visibleChannels
+        m.sentQueueVersion = m.queueVersion
+    end if
+    request = { item: selected, index: m.selectedIndex, queueKey: m.queueVersion }
+    ' Previa deste mesmo canal tocando: o player so amplia o video (sem nova
+    ' conexao e sem a espera de 1,2 s das listas de 1 tela).
+    previewItem = rowItemForUrl(selected, m.previewUrl)
+    if previewItem <> invalid then
+        ' Linha agrupada: abre a fonte que a previa ja esta tocando.
+        request.item = previewItem
+        m.previewUrl = ""
+        m.prebufferTimer.control = "stop"
+        m.prebufferId = ""
+        m.top.playRequested = request
+        return
+    end if
+    hadPreview = (m.previewUrl <> "")
     stopPreview()
+    waitMs = 0
+    if hadPreview then
+        waitMs = 1200
+    else if m.previewStopped = true and m.previewStopClock <> invalid then
+        ' Previa de outro canal solta ha pouco (o foco acabou de mudar).
+        waitMs = 1200 - m.previewStopClock.TotalMilliseconds()
+    end if
     ' Com 2 ou mais conexoes livres na lista, previa e tela cheia cabem juntas:
     ' abre na hora, sem a espera de 1,2 s (listas de 1 tela continuam esperando).
-    if freeConnections() >= 2 then hadPreview = false
+    if freeConnections() >= 2 then waitMs = 0
+    hadPreview = waitMs > 100
     ' O player ja esta com este canal no buffer: o prebuffer segue para o OK.
     m.prebufferTimer.control = "stop"
     m.prebufferId = ""
@@ -733,8 +927,20 @@ sub openSelected()
     if m.pendingOpen <> invalid then return
     m.pendingOpen = request
     m.previewHint.text = "Abrindo em tela cheia…"
+    m.previewReleaseTimer.duration = waitMs / 1000
     m.previewReleaseTimer.control = "start"
 end sub
+
+' A linha (ou uma das fontes dela) com esta URL, ou invalid.
+function rowItemForUrl(row as Dynamic, url as String) as Dynamic
+    if row = invalid or url = "" then return invalid
+    if row.stream_url <> invalid and row.stream_url = url then return row
+    if row.sources = invalid then return invalid
+    for each source in row.sources
+        if source.stream_url <> invalid and source.stream_url = url then return source
+    end for
+    return invalid
+end function
 
 sub onPreviewReleased()
     request = m.pendingOpen
@@ -746,6 +952,7 @@ end sub
 sub toggleFavorite()
     if m.searchFocus or m.visibleChannels.count() = 0 then return
     m.localState = loadLocalState()
+    rebuildFavoriteIds()
     selected = m.visibleChannels[m.selectedIndex]
     ' Linha agrupada: favorita se alguma fonte for; desmarcar tira todas.
     if selected.sources <> invalid then
@@ -763,6 +970,8 @@ sub toggleFavorite()
                 end if
             end for
             saveLocalState(m.localState)
+            rebuildFavoriteIds()
+            startFavoriteToast(false)
             renderGuide()
             return
         end if
@@ -776,9 +985,12 @@ sub toggleFavorite()
             m.localState.favorites = upsertLocalItem(m.localState.favorites, favorite)
         end for
         saveLocalState(m.localState)
+        rebuildFavoriteIds()
+        startFavoriteToast(true)
         renderGuide()
         return
     end if
+    added = not isFavorite(selected.id)
     if isFavorite(selected.id) then
         m.localState.favorites = removeLocalItem(m.localState.favorites, selected.id)
         if m.lazy then
@@ -796,6 +1008,8 @@ sub toggleFavorite()
         m.localState.favorites = upsertLocalItem(m.localState.favorites, favorite)
     end if
     saveLocalState(m.localState)
+    rebuildFavoriteIds()
+    startFavoriteToast(added)
     ' Na categoria Favoritos, remover um canal atualiza a lista.
     if m.categories[m.selectedCategoryIndex] = "Favoritos" then
         keepIndex = m.selectedIndex
@@ -844,17 +1058,35 @@ function isRowFavorite(row as Object) as Boolean
     return false
 end function
 
-function isFavorite(itemId as String) as Boolean
+' Ids dos favoritos num assocarray: isFavorite era uma volta na lista inteira
+' por canal (Favoritos de uma lista M3U grande = canais x favoritos comparacoes).
+sub rebuildFavoriteIds()
+    m.favoriteIds = {}
+    m.favoriteIds.SetModeCaseSensitive()
+    if m.localState = invalid or m.localState.favorites = invalid then return
     for each item in m.localState.favorites
-        if item.id = itemId then return true
+        if item.id <> invalid then m.favoriteIds[item.id] = true
     end for
-    return false
+end sub
+
+function isFavorite(itemId as Dynamic) as Boolean
+    if itemId = invalid or m.favoriteIds = invalid then return false
+    return m.favoriteIds.DoesExist(itemId)
 end function
 
 ' Para e descarrega a fonte: muitos Roku decodificam um video por vez.
 sub stopPreview()
-    m.preview.control = "stop"
-    m.preview.content = invalid
+    m.prebufferTimer.control = "stop"
+    ' Marca quando a previa foi solta: OK logo depois, em lista de 1 tela, espera
+    ' o resto dos 1,2 s para o servidor liberar a conexao.
+    if m.previewUrl <> "" then
+        if m.previewStopClock = invalid then m.previewStopClock = CreateObject("roTimespan")
+        m.previewStopClock.Mark()
+        m.previewStopped = true
+    end if
+    m.previewUrl = ""
+    ' O player so para se estiver em modo previa (a tela cheia nao e afetada).
+    if m.player <> invalid then m.player.previewUrl = ""
 end sub
 
 function focusColumnName() as String
@@ -904,6 +1136,7 @@ sub setSearchText(payload as Object)
             m.selectedCategoryIndex = 0
             m.categoryChannels = []
             m.visibleChannels = []
+            m.queueVersion = m.queueVersion + 1
             renderGuide()
         end if
     else
@@ -951,6 +1184,7 @@ end function
 
 ' Canais da categoria aberta filtrados pelo nome ou pelo programa atual.
 sub filterChannels()
+    m.queueVersion = m.queueVersion + 1
     if m.channelQuery = "" then
         m.visibleChannels = groupChannelRows(m.categoryChannels)
         return
@@ -1151,6 +1385,9 @@ end sub
 sub returnToChannel(payload as Object)
     if payload = invalid or payload.id = invalid then return
     if m.visibleChannels = invalid then return
+    ' O * do player pode ter mudado os favoritos: coracoes e dica atualizados.
+    m.localState = loadLocalState()
+    rebuildFavoriteIds()
     for index = 0 to m.visibleChannels.count() - 1
         if channelRowHasId(m.visibleChannels[index], payload.id) then
             m.selectedIndex = index
@@ -1161,10 +1398,19 @@ sub returnToChannel(payload as Object)
             m.searchFocus = false
             m.focusColumn = "channels"
             renderGuide()
-            playSelected()
+            if payload.previewUrl <> invalid and payload.previewUrl <> "" then
+                ' O video da tela cheia ja encolheu para a previa e segue tocando.
+                m.prebufferTimer.control = "stop"
+                m.prebufferId = ""
+                m.previewUrl = payload.previewUrl
+                m.previewHint.text = ""
+            else
+                playSelected()
+            end if
             return
         end if
     end for
+    if payload.previewUrl <> invalid and payload.previewUrl <> "" then stopPreview()
 end sub
 
 ' Canal em destaque (para o "rever programas" aberto pelo AppShell).

@@ -22,6 +22,7 @@
   <script type="text/brightscript" uri="pkg:/source/XtreamItems.brs" />
   <script type="text/brightscript" uri="pkg:/source/Catchup.brs" />
   <script type="text/brightscript" uri="pkg:/source/ListPrefs.brs" />
+  <script type="text/brightscript" uri="pkg:/source/ServerClock.brs" />
   <children>
     <Rectangle id="contentBackground" translation="[0,0]" width="1920" height="1080" color="0x080B11FF" />
     <Label id="sectionEyebrow" translation="[64,180]" text="ELVANOQ PLAY" width="900" height="36" />

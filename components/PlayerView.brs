@@ -106,6 +106,15 @@ sub init()
     m.zapKeys = m.top.findNode("zapKeys")
     m.zapHint.font = appFont(22, "regular")
     m.zapHint.color = "0xB8C1CEFF"
+    m.favKeyHint = m.top.findNode("favKeyHint")
+    m.favKeyHeart = m.top.findNode("favKeyHeart")
+    m.favKeyLabel = m.top.findNode("favKeyLabel")
+    m.favKeyLabel.font = appFont(22, "semibold")
+    m.favKeyLabel.color = "0xEEF2F8FF"
+    favKeyText = m.top.findNode("favKeyText")
+    favKeyText.font = appFont(36, "bold")
+    favKeyText.color = "0xBFD7FFFF"
+    m.top.observeField("liveFavorite", "renderFavoriteKey")
     m.sourcePanelBg = m.top.findNode("sourcePanelBg")
     m.sourcePanelTitle = m.top.findNode("sourcePanelTitle")
     m.sourcePanelTitle.font = appFont(20, "medium")
@@ -169,7 +178,25 @@ sub init()
     m.prebuffering = false
     m.prebufferFailed = false
     m.prebufferSource = ""
+    m.prebufferClock = CreateObject("roTimespan")
     m.top.observeField("prebufferUrl", "onPrebufferUrl")
+    ' Previa da TV ao Vivo neste mesmo Video (no quadro 626x352 da previa).
+    m.backdrop = m.top.findNode("backdrop")
+    m.previewBadge = m.top.findNode("previewBadge")
+    badgeText = m.top.findNode("previewBadgeText")
+    badgeText.font = appFont(19, "bold")
+    badgeText.color = "0xEEF2F8FF"
+    m.previewing = false
+    m.previewSource = ""
+    m.previewContent = invalid
+    m.top.observeField("previewUrl", "onPreviewUrl")
+    ' Troca de canal por ▲/▼: os toques seguidos se acumulam e so o canal final
+    ' abre (antes cada toque abria uma conexao, e listas de 1 tela recusavam).
+    m.zapIndex = -1
+    m.zapTimer = CreateObject("roSGNode", "Timer")
+    m.zapTimer.duration = 0.4
+    m.zapTimer.repeat = false
+    m.zapTimer.observeField("fire", "onZapTimer")
     m.top.observeField("streamUrl", "onStreamChanged")
     m.top.observeField("contentTitle", "onTitleChanged")
     m.selectedControl = 1
@@ -183,7 +210,14 @@ end sub
 
 sub onStreamChanged()
     if m.top.streamUrl = "" then return
-    reusePrebuffer = m.prebuffering and not m.prebufferFailed and m.prebufferSource = m.top.streamUrl
+    m.zapIndex = -1
+    m.zapTimer.control = "stop"
+    ' Prebuffer de mais de 25 s: ao vivo ficaria atrasado em relacao a transmissao
+    ' (ou o servidor ja derrubou a conexao parada e viria erro + reconexao). Abre do zero.
+    reusePrebuffer = m.prebuffering and not m.prebufferFailed and m.prebufferSource = m.top.streamUrl and m.prebufferClock.TotalSeconds() <= 25
+    ' OK na TV ao Vivo com a previa deste canal tocando: o video so cresce.
+    promotePreview = m.previewing and m.previewSource = m.top.streamUrl and m.previewContent <> invalid and m.video.state <> "error" and m.video.state <> "stopped" and m.video.state <> "finished"
+    if m.previewing then exitPreviewLayout()
     m.prebuffering = false
     closeSourcePanel()
     cancelNextEpisode(false)
@@ -232,6 +266,34 @@ sub onStreamChanged()
         showOsd()
         return
     end if
+    if promotePreview and isLivePlayback() then
+        content = m.previewContent
+        content.title = m.top.contentTitle
+        m.previewContent = invalid
+        m.previewSource = ""
+        m.catchupIndex = -1
+        m.catchupList = []
+        m.resumeNotice = false
+        m.currentContent = content
+        hideOpeningCover()
+        m.hint.text = "Voltar · Lista de canais"
+        if m.video.state = "playing" then
+            ' Ja tocando: o estado nao muda, entao marca aqui o que o "playing" marcaria.
+            m.hasPlayed = true
+            telOnPlaying()
+            rememberWorkingLiveFormat(content.url)
+            m.controlLabels[1].text = "Pausar"
+        else
+            if m.video.state = "paused" then m.video.control = "resume"
+            armOpenTimeout()
+        end if
+        m.stallTimer.control = "start"
+        renderLiveGuide()
+        showOsd()
+        return
+    end if
+    m.previewContent = invalid
+    m.previewSource = ""
     ' TV sem H.265: pula direto para HD/SD quando o canal e sabidamente HEVC,
     ' em vez de esperar o erro -5 (economiza alguns segundos por canal).
     if isLivePlayback() and m.hevcSupported <> true and shouldSkipHevcVariant(m.top.contentTitle) then
@@ -304,15 +366,38 @@ sub onStreamChanged()
     end if
 end sub
 
+' Programa no ar agora e o seguinte. O guia chega na abertura do canal: quando
+' o programa atual acaba, o "a seguir" vira o atual (antes a barra ficava cheia
+' e o titulo velho ate trocar de canal).
+function liveGuideNow() as Object
+    out = {}
+    guide = m.top.liveGuide
+    if guide = invalid then return out
+    current = guide.now
+    upcoming = guide.next
+    if type(current) <> "roAssociativeArray" then return out
+    nowSec = serverNowSeconds()
+    if current.stopSec <> invalid and current.stopSec > 0 and current.stopSec <= nowSec then
+        if type(upcoming) = "roAssociativeArray" and (upcoming.stopSec = invalid or upcoming.stopSec = 0 or upcoming.stopSec > nowSec) then
+            out["now"] = upcoming
+        end if
+        return out
+    end if
+    out["now"] = current
+    if type(upcoming) = "roAssociativeArray" then out["next"] = upcoming
+    return out
+end function
+
 sub renderLiveGuide()
-    if not isLivePlayback() or m.top.liveGuide = invalid or m.top.liveGuide.now = invalid then
+    guideNow = liveGuideNow()
+    if not isLivePlayback() or guideNow.now = invalid or m.zapIndex >= 0 then
         m.liveGuideLabel.visible = false
         m.liveNextLabel.visible = false
         return
     end if
     nowTitle = ""
-    if type(m.top.liveGuide.now) = "roAssociativeArray" and m.top.liveGuide.now.title <> invalid then nowTitle = m.top.liveGuide.now.title
-    nextText = programmeText(m.top.liveGuide.next)
+    if guideNow.now.title <> invalid then nowTitle = guideNow.now.title
+    nextText = programmeText(guideNow.next)
     if nowTitle = "" and nextText = "" then
         m.liveGuideLabel.visible = false
         m.liveNextLabel.visible = false
@@ -383,6 +468,15 @@ sub onVideoState()
         if state = "error" then m.prebufferFailed = true
         return
     end if
+    ' Previa: so informa a TV ao Vivo (sem reconexoes nem telas de erro).
+    if m.previewing then
+        if state = "error" then
+            m.top.previewState = "error:" + safeTrim(str(m.video.errorCode))
+        else
+            m.top.previewState = state
+        end if
+        return
+    end if
     if state = "playing" or state = "error" or state = "finished" or state = "stopped" then hideOpeningCover()
     if m.video.state = "error" then print "ELVANOQ video error code="; m.video.errorCode; " retry="; m.liveRetries
     telOnVideoState(state)
@@ -427,7 +521,10 @@ sub onVideoState()
         m.hint.text = "Reconectando ao canal… (" + safeTrim(str(m.liveRetries)) + "/3)"
         showOsd()
         ' Espera crescente (3, 6 e 9 s): uma queda curta de internet volta sozinha.
+        ' Canal que ainda nao abriu: a 1a nova tentativa sai em 1,5 s (em geral e o
+        ' servidor soltando a conexao anterior, nao queda de internet).
         m.retryTimer.duration = 3 * m.liveRetries
+        if m.liveRetries = 1 and m.hasPlayed <> true then m.retryTimer.duration = 1.5
         m.retryTimer.control = "start"
         return
     end if
@@ -587,7 +684,9 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     end if
     if key = "back" then
         persistProgress(false)
-        stopPlayback()
+        ' Ao vivo: o AppShell tenta encolher o video para a previa da TV ao Vivo
+        ' (shrinkToPreview); se nao der, ele mesmo para a reproducao.
+        if not (isLivePlayback() and m.catchupIndex < 0) then stopPlayback()
         m.top.closeRequested = true
         return true
     end if
@@ -643,8 +742,9 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         return true
     end if
     if key = "options" and isLivePlayback() then
+        wasFavorite = m.top.liveFavorite = true
         m.top.favoriteRequested = { id: m.top.contentId, title: m.top.contentTitle, category: m.top.contentCategory }
-        m.hint.text = "Favorito atualizado."
+        if wasFavorite then m.hint.text = "Removido dos favoritos" else m.hint.text = "Adicionado aos favoritos"
         showOsd()
         return true
     end if
@@ -718,8 +818,104 @@ sub onPrebufferUrl()
     m.prebufferContent = content
     m.prebufferFailed = false
     m.prebuffering = true
+    m.prebufferClock.Mark()
     m.video.content = content
     m.video.control = "prebuffer"
+end sub
+
+' ---------- Previa da TV ao Vivo neste Video ----------
+' A TV ao Vivo pede a previa aqui (previewUrl). O mesmo Video toca no quadro da
+' previa; no OK (streamUrl igual) ele so cresce para a tela cheia e no Voltar
+' encolhe de volta (shrinkToPreview), sem fechar e abrir outra conexao. Antes
+' eram dois Video: listas de 1 tela esperavam 1,2 s o servidor soltar a previa.
+sub onPreviewUrl()
+    url = m.top.previewUrl
+    if url = "" then
+        if not m.previewing then return
+        m.video.control = "stop"
+        m.video.content = invalid
+        exitPreviewLayout()
+        m.previewSource = ""
+        m.previewContent = invalid
+        m.top.visible = false
+        return
+    end if
+    ' Tela cheia em uso (nao previa): nao mexe.
+    if m.top.visible and not m.previewing then return
+    if m.previewing and m.previewSource = url and m.video.state <> "error" and m.video.state <> "stopped" then return
+    m.zapTimer.control = "stop"
+    m.zapIndex = -1
+    m.retryTimer.control = "stop"
+    m.stallTimer.control = "stop"
+    m.openTimer.control = "stop"
+    ' Canal ja bufferizado pelo prebuffer: aproveita a mesma conexao.
+    reuse = m.prebuffering and not m.prebufferFailed and m.prebufferSource = url and m.prebufferContent <> invalid and m.prebufferClock.TotalSeconds() <= 25
+    m.prebuffering = false
+    if reuse then
+        content = m.prebufferContent
+    else
+        liveUrl = preferredLiveUrl(url)
+        content = CreateObject("roSGNode", "ContentNode")
+        ElvDns_ApplyToContent(content, liveUrl)
+        streamFormat = streamFormatForUrl(liveUrl)
+        if streamFormat <> "" then content.streamFormat = streamFormat
+        content.live = true
+    end if
+    m.prebufferContent = invalid
+    m.previewSource = url
+    m.previewContent = content
+    enterPreviewLayout()
+    if not reuse then m.video.content = content
+    m.video.control = "play"
+    m.top.previewState = "buffering"
+end sub
+
+' Volta da tela cheia do ao vivo para a TV ao Vivo: o video encolhe e segue
+' tocando como previa. Devolve a URL do canal, ou "" se nao da (erro, rever...).
+function shrinkToPreview(params = invalid as Dynamic) as String
+    if not isLivePlayback() or m.catchupIndex >= 0 or m.errorPanel.visible then return ""
+    state = m.video.state
+    if state <> "playing" and state <> "buffering" and state <> "paused" then return ""
+    if m.currentContent = invalid or m.top.streamUrl = "" then return ""
+    m.zapTimer.control = "stop"
+    m.zapIndex = -1
+    m.retryTimer.control = "stop"
+    m.stallTimer.control = "stop"
+    m.openTimer.control = "stop"
+    m.seekTimer.control = "stop"
+    closeSourcePanel()
+    hideOpeningCover()
+    m.previewSource = m.top.streamUrl
+    m.previewContent = m.currentContent
+    enterPreviewLayout()
+    if state = "paused" then m.video.control = "resume"
+    m.top.previewState = state
+    return m.previewSource
+end function
+
+sub enterPreviewLayout()
+    m.previewing = true
+    hideOsd()
+    hidePlayerError()
+    m.backdrop.visible = false
+    m.video.translation = [1230, 104]
+    m.video.width = 626
+    m.video.height = 352
+    m.previewBadge.visible = true
+    m.top.previewActive = true
+    m.top.visible = true
+end sub
+
+sub exitPreviewLayout()
+    m.previewing = false
+    m.previewBadge.visible = false
+    m.video.translation = [0, 0]
+    m.video.width = 1920
+    m.video.height = 1080
+    m.backdrop.visible = true
+    m.top.previewActive = false
+    ' A TV ao Vivo deixa de contar com a previa (virou tela cheia ou parou).
+    m.top.previewState = "stopped"
 end sub
 
 sub onLiveQueueChanged()
@@ -735,18 +931,68 @@ end function
 
 sub switchLiveChannel(delta as Integer)
     if not isLivePlayback() then return
-    nextIndex = m.top.liveIndex + delta
+    base = m.top.liveIndex
+    if m.zapIndex >= 0 then base = m.zapIndex
+    nextIndex = base + delta
     if nextIndex < 0 then nextIndex = 0
     if nextIndex > m.liveQueue.count() - 1 then nextIndex = m.liveQueue.count() - 1
-    if nextIndex = m.top.liveIndex then
+    if nextIndex = base then
         m.hint.text = "Não há outro canal nesta direção."
         showOsd()
         return
     end if
     nextChannel = m.liveQueue[nextIndex]
     if nextChannel = invalid then return
-    m.top.channelRequested = { item: nextChannel, index: nextIndex }
+    m.zapTimer.control = "stop"
+    if nextIndex = m.top.liveIndex then
+        ' Voltou ao canal que ja esta tocando: nada a abrir.
+        m.zapIndex = -1
+        m.title.text = m.top.contentTitle
+        m.hint.text = "Voltar · Lista de canais"
+        showOsd()
+        return
+    end if
+    m.zapIndex = nextIndex
+    title = nextChannel.title
+    if nextChannel.group_title <> invalid then title = nextChannel.group_title
+    if title = invalid then title = ""
+    showOsd()
+    m.title.text = title
+    m.hint.text = "Abrindo canal…"
+    m.zapTimer.control = "start"
 end sub
+
+' "[*] ♡ Favoritar" ao lado de "Trocar de canal" (coracao cheio quando ja e favorito).
+sub renderFavoriteKey()
+    if m.favKeyHint = invalid then return
+    m.measure.font = m.zapHint.font
+    m.measure.text = m.zapHint.text
+    m.favKeyHint.translation = [139 + Int(m.measure.boundingRect().width) + 40, 958]
+    if m.top.liveFavorite = true then
+        m.favKeyHeart.uri = "pkg:/images/canvas/icon_heart_white.png"
+        m.favKeyHeart.blendColor = "0xFF5A5FFF"
+        m.favKeyLabel.text = "Tirar dos favoritos"
+    else
+        m.favKeyHeart.uri = "pkg:/images/canvas/icon_heart_outline.png"
+        m.favKeyHeart.blendColor = "0xEEF2F8FF"
+        m.favKeyLabel.text = "Favoritar"
+    end if
+end sub
+
+sub onZapTimer()
+    index = m.zapIndex
+    m.zapIndex = -1
+    if index < 0 or not isLivePlayback() or index >= m.liveQueue.count() then return
+    nextChannel = m.liveQueue[index]
+    if nextChannel = invalid then return
+    m.top.channelRequested = { item: nextChannel, index: index }
+end sub
+
+' Numero mostrado no OSD: o canal escolhido no ▲/▼ enquanto ele ainda nao abriu.
+function displayLiveIndex() as Integer
+    if m.zapIndex <> invalid and m.zapIndex >= 0 then return m.zapIndex
+    return m.top.liveIndex
+end function
 
 sub showOsd()
     m.osdBackground.visible = true
@@ -867,6 +1113,8 @@ sub applyLiveLayout()
     m.zapHint.visible = live and shown
     m.zapKeys.visible = live and shown
     m.zapArrows.visible = live and shown
+    m.favKeyHint.visible = live and shown
+    if live and shown then renderFavoriteKey()
     for index = 0 to 5
         label = m.controlLabels[index]
         pill = m.pillBackgrounds[index]
@@ -953,7 +1201,7 @@ sub renderNowPlaying()
         m.measure.text = m.liveWord.text
         x = 100 + Int(m.measure.boundingRect().width) + 14
         parts = []
-        if m.liveQueue <> invalid and m.liveQueue.count() > 0 and m.top.liveIndex >= 0 then parts.push((m.top.liveIndex + 1).ToStr())
+        if m.liveQueue <> invalid and m.liveQueue.count() > 0 and displayLiveIndex() >= 0 then parts.push((displayLiveIndex() + 1).ToStr())
         if category <> "" then parts.push(category)
         m.nowPlayingLabel.text = joinParts(parts)
         m.nowPlayingLabel.translation = [x, 721]
@@ -1017,6 +1265,7 @@ sub hideOsd()
     for each pill in m.pillBackgrounds
         pill.visible = false
     end for
+    if m.favKeyHint <> invalid then m.favKeyHint.visible = false
     if m.zapHint <> invalid then
         m.zapHint.visible = false
         m.zapKeys.visible = false
@@ -1194,9 +1443,9 @@ end sub
 
 ' Ao vivo: inicio e fim do programa, "N min restantes" e a barra do programa.
 sub updateLiveTimes()
-    guide = m.top.liveGuide
-    programme = invalid
-    if guide <> invalid and type(guide.now) = "roAssociativeArray" then programme = guide.now
+    guideNow = liveGuideNow()
+    programme = guideNow.now
+    if m.zapIndex >= 0 then programme = invalid
     if programme = invalid or programme.startSec = invalid or programme.stopSec = invalid or programme.stopSec <= programme.startSec then
         m.timelineProgress.width = 0
         m.timeLabel.text = ""
@@ -1204,7 +1453,7 @@ sub updateLiveTimes()
         m.trackStatus.text = ""
         return
     end if
-    now = CreateObject("roDateTime").AsSeconds()
+    now = serverNowSeconds()
     total = programme.stopSec - programme.startSec
     elapsed = now - programme.startSec
     if elapsed < 0 then elapsed = 0
@@ -1359,6 +1608,13 @@ sub onRetryTimer()
 end sub
 
 sub stopPlayback()
+    if m.previewing then
+        exitPreviewLayout()
+        m.previewSource = ""
+        m.previewContent = invalid
+    end if
+    m.zapTimer.control = "stop"
+    m.zapIndex = -1
     m.retryTimer.control = "stop"
     m.stallTimer.control = "stop"
     m.openTimer.control = "stop"

@@ -198,6 +198,69 @@ function xtreamApi(credentials, action, categoryId)
     return result
 end function
 
+' Varios pedidos pequenos da API ao mesmo tempo (listas de categorias). O que
+' falhar por conexao (-6 nome nao encontrado, ou outro erro de rede) e repetido
+' sozinho por xtreamApi, que tem o DNS seguro. Tempo limite unico de 25 s.
+function xtreamApiMany(credentials, actions)
+    results = []
+    transfers = []
+    codes = []
+    port = CreateObject("roMessagePort")
+    pending = 0
+    for each action in actions
+        results.push(invalid)
+        codes.push(0)
+        url = credentials.host + "/player_api.php?username=" + credentials.userEscaped + "&password=" + credentials.passEscaped + "&action=" + action
+        transfer = CreateObject("roUrlTransfer")
+        transfer.SetCertificatesFile("common:/certs/ca-bundle.crt")
+        transfer.SetMinimumTransferRate(1, 20)
+        ElvDns_SetUrl(transfer, url)
+        transfer.SetPort(port)
+        transfer.EnableEncodings(true)
+        if transfer.AsyncGetToString() = true then
+            pending = pending + 1
+            transfers.push(transfer)
+        else
+            transfers.push(invalid)
+            codes[codes.count() - 1] = -1
+        end if
+    end for
+    clock = CreateObject("roTimespan")
+    while pending > 0
+        remaining = 25000 - clock.TotalMilliseconds()
+        if remaining < 1 then exit while
+        event = wait(remaining, port)
+        if event = invalid then exit while
+        if type(event) = "roUrlEvent" then
+            sourceId = event.GetSourceIdentity()
+            for index = 0 to transfers.count() - 1
+                transfer = transfers[index]
+                if transfer <> invalid then
+                    if transfer.GetIdentity() = sourceId then
+                        transfers[index] = invalid
+                        pending = pending - 1
+                        noteServerDateHeader(event)
+                        code = event.GetResponseCode()
+                        codes[index] = code
+                        if code >= 200 and code < 300 then
+                            body = event.GetString()
+                            if body <> invalid and body <> "" then results[index] = ParseJson(body)
+                            body = invalid
+                        end if
+                    end if
+                end if
+            end for
+        end if
+    end while
+    for each transfer in transfers
+        if transfer <> invalid then transfer.AsyncCancel()
+    end for
+    for index = 0 to actions.count() - 1
+        if results[index] = invalid and codes[index] < 0 then results[index] = xtreamApi(credentials, actions[index], "")
+    end for
+    return results
+end function
+
 function xtreamApiOnce(credentials, action, categoryId)
     url = credentials.host + "/player_api.php?username=" + credentials.userEscaped + "&password=" + credentials.passEscaped
     if action <> "" then url = url + "&action=" + action
@@ -426,9 +489,12 @@ sub loadXtreamCatalog(credentials, result)
 
     ' Catalogo completo sob demanda: aqui so chegam as listas de categorias (leves).
     ' Os titulos de cada categoria sao baixados quando ela e aberta, sem limite de total.
-    liveCategories = xtreamCategoryList(credentials, "get_live_categories")
-    movieCategories = xtreamCategoryList(credentials, "get_vod_categories")
-    seriesCategories = xtreamCategoryList(credentials, "get_series_categories")
+    ' As tres listas de categorias saem juntas (antes, uma depois da outra).
+    lists = xtreamApiMany(credentials, ["get_live_categories", "get_vod_categories", "get_series_categories"])
+    liveCategories = xtreamCategoryListFrom(lists[0])
+    movieCategories = xtreamCategoryListFrom(lists[1])
+    seriesCategories = xtreamCategoryListFrom(lists[2])
+    lists = invalid
     result.clockOffset = computeClockOffset(m.clockSamples, timestampNow, receivedAt)
     if liveCategories.count() = 0 and movieCategories.count() = 0 and seriesCategories.count() = 0 then
         result.message = "O servidor não retornou categorias."
@@ -459,8 +525,11 @@ sub loadXtreamCatalog(credentials, result)
 end sub
 
 function xtreamCategoryList(credentials, action)
+    return xtreamCategoryListFrom(xtreamApi(credentials, action, ""))
+end function
+
+function xtreamCategoryListFrom(categories)
     list = []
-    categories = xtreamApi(credentials, action, "")
     if categories = invalid or type(categories) <> "roArray" then return list
     for each category in categories
         if type(category) = "roAssociativeArray" then
