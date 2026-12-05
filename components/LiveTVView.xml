@@ -222,7 +222,7 @@
     <Label id="guideTime3" translation="[1230,743]" width="80" height="27" vertAlign="center" />
     <Label id="guideName3" translation="[1320,743]" width="410" height="27" vertAlign="center" />
     <Label id="guideNowTag" translation="[1746,592]" text="AGORA" width="96" height="27" horizAlign="right" vertAlign="center" visible="false" />
-    <Label id="previewHint" translation="[1230,803]" text="→ prévia · OK tela cheia · * favorito" width="626" height="28" />
+    <Label id="previewHint" translation="[1230,803]" text="OK tela cheia · * favorito" width="626" height="28" />
     <RoundRect id="archiveBadge" translation="[1230,852]" width="626" height="56" color="0x2F7BFF33" radius="14" borderColor="0x7FB2FF55" visible="false" />
     <Label id="archiveHint" translation="[1230,852]" width="626" height="56" horizAlign="center" vertAlign="center" text="Replay ou Voltar rápido   •   Rever programas" visible="false" />
     <Label id="emptyState" translation="[496,420]" width="660" height="60" wrap="true" horizAlign="center" visible="false" />

@@ -218,6 +218,7 @@ sub setCatalog(payload as Object)
             applyCategory()
         else
             renderGuide()
+            schedulePrebuffer()
         end if
         return
     end if
@@ -268,7 +269,12 @@ sub setLazyCatalog(payload as Object)
     if categories.count() > 0 then signature = signature + ":" + categories[0].id + ":" + categories[categories.count() - 1].id
     if m.lazy and m.lazySignature = signature then
         ' Secao reaberta: mantem a posicao; so atualiza Favoritos se estiver nela.
-        if m.selectedCategoryIndex = 0 then applyCategory() else renderGuide()
+        if m.selectedCategoryIndex = 0 then
+            applyCategory()
+        else
+            renderGuide()
+            schedulePrebuffer()
+        end if
         return
     end if
     m.lazy = true
@@ -310,6 +316,7 @@ sub setCategoryItems(payload as Object)
     m.channelOffset = 0
     m.isLoading = false
     renderGuide()
+    schedulePrebuffer()
 end sub
 
 sub applyCategory()
@@ -331,6 +338,7 @@ sub applyCategory()
         end if
         filterChannels()
         renderGuide()
+        schedulePrebuffer()
         return
     end if
     m.categoryChannels = []
@@ -350,6 +358,7 @@ sub applyCategory()
     m.selectedIndex = 0
     m.channelOffset = 0
     renderGuide()
+    schedulePrebuffer()
 end sub
 
 sub renderGuide()
@@ -497,9 +506,12 @@ sub moveChannel(delta as Integer)
     nextIndex = m.selectedIndex + delta
     if nextIndex < 0 then nextIndex = 0
     if nextIndex > m.visibleChannels.count() - 1 then nextIndex = m.visibleChannels.count() - 1
-    ' Saiu do canal bufferizado: solta a conexao ja, para o servidor liberar
-    ' antes do proximo prebuffer (listas de 1 tela recusavam o canal seguinte).
-    if nextIndex <> m.selectedIndex then cancelPrebuffer()
+    ' Saiu do canal da previa: solta a conexao ja, para o servidor liberar
+    ' antes da proxima previa (listas de 1 tela recusavam o canal seguinte).
+    if nextIndex <> m.selectedIndex then
+        cancelPrebuffer()
+        if m.previewUrl <> "" then stopPreview()
+    end if
     m.selectedIndex = nextIndex
     if m.selectedIndex < m.channelOffset then
         m.channelOffset = m.selectedIndex
@@ -519,17 +531,20 @@ sub schedulePrebuffer()
     m.prebufferTimer.control = "start"
 end sub
 
+' Previa automatica (como no Android): com o foco parado ~0,8 s num canal, a
+' previa ja comeca a tocar no quadro, sem apertar ->. Como e o mesmo video da
+' tela cheia, no OK ele so cresce (substitui o prebuffer escondido).
 sub onPrebufferTimer()
     if m.top.visible <> true or m.focusColumn <> "channels" or m.searchFocus then return
-    ' Com a previa tocando, ela ja ocupa a conexao: nao bufferiza outro canal.
-    if m.previewUrl <> "" or m.visibleChannels.count() = 0 then return
+    if m.visibleChannels.count() = 0 then return
+    ' Player em tela cheia (ou rever programa) por cima da lista: nada a fazer.
+    if m.player <> invalid and m.player.visible = true and m.player.previewActive <> true then return
     selected = m.visibleChannels[m.selectedIndex]
-    if selected.sources <> invalid and selected.sources.count() > 0 then selected = selected.sources[0]
+    ' Previa ja tocando neste canal (ou numa fonte dele): mantem.
+    if rowItemForUrl(selected, m.previewUrl) <> invalid then return
     if selected.stream_url = invalid or selected.stream_url = "" then return
     if isParentallyBlockedItem(selected.category, selected.id) then return
-    if m.prebufferId = selected.id then return
-    m.prebufferId = selected.id
-    m.top.prebufferRequest = selected.stream_url
+    startPreview(selected)
 end sub
 
 sub cancelPrebuffer()
@@ -621,7 +636,7 @@ sub updateSelection()
     placePreviewMeta(selected)
     favoriteHint = ""
     if isRowFavorite(selected) then favoriteHint = " · Favorito"
-    m.previewHint.text = "→ prévia · OK tela cheia · * favorito" + favoriteHint
+    m.previewHint.text = "OK tela cheia · * favorito" + favoriteHint
     hasArchive = channelHasArchive(selected)
     m.archiveBadge.visible = hasArchive
     m.archiveHint.visible = hasArchive
@@ -819,9 +834,17 @@ sub openSelected()
     end if
     hadPreview = (m.previewUrl <> "")
     stopPreview()
+    waitMs = 0
+    if hadPreview then
+        waitMs = 1200
+    else if m.previewStopped = true and m.previewStopClock <> invalid then
+        ' Previa de outro canal solta ha pouco (o foco acabou de mudar).
+        waitMs = 1200 - m.previewStopClock.TotalMilliseconds()
+    end if
     ' Com 2 ou mais conexoes livres na lista, previa e tela cheia cabem juntas:
     ' abre na hora, sem a espera de 1,2 s (listas de 1 tela continuam esperando).
-    if freeConnections() >= 2 then hadPreview = false
+    if freeConnections() >= 2 then waitMs = 0
+    hadPreview = waitMs > 100
     ' O player ja esta com este canal no buffer: o prebuffer segue para o OK.
     m.prebufferTimer.control = "stop"
     m.prebufferId = ""
@@ -835,6 +858,7 @@ sub openSelected()
     if m.pendingOpen <> invalid then return
     m.pendingOpen = request
     m.previewHint.text = "Abrindo em tela cheia…"
+    m.previewReleaseTimer.duration = waitMs / 1000
     m.previewReleaseTimer.control = "start"
 end sub
 
@@ -979,6 +1003,14 @@ end function
 
 ' Para e descarrega a fonte: muitos Roku decodificam um video por vez.
 sub stopPreview()
+    m.prebufferTimer.control = "stop"
+    ' Marca quando a previa foi solta: OK logo depois, em lista de 1 tela, espera
+    ' o resto dos 1,2 s para o servidor liberar a conexao.
+    if m.previewUrl <> "" then
+        if m.previewStopClock = invalid then m.previewStopClock = CreateObject("roTimespan")
+        m.previewStopClock.Mark()
+        m.previewStopped = true
+    end if
     m.previewUrl = ""
     ' O player so para se estiver em modo previa (a tela cheia nao e afetada).
     if m.player <> invalid then m.player.previewUrl = ""
