@@ -190,6 +190,11 @@ sub init()
     m.previewSource = ""
     m.previewContent = invalid
     m.top.observeField("previewUrl", "onPreviewUrl")
+    m.releaseWait = false
+    m.playDelayTimer = CreateObject("roSGNode", "Timer")
+    m.playDelayTimer.duration = 1.2
+    m.playDelayTimer.repeat = false
+    m.playDelayTimer.observeField("fire", "onPlayDelay")
     ' Troca de canal por ▲/▼: os toques seguidos se acumulam e so o canal final
     ' abre (antes cada toque abria uma conexao, e listas de 1 tela recusavam).
     m.zapIndex = -1
@@ -215,9 +220,19 @@ sub onStreamChanged()
     ' Prebuffer de mais de 25 s: ao vivo ficaria atrasado em relacao a transmissao
     ' (ou o servidor ja derrubou a conexao parada e viria erro + reconexao). Abre do zero.
     reusePrebuffer = m.prebuffering and not m.prebufferFailed and m.prebufferSource = m.top.streamUrl and m.prebufferClock.TotalSeconds() <= 25
-    ' OK na TV ao Vivo com a previa deste canal tocando: o video so cresce.
-    promotePreview = m.previewing and m.previewSource = m.top.streamUrl and m.previewContent <> invalid and m.video.state <> "error" and m.video.state <> "stopped" and m.video.state <> "finished"
-    if m.previewing then exitPreviewLayout()
+    ' Previa tocando (no quadro da TV ao Vivo): para ANTES de voltar o video ao
+    ' tamanho da tela. Redimensionar o Video tocando deixava a tela preta na TV
+    ' (teste fisico 05/12): o video so muda de tamanho parado e abre de novo.
+    ' Lista sem 2 conexoes livres: espera 1,2 s o servidor soltar a da previa.
+    m.playDelayTimer.control = "stop"
+    m.releaseWait = false
+    if m.previewing then
+        m.video.control = "stop"
+        m.releaseWait = freeConnectionCount() < 2
+        exitPreviewLayout()
+        m.previewSource = ""
+        m.previewContent = invalid
+    end if
     m.prebuffering = false
     closeSourcePanel()
     cancelNextEpisode(false)
@@ -266,34 +281,6 @@ sub onStreamChanged()
         showOsd()
         return
     end if
-    if promotePreview and isLivePlayback() then
-        content = m.previewContent
-        content.title = m.top.contentTitle
-        m.previewContent = invalid
-        m.previewSource = ""
-        m.catchupIndex = -1
-        m.catchupList = []
-        m.resumeNotice = false
-        m.currentContent = content
-        hideOpeningCover()
-        m.hint.text = "Voltar · Lista de canais"
-        if m.video.state = "playing" then
-            ' Ja tocando: o estado nao muda, entao marca aqui o que o "playing" marcaria.
-            m.hasPlayed = true
-            telOnPlaying()
-            rememberWorkingLiveFormat(content.url)
-            m.controlLabels[1].text = "Pausar"
-        else
-            if m.video.state = "paused" then m.video.control = "resume"
-            armOpenTimeout()
-        end if
-        m.stallTimer.control = "start"
-        renderLiveGuide()
-        showOsd()
-        return
-    end if
-    m.previewContent = invalid
-    m.previewSource = ""
     ' TV sem H.265: pula direto para HD/SD quando o canal e sabidamente HEVC,
     ' em vez de esperar o erro -5 (economiza alguns segundos por canal).
     if isLivePlayback() and m.hevcSupported <> true and shouldSkipHevcVariant(m.top.contentTitle) then
@@ -353,9 +340,16 @@ sub onStreamChanged()
     m.currentContent = content
     showOpeningCover()
     m.video.content = content
-    m.video.control = "play"
+    if m.releaseWait = true then
+        m.releaseWait = false
+        m.hint.text = "Abrindo canal…"
+        showOsd()
+        m.playDelayTimer.control = "start"
+    else
+        m.video.control = "play"
+        armOpenTimeout()
+    end if
     m.stallTimer.control = "start"
-    armOpenTimeout()
     if isLivePlayback() then
         m.hint.text = "Voltar · Lista de canais"
         renderLiveGuide()
@@ -848,8 +842,10 @@ sub onPreviewUrl()
     m.retryTimer.control = "stop"
     m.stallTimer.control = "stop"
     m.openTimer.control = "stop"
-    ' Canal ja bufferizado pelo prebuffer: aproveita a mesma conexao.
-    reuse = m.prebuffering and not m.prebufferFailed and m.prebufferSource = url and m.prebufferContent <> invalid and m.prebufferClock.TotalSeconds() <= 25
+    ' Vindo da tela cheia (ou de um prebuffer): o video para antes de mudar de
+    ' tamanho; redimensionar o Video tocando deixava a tela preta na TV.
+    reuse = false
+    if not m.previewing then m.video.control = "stop"
     m.prebuffering = false
     if reuse then
         content = m.prebufferContent
@@ -873,24 +869,9 @@ end sub
 ' Volta da tela cheia do ao vivo para a TV ao Vivo: o video encolhe e segue
 ' tocando como previa. Devolve a URL do canal, ou "" se nao da (erro, rever...).
 function shrinkToPreview(params = invalid as Dynamic) as String
-    if not isLivePlayback() or m.catchupIndex >= 0 or m.errorPanel.visible then return ""
-    state = m.video.state
-    if state <> "playing" and state <> "buffering" and state <> "paused" then return ""
-    if m.currentContent = invalid or m.top.streamUrl = "" then return ""
-    m.zapTimer.control = "stop"
-    m.zapIndex = -1
-    m.retryTimer.control = "stop"
-    m.stallTimer.control = "stop"
-    m.openTimer.control = "stop"
-    m.seekTimer.control = "stop"
-    closeSourcePanel()
-    hideOpeningCover()
-    m.previewSource = m.top.streamUrl
-    m.previewContent = m.currentContent
-    enterPreviewLayout()
-    if state = "paused" then m.video.control = "resume"
-    m.top.previewState = state
-    return m.previewSource
+    ' Desligado: encolher o Video tocando deixava a tela preta na TV (teste fisico
+    ' 05/12). O Voltar fecha o player e a TV ao Vivo abre a previa de novo.
+    return ""
 end function
 
 sub enterPreviewLayout()
@@ -1607,8 +1588,24 @@ sub onRetryTimer()
     armOpenTimeout()
 end sub
 
+' Fim da espera para o servidor soltar a conexao da previa: abre o canal.
+sub onPlayDelay()
+    if m.currentContent = invalid or m.top.visible <> true or m.previewing then return
+    m.video.control = "play"
+    armOpenTimeout()
+end sub
+
+function freeConnectionCount() as Integer
+    value = CreateObject("roRegistrySection", "ELVANOQPlay").Read("free_connections")
+    if value = "" then return 0
+    return value.ToInt()
+end function
+
 sub stopPlayback()
+    m.playDelayTimer.control = "stop"
     if m.previewing then
+        ' Para antes de voltar o video ao tamanho da tela (redimensionar tocando dava tela preta).
+        m.video.control = "stop"
         exitPreviewLayout()
         m.previewSource = ""
         m.previewContent = invalid
